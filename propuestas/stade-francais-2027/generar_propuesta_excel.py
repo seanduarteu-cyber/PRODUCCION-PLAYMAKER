@@ -76,22 +76,27 @@ LINEAS = ["Juego", "Entrenamiento", "Presentación y abrigo", "Socios e hinchas"
 CANJE_PE = ("PRIMER EQUIPO 2027", "PRIMER EQUIPO MASCULINO 2027: CANJE",
             "Jugadores y cuerpo técnico. Canje (100% de descuento) a precio público, ganado con el volumen de compras "
             "(hoja CANJE POR VOLUMEN). Celdas amarillas editables.",
-            [("JUGADORES", 35, [("cam_local", 1, S1), ("cam_visita", 1, S1), ("short", 1, S1), ("medias", 2, S1),
-                                ("pol_ent", 1, S1), ("pol_medio", 1, S1), ("polo", 1, S2)]),
+            [("JUGADORES", 25, [("cam_local", 1, S1), ("cam_visita", 1, S1), ("short", 1, S1), ("medias", 2, S1),
+                                ("pol_ent", 1, S1), ("pol_medio", 1, S1), ("polo", 1, S1)]),
              ("CUERPO TÉCNICO", 6, [("polo", 1, S1), ("pol_ent", 1, S1), ("pol_medio", 1, S1)])])
 CANJE_SEVEN = ("SEVEN 2027", "SEVEN DEL PRIMER EQUIPO 2027: CANJE FUTURO",
                "Canje futuro: se entrega en la medida en que el saldo del canje por volumen lo cubre (hoja CANJE POR "
                "VOLUMEN). Celdas amarillas editables.",
-               [("JUGADORES DE SEVEN", 12, [("cam_seven", 1, S2), ("short", 1, S2), ("medias", 1, S2)])])
-# categorías que compran: (grupo, [(categoría, jugadores)], [(producto, unidades por jugador)])
+               [("JUGADORES DE SEVEN", 20, [("cam_seven", 1, S2), ("short", 0, S2), ("medias", 0, S2)])])
+# categorías que compran: (grupo, [(categoría, jugadores) o (categoría, jugadores, kit propio)], kit del grupo)
+# kit: [(producto, unidades por jugador)]. Cantidades según la planilla revisada por Sean el 1 de diciembre.
 KIT_JUEGO = [("cam_local", 1), ("short", 1), ("medias", 1)]
 CATEGORIAS = [
-    ("GALOS (MÁS DE 45 AÑOS)", [("Galos", 35)], [("cam_galos", 1), ("short", 1), ("medias", 1)]),
-    ("FEMENINO", [("Femenino equipo 1", 20), ("Femenino equipo 2", 20), ("Femenino equipo 3", 20)], KIT_JUEGO),
-    ("MENORES", [(f"M{n}", j) for n, j in zip(range(5, 13), (31, 31, 31, 31, 31, 31, 32, 32))], KIT_JUEGO),
+    ("GALOS +45", [("Galos +45", 35)], [("cam_galos", 1), ("short", 1), ("medias", 1)]),
+    ("GALAS (FEMENINO)", [("Galas equipo 1", 30),
+                          ("Galas equipo 2", 30, [("cam_local", 1), ("short", 0), ("medias", 0)]),
+                          ("Galas equipo 3", 0)], KIT_JUEGO),
+    ("MENORES", [(f"M{n}", j) for n, j in ((5, 15), (6, 15), (7, 15), (8, 15), (9, 15), (10, 15), (11, 15), (12, 20),
+                                            (13, 20), (14, 20), (16, 30), (18, 30))] + [("Galas menores", 20)], KIT_JUEGO),
+    ("ADULTOS (INTERMEDIA Y PREINTERMEDIA)", [("Intermedia", 25), ("Preintermedia", 25)], KIT_JUEGO),
 ]
 FILAS_LIBRES = 1
-TIENDA_INICIAL = {"cam_local": (300, 0)}  # unidades 1° y 2° semestre (minuta: de 100 camisetas en 2026 a 300 o 400)
+TIENDA_INICIAL = {"cam_local": (500, 0)}  # unidades 1° y 2° semestre (planilla revisada por Sean: 500 camisetas)
 TRAMOS = [(0, 0.15), (15_000_000, 0.20), (25_000_000, 0.25)]  # compras desde (con IVA), % de canje sobre las compras
 SUPUESTOS_SIM = [("venta_tienda", "Venta efectiva de la tienda oficial (% de las unidades proyectadas)", 1.0),
                  ("otros", "Otros costos del negocio (% de las ventas netas: despacho, comisiones, etc.)", 0.0)]
@@ -364,7 +369,7 @@ CANJE_SV_TOTAL = f"({HSV}!H{SV['total']}+{HSV}!I{SV['total']})"
 # columnas: B categoría, C producto, D jugadores, E unidades por jugador, F total, G compra en, H precio público,
 #           I precio categorías, J valor a pagar, K costo unitario, L costo 1°, M costo 2°
 encabezado(ct, "CATEGORÍAS 2027: COMPRA A PRECIO CATEGORÍAS",
-           "Compra única de cada categoría: galos, femenino y menores. Celdas amarillas: jugadores, producto (lista "
+           "Compra única de cada categoría: galos, galas, menores y adultos. Celdas amarillas: jugadores, producto (lista "
            "desplegable), unidades por jugador y semestre de compra. El precio viene de la hoja PRECIOS.")
 cabecera(ct, 5, 2, ["CATEGORÍA", "PRODUCTO PLAYMAKER", "JUGADORES", "UNIDADES POR JUGADOR", "TOTAL UNIDADES", "COMPRA EN",
                     "PRECIO PÚBLICO", "PRECIO CATEGORÍAS", "VALOR A PAGAR", "COSTO UNITARIO (INTERNO)",
@@ -374,9 +379,9 @@ for grupo, cats, kit in CATEGORIAS:
     subtitulo(ct, r, grupo, "B", "M")
     r += 1
     filas_grupo = []
-    for cat, jugadores in cats:
+    for cat, jugadores, *kit_propio in cats:
         f0 = r
-        for i, (k, u) in enumerate(kit + [(None, 0)] * FILAS_LIBRES):
+        for i, (k, u) in enumerate((kit_propio[0] if kit_propio else kit) + [(None, 0)] * FILAS_LIBRES):
             celda(ct, f"B{r}", cat if i == 0 else None, f_tot if i == 0 else f_norm, alinear=izq)
             entrada(ct, f"C{r}", nombre(k) if k else None, alinear=izq)
             if i == 0:
@@ -522,7 +527,7 @@ def compras_necesarias(canje):
 
 celda(cj, f"B{r}", "COMPRAS QUE CUENTAN PARA EL CANJE (CON IVA)", f_sec, alinear=nota, borde=False)
 r += 1
-fila_cj(r, "Compras de las categorías (galos, femenino y menores)", f"={HCT}!J{CAT_TOT}")
+fila_cj(r, "Compras de las categorías (galos, galas, menores y adultos)", f"={HCT}!J{CAT_TOT}")
 cj_cat = r
 r += 1
 fila_cj(r, "Compras de socios e hinchas en la tienda oficial", f'=IF({P_TIENDA}="SÍ",{HTI}!J{TI_TOT},0)')
