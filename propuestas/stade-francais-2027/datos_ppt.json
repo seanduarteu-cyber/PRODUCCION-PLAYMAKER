@@ -1,0 +1,766 @@
+{
+ "productos": [
+  {
+   "nombre": "Camiseta de juego primer equipo local",
+   "linea": "Juego",
+   "publico": 29900,
+   "primer_equipo": 23900,
+   "categorias": 25900,
+   "observacion": "Estándar primer equipo: insignia estampada texturizada, franja antideslizante en la basta y elástico antideslizante. Producto destacado para todo el club.",
+   "destacado": true
+  },
+  {
+   "nombre": "Camiseta de juego primer equipo visita",
+   "linea": "Juego",
+   "publico": 29900,
+   "primer_equipo": 23900,
+   "categorias": 25900,
+   "observacion": "Estándar primer equipo: insignia estampada texturizada, franja antideslizante en la basta y elástico antideslizante. Producto destacado para todo el club.",
+   "destacado": true
+  },
+  {
+   "nombre": "Camiseta de juego local categorías",
+   "linea": "Juego",
+   "publico": 26900,
+   "primer_equipo": 21900,
+   "categorias": 22900,
+   "observacion": "Camiseta de jugador para las categorías.",
+   "destacado": false
+  },
+  {
+   "nombre": "Camiseta de juego alternativa",
+   "linea": "Juego",
+   "publico": 29900,
+   "primer_equipo": 23900,
+   "categorias": 25900,
+   "observacion": "",
+   "destacado": false
+  },
+  {
+   "nombre": "Camiseta edición especial Galos",
+   "linea": "Juego",
+   "publico": 29900,
+   "primer_equipo": 23900,
+   "categorias": 25900,
+   "observacion": "",
+   "destacado": false
+  },
+  {
+   "nombre": "Camiseta de seven sin mangas",
+   "linea": "Juego",
+   "publico": 27900,
+   "primer_equipo": 21900,
+   "categorias": 23900,
+   "observacion": "",
+   "destacado": false
+  },
+  {
+   "nombre": "Short de juego",
+   "linea": "Juego",
+   "publico": 19900,
+   "primer_equipo": 15900,
+   "categorias": 16900,
+   "observacion": "",
+   "destacado": false
+  },
+  {
+   "nombre": "Medias de juego",
+   "linea": "Juego",
+   "publico": 10900,
+   "primer_equipo": 8900,
+   "categorias": 8900,
+   "observacion": "",
+   "destacado": false
+  },
+  {
+   "nombre": "Polera de entrenamiento",
+   "linea": "Entrenamiento",
+   "publico": 22900,
+   "primer_equipo": 17900,
+   "categorias": 19900,
+   "observacion": "",
+   "destacado": false
+  },
+  {
+   "nombre": "Polerón medio cierre",
+   "linea": "Entrenamiento",
+   "publico": 34900,
+   "primer_equipo": 27900,
+   "categorias": 29900,
+   "observacion": "",
+   "destacado": false
+  },
+  {
+   "nombre": "Sudadera sin mangas",
+   "linea": "Entrenamiento",
+   "publico": 21900,
+   "primer_equipo": 17900,
+   "categorias": 18900,
+   "observacion": "",
+   "destacado": false
+  },
+  {
+   "nombre": "Peto de entrenamiento",
+   "linea": "Entrenamiento",
+   "publico": 12900,
+   "primer_equipo": 9900,
+   "categorias": 10900,
+   "observacion": "",
+   "destacado": false
+  },
+  {
+   "nombre": "Buzo de presentación (polerón y pantalón)",
+   "linea": "Presentación y abrigo",
+   "publico": 59900,
+   "primer_equipo": 47900,
+   "categorias": 50900,
+   "observacion": "",
+   "destacado": false
+  },
+  {
+   "nombre": "Pantalón de buzo",
+   "linea": "Presentación y abrigo",
+   "publico": 25900,
+   "primer_equipo": 20900,
+   "categorias": 21900,
+   "observacion": "",
+   "destacado": false
+  },
+  {
+   "nombre": "Polo piqué",
+   "linea": "Presentación y abrigo",
+   "publico": 23900,
+   "primer_equipo": 18900,
+   "categorias": 19900,
+   "observacion": "",
+   "destacado": false
+  },
+  {
+   "nombre": "Polera rugby clásica manga larga",
+   "linea": "Presentación y abrigo",
+   "publico": 28900,
+   "primer_equipo": 22900,
+   "categorias": 24900,
+   "observacion": "",
+   "destacado": false
+  },
+  {
+   "nombre": "Casaca con capucha",
+   "linea": "Presentación y abrigo",
+   "publico": 40900,
+   "primer_equipo": 32900,
+   "categorias": 34900,
+   "observacion": "",
+   "destacado": false
+  },
+  {
+   "nombre": "Parka larga",
+   "linea": "Presentación y abrigo",
+   "publico": 79900,
+   "primer_equipo": 63900,
+   "categorias": 67900,
+   "observacion": "",
+   "destacado": false
+  },
+  {
+   "nombre": "Polera retro",
+   "linea": "Socios e hinchas",
+   "publico": 24900,
+   "primer_equipo": 19900,
+   "categorias": 20900,
+   "observacion": "",
+   "destacado": false
+  },
+  {
+   "nombre": "Polerón hoodie retro",
+   "linea": "Socios e hinchas",
+   "publico": 31900,
+   "primer_equipo": 25900,
+   "categorias": 26900,
+   "observacion": "",
+   "destacado": false
+  },
+  {
+   "nombre": "Polerón algodón basic",
+   "linea": "Socios e hinchas",
+   "publico": 22900,
+   "primer_equipo": 17900,
+   "categorias": 19900,
+   "observacion": "",
+   "destacado": false
+  }
+ ],
+ "primer_equipo": {
+  "secciones": [
+   {
+    "seccion": "Jugadores",
+    "personas": 25,
+    "filas": [
+     {
+      "producto": "Camiseta de juego primer equipo local",
+      "por_persona": 1,
+      "unidades": 25,
+      "semestre": "1° SEMESTRE",
+      "precio": 29900,
+      "valor": 747500
+     },
+     {
+      "producto": "Camiseta de juego primer equipo visita",
+      "por_persona": 1,
+      "unidades": 25,
+      "semestre": "1° SEMESTRE",
+      "precio": 29900,
+      "valor": 747500
+     },
+     {
+      "producto": "Short de juego",
+      "por_persona": 1,
+      "unidades": 25,
+      "semestre": "1° SEMESTRE",
+      "precio": 19900,
+      "valor": 497500
+     },
+     {
+      "producto": "Medias de juego",
+      "por_persona": 2,
+      "unidades": 50,
+      "semestre": "1° SEMESTRE",
+      "precio": 10900,
+      "valor": 545000
+     },
+     {
+      "producto": "Polera de entrenamiento",
+      "por_persona": 1,
+      "unidades": 25,
+      "semestre": "1° SEMESTRE",
+      "precio": 22900,
+      "valor": 572500
+     },
+     {
+      "producto": "Polerón medio cierre",
+      "por_persona": 1,
+      "unidades": 25,
+      "semestre": "1° SEMESTRE",
+      "precio": 34900,
+      "valor": 872500
+     },
+     {
+      "producto": "Polo piqué",
+      "por_persona": 1,
+      "unidades": 25,
+      "semestre": "1° SEMESTRE",
+      "precio": 23900,
+      "valor": 597500
+     }
+    ]
+   },
+   {
+    "seccion": "Cuerpo técnico",
+    "personas": 6,
+    "filas": [
+     {
+      "producto": "Polo piqué",
+      "por_persona": 1,
+      "unidades": 6,
+      "semestre": "1° SEMESTRE",
+      "precio": 23900,
+      "valor": 143400
+     },
+     {
+      "producto": "Polera de entrenamiento",
+      "por_persona": 1,
+      "unidades": 6,
+      "semestre": "1° SEMESTRE",
+      "precio": 22900,
+      "valor": 137400
+     },
+     {
+      "producto": "Polerón medio cierre",
+      "por_persona": 1,
+      "unidades": 6,
+      "semestre": "1° SEMESTRE",
+      "precio": 34900,
+      "valor": 209400
+     }
+    ]
+   }
+  ],
+  "unidades": 218,
+  "valor": 5070200
+ },
+ "seven": {
+  "secciones": [
+   {
+    "seccion": "Jugadores de seven",
+    "personas": 20,
+    "filas": [
+     {
+      "producto": "Camiseta de seven sin mangas",
+      "por_persona": 1,
+      "unidades": 20,
+      "semestre": "2° SEMESTRE",
+      "precio": 27900,
+      "valor": 558000
+     },
+     {
+      "producto": "Short de juego",
+      "por_persona": 0,
+      "unidades": 0,
+      "semestre": "2° SEMESTRE",
+      "precio": 19900,
+      "valor": 0
+     },
+     {
+      "producto": "Medias de juego",
+      "por_persona": 0,
+      "unidades": 0,
+      "semestre": "2° SEMESTRE",
+      "precio": 10900,
+      "valor": 0
+     }
+    ]
+   }
+  ],
+  "unidades": 20,
+  "valor": 558000
+ },
+ "grupos": [
+  {
+   "grupo": "Galos +45",
+   "categorias": [
+    {
+     "categoria": "Galos +45",
+     "jugadores": 35,
+     "kit": [
+      "Camiseta edición especial Galos x1",
+      "Short de juego x1",
+      "Medias de juego x1"
+     ],
+     "unidades": 105,
+     "compras": 1809500
+    }
+   ],
+   "jugadores": 35,
+   "unidades": 105,
+   "compras": 1809500
+  },
+  {
+   "grupo": "Galas",
+   "categorias": [
+    {
+     "categoria": "Galas equipo 1",
+     "jugadores": 30,
+     "kit": [
+      "Camiseta de juego local categorías x1",
+      "Short de juego x1",
+      "Medias de juego x1"
+     ],
+     "unidades": 90,
+     "compras": 1461000
+    },
+    {
+     "categoria": "Galas equipo 2",
+     "jugadores": 30,
+     "kit": [
+      "Camiseta de juego local categorías x1"
+     ],
+     "unidades": 30,
+     "compras": 687000
+    },
+    {
+     "categoria": "Galas equipo 3",
+     "jugadores": 0,
+     "kit": [
+      "Camiseta de juego local categorías x1",
+      "Short de juego x1",
+      "Medias de juego x1"
+     ],
+     "unidades": 0,
+     "compras": 0
+    }
+   ],
+   "jugadores": 60,
+   "unidades": 120,
+   "compras": 2148000
+  },
+  {
+   "grupo": "Menores",
+   "categorias": [
+    {
+     "categoria": "M5",
+     "jugadores": 15,
+     "kit": [
+      "Camiseta de juego local categorías x1",
+      "Short de juego x1",
+      "Medias de juego x1"
+     ],
+     "unidades": 45,
+     "compras": 730500
+    },
+    {
+     "categoria": "M6",
+     "jugadores": 15,
+     "kit": [
+      "Camiseta de juego local categorías x1",
+      "Short de juego x1",
+      "Medias de juego x1"
+     ],
+     "unidades": 45,
+     "compras": 730500
+    },
+    {
+     "categoria": "M7",
+     "jugadores": 15,
+     "kit": [
+      "Camiseta de juego local categorías x1",
+      "Short de juego x1",
+      "Medias de juego x1"
+     ],
+     "unidades": 45,
+     "compras": 730500
+    },
+    {
+     "categoria": "M8",
+     "jugadores": 15,
+     "kit": [
+      "Camiseta de juego local categorías x1",
+      "Short de juego x1",
+      "Medias de juego x1"
+     ],
+     "unidades": 45,
+     "compras": 730500
+    },
+    {
+     "categoria": "M9",
+     "jugadores": 15,
+     "kit": [
+      "Camiseta de juego local categorías x1",
+      "Short de juego x1",
+      "Medias de juego x1"
+     ],
+     "unidades": 45,
+     "compras": 730500
+    },
+    {
+     "categoria": "M10",
+     "jugadores": 15,
+     "kit": [
+      "Camiseta de juego local categorías x1",
+      "Short de juego x1",
+      "Medias de juego x1"
+     ],
+     "unidades": 45,
+     "compras": 730500
+    },
+    {
+     "categoria": "M11",
+     "jugadores": 15,
+     "kit": [
+      "Camiseta de juego local categorías x1",
+      "Short de juego x1",
+      "Medias de juego x1"
+     ],
+     "unidades": 45,
+     "compras": 730500
+    },
+    {
+     "categoria": "M12",
+     "jugadores": 20,
+     "kit": [
+      "Camiseta de juego local categorías x1",
+      "Short de juego x1",
+      "Medias de juego x1"
+     ],
+     "unidades": 60,
+     "compras": 974000
+    },
+    {
+     "categoria": "M13",
+     "jugadores": 20,
+     "kit": [
+      "Camiseta de juego local categorías x1",
+      "Short de juego x1",
+      "Medias de juego x1"
+     ],
+     "unidades": 60,
+     "compras": 974000
+    },
+    {
+     "categoria": "M14",
+     "jugadores": 20,
+     "kit": [
+      "Camiseta de juego local categorías x1",
+      "Short de juego x1",
+      "Medias de juego x1"
+     ],
+     "unidades": 60,
+     "compras": 974000
+    },
+    {
+     "categoria": "M16",
+     "jugadores": 30,
+     "kit": [
+      "Camiseta de juego local categorías x1",
+      "Short de juego x1",
+      "Medias de juego x1"
+     ],
+     "unidades": 90,
+     "compras": 1461000
+    },
+    {
+     "categoria": "M18",
+     "jugadores": 30,
+     "kit": [
+      "Camiseta de juego local categorías x1",
+      "Short de juego x1",
+      "Medias de juego x1"
+     ],
+     "unidades": 90,
+     "compras": 1461000
+    },
+    {
+     "categoria": "Galas menores",
+     "jugadores": 20,
+     "kit": [
+      "Camiseta de juego local categorías x1",
+      "Short de juego x1",
+      "Medias de juego x1"
+     ],
+     "unidades": 60,
+     "compras": 974000
+    }
+   ],
+   "jugadores": 245,
+   "unidades": 735,
+   "compras": 11931500
+  },
+  {
+   "grupo": "Adultos",
+   "categorias": [
+    {
+     "categoria": "Intermedia",
+     "jugadores": 25,
+     "kit": [
+      "Camiseta de juego local categorías x1",
+      "Short de juego x1",
+      "Medias de juego x1"
+     ],
+     "unidades": 75,
+     "compras": 1217500
+    },
+    {
+     "categoria": "Preintermedia",
+     "jugadores": 25,
+     "kit": [
+      "Camiseta de juego local categorías x1",
+      "Short de juego x1",
+      "Medias de juego x1"
+     ],
+     "unidades": 75,
+     "compras": 1217500
+    }
+   ],
+   "jugadores": 50,
+   "unidades": 150,
+   "compras": 2435000
+  }
+ ],
+ "convenio": {
+  "canje": 5070200,
+  "compras": 18324000,
+  "neto": 15398319,
+  "iva": 2925681
+ },
+ "tramos": [
+  {
+   "tramo": "Tramo 1",
+   "desde": 0,
+   "hasta": 14999999,
+   "pct": 0.15
+  },
+  {
+   "tramo": "Tramo 2",
+   "desde": 15000000,
+   "hasta": 24999999,
+   "pct": 0.2
+  },
+  {
+   "tramo": "Tramo 3",
+   "desde": 25000000,
+   "hasta": "o más",
+   "pct": 0.25
+  }
+ ],
+ "canje": {
+  "compras": 18324000,
+  "tramo": 2,
+  "pct": 0.2,
+  "ganado": 3664800,
+  "primer_equipo": 5070200,
+  "diferencia": -1405400,
+  "necesarias": 25000000,
+  "faltan": 6676000,
+  "seven": 558000,
+  "cobertura_seven": 0,
+  "necesarias_total": 25000000,
+  "faltan_total": 6676000
+ },
+ "tienda": [
+  {
+   "producto": "Camiseta de juego primer equipo local",
+   "precio": 29900,
+   "u1": 20,
+   "u2": 0,
+   "venta": 598000
+  },
+  {
+   "producto": "Camiseta de juego primer equipo visita",
+   "precio": 29900,
+   "u1": 20,
+   "u2": 0,
+   "venta": 598000
+  },
+  {
+   "producto": "Camiseta de juego local categorías",
+   "precio": 26900,
+   "u1": 20,
+   "u2": 0,
+   "venta": 538000
+  },
+  {
+   "producto": "Camiseta de juego alternativa",
+   "precio": 29900,
+   "u1": 20,
+   "u2": 0,
+   "venta": 598000
+  },
+  {
+   "producto": "Camiseta edición especial Galos",
+   "precio": 29900,
+   "u1": 20,
+   "u2": 0,
+   "venta": 598000
+  },
+  {
+   "producto": "Camiseta de seven sin mangas",
+   "precio": 27900,
+   "u1": 20,
+   "u2": 0,
+   "venta": 558000
+  },
+  {
+   "producto": "Short de juego",
+   "precio": 19900,
+   "u1": 20,
+   "u2": 0,
+   "venta": 398000
+  },
+  {
+   "producto": "Medias de juego",
+   "precio": 10900,
+   "u1": 20,
+   "u2": 0,
+   "venta": 218000
+  },
+  {
+   "producto": "Polera de entrenamiento",
+   "precio": 22900,
+   "u1": 20,
+   "u2": 0,
+   "venta": 458000
+  },
+  {
+   "producto": "Polerón medio cierre",
+   "precio": 34900,
+   "u1": 20,
+   "u2": 0,
+   "venta": 698000
+  },
+  {
+   "producto": "Sudadera sin mangas",
+   "precio": 21900,
+   "u1": 20,
+   "u2": 0,
+   "venta": 438000
+  },
+  {
+   "producto": "Peto de entrenamiento",
+   "precio": 12900,
+   "u1": 20,
+   "u2": 0,
+   "venta": 258000
+  },
+  {
+   "producto": "Buzo de presentación (polerón y pantalón)",
+   "precio": 59900,
+   "u1": 20,
+   "u2": 0,
+   "venta": 1198000
+  },
+  {
+   "producto": "Pantalón de buzo",
+   "precio": 25900,
+   "u1": 20,
+   "u2": 0,
+   "venta": 518000
+  },
+  {
+   "producto": "Polo piqué",
+   "precio": 23900,
+   "u1": 20,
+   "u2": 0,
+   "venta": 478000
+  },
+  {
+   "producto": "Polera rugby clásica manga larga",
+   "precio": 28900,
+   "u1": 20,
+   "u2": 0,
+   "venta": 578000
+  },
+  {
+   "producto": "Casaca con capucha",
+   "precio": 40900,
+   "u1": 20,
+   "u2": 0,
+   "venta": 818000
+  },
+  {
+   "producto": "Parka larga",
+   "precio": 79900,
+   "u1": 20,
+   "u2": 0,
+   "venta": 1598000
+  },
+  {
+   "producto": "Polera retro",
+   "precio": 24900,
+   "u1": 20,
+   "u2": 0,
+   "venta": 498000
+  },
+  {
+   "producto": "Polerón hoodie retro",
+   "precio": 31900,
+   "u1": 20,
+   "u2": 0,
+   "venta": 638000
+  },
+  {
+   "producto": "Polerón algodón basic",
+   "precio": 22900,
+   "u1": 20,
+   "u2": 0,
+   "venta": 458000
+  }
+ ],
+ "tienda_total": {
+  "unidades": 420,
+  "venta": 12738000,
+  "venta_neta": 10704202,
+  "royalty_pct": 0.12,
+  "royalty_dinero": 1284504,
+  "royalty_compras": 1541405,
+  "bono_pct": 0.2
+ }
+}
