@@ -22,7 +22,9 @@ Crea Propuesta_Comercial_Stade_Francais_2027.xlsm con los productos de la propue
   - CATEGORÍAS 2027: compra de galos, femenino y menores a precio categorías: jugadores, producto, unidades por
     jugador y semestre de compra.
   - TIENDA OFICIAL 2027: venta a socios e hinchas a precio público, con unidades por semestre. No cuenta para el canje:
-    genera un royalty para el club sobre la venta neta.
+    genera un royalty para el club sobre la venta neta, válido solo para la temporada 2027, que se restituye en dinero
+    o en compras (con un adicional). La camiseta primer equipo (estándar superior) va destacada como producto para
+    todo el club; las categorías compran la camiseta de categorías.
   - SIMULACIÓN NEGOCIO y COSTOS (uso interno, no van en el PDF).
 Las cantidades por defecto son supuestos a confirmar con el club (minuta del 19 de noviembre). Si la planilla ya
 existe, se conservan los valores de las celdas editables (amarillas).
@@ -52,8 +54,9 @@ S1, S2 = "1° SEMESTRE", "2° SEMESTRE"
 # clave: (nombre, línea, precio público con IVA, costo unitario neto de referencia o None)
 # Precios de la lista de rugby 2027 (Gauchos) para los productos equivalentes; costos de referencia de Los Leones.
 PRODUCTOS = {
-    "cam_local": ("Camiseta de juego local", "Juego", 29900, 14653),
-    "cam_visita": ("Camiseta de juego visita", "Juego", 29900, 14653),
+    "cam_pe_local": ("Camiseta de juego primer equipo local", "Juego", 29900, 14653),
+    "cam_pe_visita": ("Camiseta de juego primer equipo visita", "Juego", 29900, 14653),
+    "cam_cat": ("Camiseta de juego local categorías", "Juego", 26900, 14653),
     "cam_alt": ("Camiseta de juego alternativa", "Juego", 29900, 14653),
     "cam_galos": ("Camiseta edición especial Galos", "Juego", 29900, 14653),
     "cam_seven": ("Camiseta de seven sin mangas", "Juego", 27900, 14653),
@@ -74,12 +77,21 @@ PRODUCTOS = {
     "basic": ("Polerón algodón basic", "Socios e hinchas", 22900, 12000),
 }
 LINEAS = ["Juego", "Entrenamiento", "Presentación y abrigo", "Socios e hinchas"]
+# Camiseta primer equipo: estándar superior, producto destacado para todo el club
+DESTACADOS = {"cam_pe_local", "cam_pe_visita"}
+OBS_PRECIO = {
+    "cam_pe_local": "Estándar primer equipo: insignia estampada texturizada, franja antideslizante en la basta y elástico "
+                    "antideslizante. Producto destacado para todo el club.",
+    "cam_pe_visita": "Estándar primer equipo: insignia estampada texturizada, franja antideslizante en la basta y elástico "
+                     "antideslizante. Producto destacado para todo el club.",
+    "cam_cat": "Camiseta de jugador para las categorías.",
+}
 
 # hojas de canje: (hoja, título, bajada, [(sección, personas, [(producto, unidades por persona, semestre)])])
 CANJE_PE = ("PRIMER EQUIPO 2027", "PRIMER EQUIPO MASCULINO 2027: CANJE",
             "Jugadores y cuerpo técnico. Canje (100% de descuento) a precio público, ganado con el volumen de compras "
             "(hoja CANJE POR VOLUMEN). Celdas amarillas editables.",
-            [("JUGADORES", 25, [("cam_local", 1, S1), ("cam_visita", 1, S1), ("short", 1, S1), ("medias", 2, S1),
+            [("JUGADORES", 25, [("cam_pe_local", 1, S1), ("cam_pe_visita", 1, S1), ("short", 1, S1), ("medias", 2, S1),
                                 ("pol_ent", 1, S1), ("pol_medio", 1, S1), ("polo", 1, S1)]),
              ("CUERPO TÉCNICO", 6, [("polo", 1, S1), ("pol_ent", 1, S1), ("pol_medio", 1, S1)])])
 CANJE_SEVEN = ("SEVEN 2027", "SEVEN DEL PRIMER EQUIPO 2027: CANJE FUTURO",
@@ -88,20 +100,21 @@ CANJE_SEVEN = ("SEVEN 2027", "SEVEN DEL PRIMER EQUIPO 2027: CANJE FUTURO",
                [("JUGADORES DE SEVEN", 20, [("cam_seven", 1, S2), ("short", 0, S2), ("medias", 0, S2)])])
 # categorías que compran: (grupo, [(categoría, jugadores) o (categoría, jugadores, kit propio)], kit del grupo)
 # kit: [(producto, unidades por jugador)]. Cantidades según la planilla revisada por Sean el 1 de diciembre.
-KIT_JUEGO = [("cam_local", 1), ("short", 1), ("medias", 1)]
+KIT_JUEGO = [("cam_cat", 1), ("short", 1), ("medias", 1)]
 CATEGORIAS = [
     ("GALOS +45", [("Galos +45", 35)], [("cam_galos", 1), ("short", 1), ("medias", 1)]),
     ("GALAS (FEMENINO)", [("Galas equipo 1", 30),
-                          ("Galas equipo 2", 30, [("cam_local", 1), ("short", 0), ("medias", 0)]),
+                          ("Galas equipo 2", 30, [("cam_cat", 1), ("short", 0), ("medias", 0)]),
                           ("Galas equipo 3", 0)], KIT_JUEGO),
     ("MENORES", [(f"M{n}", j) for n, j in ((5, 15), (6, 15), (7, 15), (8, 15), (9, 15), (10, 15), (11, 15), (12, 20),
                                             (13, 20), (14, 20), (16, 30), (18, 30))] + [("Galas menores", 20)], KIT_JUEGO),
     ("ADULTOS (INTERMEDIA Y PREINTERMEDIA)", [("Intermedia", 25), ("Preintermedia", 25)], KIT_JUEGO),
 ]
 FILAS_LIBRES = 1
-TIENDA_INICIAL = {"cam_local": (500, 0)}  # unidades 1° y 2° semestre (planilla revisada por Sean: 500 camisetas)
+TIENDA_INICIAL = {k: (20, 0) for k in PRODUCTOS}  # unidades 1° y 2° semestre (planilla de Sean del 1 de diciembre)
 TRAMOS = [(0, 0.15), (15_000_000, 0.20), (25_000_000, 0.25)]  # compras desde (con IVA), % de canje sobre las compras
-ROYALTY = 0.11  # royalty para el club sobre la venta neta de la tienda oficial (lista de rugby 2027: tramo base 11%)
+ROYALTY = 0.12  # royalty para el club sobre la venta neta de la tienda oficial (planilla de Sean del 1 de diciembre)
+BONO_ROYALTY = 0.20  # adicional sobre el royalty si el club lo restituye en compras
 HOJA_CONF = "CONFIGURACIÓN"  # todos los porcentajes del convenio (uso interno, no va en el PDF)
 SUPUESTOS_SIM = [("venta_tienda", "Venta efectiva de la tienda oficial (% de las unidades proyectadas)", 1.0),
                  ("otros", "Otros costos del negocio (% de las ventas netas: despacho, comisiones, etc.)", 0.0)]
@@ -269,8 +282,12 @@ for clave_c, txt, v, uso in [
     ("d_pe", "Descuento general primer equipo (sobre el precio público)", DESCUENTOS["primer"], "PRECIOS: precio primer equipo"),
     ("d_cat", "Descuento general categorías (sobre el precio público)", DESCUENTOS["categorias"], "PRECIOS: precio categorías"),
     ("TIENDA OFICIAL", None, None, None),
-    ("royalty", "Royalty para el club sobre la venta neta (sin IVA) de la tienda oficial", ROYALTY,
+    ("royalty", "Royalty para el club sobre la venta neta (sin IVA) de la tienda oficial, válido solo para la temporada 2027",
+     ROYALTY, "TIENDA OFICIAL, RESUMEN y SIMULACIÓN NEGOCIO"),
+    ("bono_roy", "Adicional sobre el royalty si el club lo restituye en compras", BONO_ROYALTY,
      "TIENDA OFICIAL, RESUMEN y SIMULACIÓN NEGOCIO"),
+    ("forma_roy", "Forma de restitución del royalty considerada en la simulación (DINERO o COMPRAS)", "DINERO",
+     "SIMULACIÓN NEGOCIO"),
     ("SIMULACIÓN DEL NEGOCIO", None, None, None),
     ("venta_tienda", "Venta efectiva de la tienda oficial (% de las unidades proyectadas)", 1.0, "SIMULACIÓN NEGOCIO"),
     ("otros", "Otros costos del negocio (% de las ventas netas: despacho, comisiones, etc.)", 0.0, "SIMULACIÓN NEGOCIO"),
@@ -279,7 +296,9 @@ for clave_c, txt, v, uso in [
         subtitulo(cf, r, clave_c, "B", "D")
     else:
         celda(cf, f"B{r}", txt, alinear=izq)
-        entrada(cf, f"C{r}", v, "0%")
+        entrada(cf, f"C{r}", v, None if isinstance(v, str) else "0%")
+        if isinstance(v, str):
+            validar_lista(cf, f"C{r}", '"DINERO,COMPRAS"')
         celda(cf, f"D{r}", uso, f_nota, alinear=izq)
         CONF[clave_c] = f"{q(HOJA_CONF)}!$C${r}"
     r += 1
@@ -316,7 +335,9 @@ celda(pr, "C6", f"={CONF['d_cat']}", formato="0%")
 celda(pr, "D5", "Se aplica a los productos que no tienen un descuento propio en su columna de descuento.", f_nota,
       alinear=nota, borde=False)
 IVA_REF = f"{HOJA_PRECIOS}!$C$4"
-ROY = CONF["royalty"]
+ROY, BONO, FORMA_ROY = CONF["royalty"], CONF["bono_roy"], CONF["forma_roy"]
+r_dest = PatternFill("solid", fgColor="FFE699")
+f_dest = Font(name="Calibri", size=11, bold=True, color=NAVY)
 cabecera(pr, 8, 2, ["PRODUCTO", "PRECIO PÚBLICO (SOCIOS E HINCHAS)", "DESCUENTO PRIMER EQUIPO", "PRECIO PRIMER EQUIPO",
                     "DESCUENTO CATEGORÍAS", "PRECIO CATEGORÍAS", "OBSERVACIONES"], alto=40)
 
@@ -334,19 +355,21 @@ for linea in LINEAS:
         if lin != linea:
             continue
         FILA_PRECIO[k] = r
-        celda(pr, f"B{r}", nom, alinear=izq)
+        celda(pr, f"B{r}", nom, f_dest if k in DESTACADOS else f_norm, relleno=r_dest if k in DESTACADOS else None, alinear=izq)
         entrada(pr, f"C{r}", publico, PESOS)
         entrada(pr, f"D{r}", None, "0%")
         celda(pr, f"E{r}", con_descuento(r, "D", "$C$5"), formato=PESOS)
         entrada(pr, f"F{r}", None, "0%")
         celda(pr, f"G{r}", con_descuento(r, "F", "$C$6"), formato=PESOS)
-        entrada(pr, f"H{r}", None, alinear=izq)
+        entrada(pr, f"H{r}", OBS_PRECIO.get(k), alinear=izq)
+        if k in DESTACADOS:
+            pr.row_dimensions[r].height = 45
         r += 1
 ULTIMA_PRECIO = r - 1
 celda(pr, f"B{r + 1}", "Precio público: socios e hinchas que compran en la tienda oficial (preventa web). Precio primer "
                        "equipo: precio de entrada para los jugadores del primer equipo. Precio categorías: compra única de "
                        "cada categoría.", f_nota, alinear=nota, borde=False)
-anchos(pr, "BCDEFGH", (42, 18, 14, 16, 14, 16, 36))
+anchos(pr, "BCDEFGH", (42, 18, 14, 16, 14, 16, 60))
 pr.freeze_panes = "C9"
 TABLA_PRECIOS = f"{HOJA_PRECIOS}!$B$9:$G${ULTIMA_PRECIO}"
 P_PUB = lambda ref: f"IFERROR(VLOOKUP({ref},{TABLA_PRECIOS},2,0),0)"  # noqa: E731
@@ -507,8 +530,9 @@ r = 6
 TI_F0 = r
 for k, (nom, lin, _p, _c) in PRODUCTOS.items():
     u1, u2 = TIENDA_INICIAL.get(k, (0, 0))
-    celda(ti, f"B{r}", nom, alinear=izq)
-    celda(ti, f"C{r}", lin, alinear=izq)
+    celda(ti, f"B{r}", nom, f_dest if k in DESTACADOS else f_norm, relleno=r_dest if k in DESTACADOS else None, alinear=izq)
+    celda(ti, f"C{r}", f"{lin}: producto destacado" if k in DESTACADOS else lin,
+          f_dest if k in DESTACADOS else f_norm, relleno=r_dest if k in DESTACADOS else None, alinear=izq)
     celda(ti, f"D{r}", f"={HOJA_PRECIOS}!C{FILA_PRECIO[k]}", formato=PESOS)
     entrada(ti, f"E{r}", u1, NUM)
     entrada(ti, f"F{r}", u2, NUM)
@@ -516,7 +540,7 @@ for k, (nom, lin, _p, _c) in PRODUCTOS.items():
     celda(ti, f"H{r}", f"=N(E{r})*D{r}", formato=PESOS)
     celda(ti, f"I{r}", f"=N(F{r})*D{r}", formato=PESOS)
     celda(ti, f"J{r}", f"=H{r}+I{r}", formato=PESOS)
-    celda(ti, f"K{r}", f"=ROUND(J{r}/(1+{IVA_REF})*{ROY},0)", formato=PESOS)
+    celda(ti, f"K{r}", f"=J{r}/(1+{IVA_REF})*{ROY}", formato=PESOS)
     celda(ti, f"L{r}", f"={HOJA_COSTOS}!D{FILA_CO[k]}", formato=PESOS)
     celda(ti, f"M{r}", f"=N(E{r})*L{r}", formato=PESOS)
     celda(ti, f"N{r}", f"=N(F{r})*L{r}", formato=PESOS)
@@ -528,19 +552,25 @@ for col in "CDL":
     celda(ti, f"{col}{r}", None, relleno=r_gran)
 for col in "EFG":
     celda(ti, f"{col}{r}", f"=SUM({col}{TI_F0}:{col}{TI_F1})", f_gran, NUM, r_gran)
-for col in "HIJKMN":
+for col in "HIJMN":
     celda(ti, f"{col}{r}", f"=SUM({col}{TI_F0}:{col}{TI_F1})", f_gran, PESOS, r_gran)
+celda(ti, f"K{r}", f"=ROUND(SUM(K{TI_F0}:K{TI_F1}),0)", f_gran, PESOS, r_gran)
 ti.row_dimensions[r].height = 22
 celda(ti, f"B{r + 2}", "Royalty para el club (% de la venta neta, sin IVA)", f_tot, alinear=izq)
 celda(ti, f"C{r + 2}", f"={ROY}", f_tot, "0%")
 celda(ti, f"B{r + 3}", "Venta neta de la tienda (sin IVA)", alinear=izq)
 celda(ti, f"C{r + 3}", f"=ROUND(J{r}/(1+{IVA_REF}),0)", formato=PESOS)
-celda(ti, f"B{r + 4}", "ROYALTY PARA EL CLUB", f_gran, relleno=r_gran, alinear=izq)
+celda(ti, f"B{r + 4}", "ROYALTY PARA EL CLUB, EN DINERO", f_gran, relleno=r_gran, alinear=izq)
 celda(ti, f"C{r + 4}", f"=K{r}", f_gran, PESOS, r_gran)
-celda(ti, f"B{r + 5}", "Las ventas de la tienda oficial no cuentan para el canje por volumen.", f_nota, alinear=nota, borde=False)
-anchos(ti, "BCDEFGHIJKLMN", (44, 20, 13, 13, 13, 11, 15, 15, 15, 14, 14, 15, 15))
+celda(ti, f"B{r + 5}", f'="ROYALTY PARA EL CLUB, EN COMPRAS ("&TEXT({BONO},"0%")&" ADICIONAL)"', f_gran, relleno=r_gran,
+      alinear=izq)
+celda(ti, f"C{r + 5}", f"=ROUND(K{r}*(1+{BONO}),0)", f_gran, PESOS, r_gran)
+celda(ti, f"B{r + 6}", f'="El royalty es válido solo para la temporada 2027 y se restituye en dinero, o en compras con un "'
+                       f'&TEXT({BONO},"0%")&" adicional. Las ventas de la tienda no cuentan para el canje por volumen."',
+      f_nota, alinear=nota, borde=False)
+anchos(ti, "BCDEFGHIJKLMN", (44, 26, 13, 13, 13, 11, 15, 15, 15, 14, 14, 15, 15))
 ti.freeze_panes = "C6"
-ti.print_area = f"A1:K{TI_TOT + 5}"
+ti.print_area = f"A1:K{TI_TOT + 6}"
 HTI = q(HOJA_TIENDA)
 
 # ---------------------------------------------------------------- CANJE POR VOLUMEN
@@ -738,6 +768,7 @@ fila_sim(r, "Categorías (compra del club, a precio categorías)", f"={HCT}!F{CA
          f'=ROUND(SUMIFS({cj1},{cg},"{S1}")/{NETO},0)', f"={HCT}!L{CAT_TOT}",
          f'=ROUND(SUMIFS({cj1},{cg},"{S2}")/{NETO},0)', f"={HCT}!M{CAT_TOT}")
 k0 = r
+CAT_SIM = r
 r += 1
 fila_sim(r, "Tienda oficial (socios e hinchas, a precio público)", f"={HTI}!G{TI_TOT}",
          f"=ROUND({HTI}!H{TI_TOT}*{SUP['venta_tienda']}/{NETO},0)", f"={HTI}!M{TI_TOT}",
@@ -762,8 +793,12 @@ SUB_C = r
 r += 1
 titulo_sim(r, "ROYALTY PARA EL CLUB (TIENDA OFICIAL)")
 r += 1
-fila_sim(r, "Royalty sobre la venta neta de la tienda oficial", None, 0, f"=ROUND(D{TIENDA_SIM}*{ROY},0)", 0,
-         f"=ROUND(G{TIENDA_SIM}*{ROY},0)")
+costo_cat = f"IF(J{CAT_SIM}=0,0,K{CAT_SIM}/J{CAT_SIM})"  # costo por peso vendido a precio categorías
+roy_sim = lambda c: (f'=IF({FORMA_ROY}="COMPRAS",ROUND({c}{TIENDA_SIM}*{ROY}*(1+{BONO})*{costo_cat},0),'  # noqa: E731
+                     f'ROUND({c}{TIENDA_SIM}*{ROY},0))')
+fila_sim(r, "Royalty sobre la venta neta de la tienda oficial (en dinero, o su costo si se restituye en compras, "
+            "según CONFIGURACIÓN)", None, 0, roy_sim("D"), 0, roy_sim("G"))
+sn.row_dimensions[r].height = 30
 ROY_SIM = r
 r += 1
 titulo_sim(r, "OTROS COSTOS")
@@ -910,15 +945,17 @@ for txt, f1, f2, fmt, fuente in [
     ("Unidades vendidas", f"={HTI}!E{TI_TOT}", f"={HTI}!F{TI_TOT}", NUM, f_norm),
     ("Venta a precio público (con IVA)", f"={HTI}!H{TI_TOT}", f"={HTI}!I{TI_TOT}", PESOS, f_norm),
     ("Venta neta (sin IVA)", f"=ROUND(D{{v}}/(1+{IVA_REF}),0)", f"=ROUND(E{{v}}/(1+{IVA_REF}),0)", PESOS, f_norm),
-    ("Royalty para el club", f"=ROUND(D{{n}}*{ROY},0)", f"=ROUND(E{{n}}*{ROY},0)", PESOS, f_tot),
+    ("Royalty para el club, en dinero", f"=ROUND(D{{n}}*{ROY},0)", f"=ROUND(E{{n}}*{ROY},0)", PESOS, f_tot),
+    ("Royalty para el club, en compras (con el adicional)", f"=ROUND(D{{d}}*(1+{BONO}),0)", f"=ROUND(E{{d}}*(1+{BONO}),0)",
+     PESOS, f_tot),
 ]:
-    v, n = fila_ti0 + 1, fila_ti0 + 2
+    v, n, d = fila_ti0 + 1, fila_ti0 + 2, fila_ti0 + 3
     relleno = r_sub if fuente is f_tot else None
     celda(rs, f"B{r}", txt, fuente, relleno=relleno, alinear=izq)
     celda(rs, f"C{r}", None, relleno=relleno)
     rs.merge_cells(f"B{r}:C{r}")
-    celda(rs, f"D{r}", f1.format(v=v, n=n), fuente, fmt, relleno)
-    celda(rs, f"E{r}", f2.format(v=v, n=n), fuente, fmt, relleno)
+    celda(rs, f"D{r}", f1.format(v=v, n=n, d=d), fuente, fmt, relleno)
+    celda(rs, f"E{r}", f2.format(v=v, n=n, d=d), fuente, fmt, relleno)
     celda(rs, f"F{r}", f"=D{r}+E{r}", fuente, fmt, relleno)
     r += 1
 celda(rs, f"B{r}", "% de royalty sobre la venta neta", alinear=izq)
@@ -927,6 +964,16 @@ rs.merge_cells(f"B{r}:C{r}")
 celda(rs, f"D{r}", None)
 celda(rs, f"E{r}", None)
 celda(rs, f"F{r}", f"={ROY}", formato="0%")
+r += 1
+celda(rs, f"B{r}", "% adicional si el royalty se restituye en compras", alinear=izq)
+celda(rs, f"C{r}", None)
+rs.merge_cells(f"B{r}:C{r}")
+celda(rs, f"D{r}", None)
+celda(rs, f"E{r}", None)
+celda(rs, f"F{r}", f"={BONO}", formato="0%")
+r += 1
+celda(rs, f"B{r}", "El royalty es válido solo para la temporada 2027 y se restituye en dinero, o en compras con el "
+                   "adicional.", f_nota, alinear=nota, borde=False)
 r += 2
 r, filas_sv = bloque_canje(r, CANJE_SEVEN[0], SV, "Seven primer equipo (canje futuro)")
 total_rs(r, "Total canje futuro seven", filas_sv)
@@ -968,8 +1015,8 @@ r += 1
 VP0 = r
 for k, (nom, _l, _p, _c) in PRODUCTOS.items():
     fp, fc = FILA_PRECIO[k], FILA_CO[k]
-    celda(rs, f"B{r}", nom, alinear=izq)
-    celda(rs, f"C{r}", None)
+    celda(rs, f"B{r}", nom, f_dest if k in DESTACADOS else f_norm, relleno=r_dest if k in DESTACADOS else None, alinear=izq)
+    celda(rs, f"C{r}", None, relleno=r_dest if k in DESTACADOS else None)
     rs.merge_cells(f"B{r}:C{r}")
     celda(rs, f"D{r}", f"={HOJA_PRECIOS}!C{fp}", formato=PESOS)
     celda(rs, f"E{r}", f"={HOJA_PRECIOS}!E{fp}", formato=PESOS)
