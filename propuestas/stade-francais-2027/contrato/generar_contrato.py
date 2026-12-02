@@ -139,14 +139,17 @@ for l, nom, pub, ppe, pcat in precios:
     if l != l_ant:
         filas_pr.append(("__sub__", l))
         l_ant = l
-    filas_pr.append((nom, pesos(pub), pesos(ppe), pesos(pcat)))
+    solo_pe = nom.lower().startswith("camiseta") and "primer equipo" in nom.lower()
+    filas_pr.append((nom, pesos(pub), pesos(ppe), "No se vende" if solo_pe else pesos(pcat)))
 anexo3 = tabla(["Producto", "Precio público", "Precio primer equipo", "Precio categorías"], filas_pr, "num")
 
 hitos = [
     ("Firma del contrato", "Diciembre de 2026", "Ambas partes"),
-    ("Confirmación de jugadores, prendas y tallas por categoría", "Hasta el 31 de diciembre de 2026", "Club"),
+    ("Confirmación de la cantidad de jugadores de cada categoría", "Hasta el 31 de diciembre de 2026", "Club"),
+    ("Emisión de la orden de compra de cada categoría", "Al recibir la confirmación", "Playmaker"),
     ("Aprobación de diseños y aplicaciones", "Hasta el 15 de enero de 2027", "Club"),
     ("Recaudación de fondos y pago único de cada categoría", "Diciembre de 2026 y enero de 2027", "Club y categorías"),
+    ("Nómina de cada categoría con jugadores, prendas y tallas", "Hasta el 31 de enero de 2027", "Club"),
     (f"Pago de al menos el {round(PAGO_ENERO * 100)}% de las compras de las categorías", "Hasta el 31 de enero de 2027", "Club y categorías"),
     ("Producción de la indumentaria del primer equipo y de las categorías pagadas", "Febrero de 2027", "Playmaker"),
     ("Entrega de la indumentaria de juego del primer equipo", "Hasta el 28 de febrero de 2027", "Playmaker"),
@@ -223,14 +226,11 @@ CONTRATO = f"""<!doctype html>
 <div class="comparecen">
 <p>En Santiago de Chile, a <span class="blanco">____</span> de diciembre de 2026, comparecen:</p>
 <ol>
-  <li><b>PLAYMAKER SpA</b>, RUT <span class="blanco">________________</span>, representada por don <b>Sean Duarte</b>,
-      cédula de identidad <span class="blanco">________________</span>, ambos con domicilio en
-      <span class="blanco">________________________________</span>, en adelante <b>"Playmaker"</b>; y</li>
-  <li><b><span class="blanco">[RAZÓN SOCIAL DEL CLUB]</span></b> (Club Stade Français), RUT
-      <span class="blanco">________________</span>, representado por <span class="blanco">________________________</span>,
-      cédula de identidad <span class="blanco">________________</span>, en su calidad de
-      <span class="blanco">________________</span>, ambos con domicilio en <span class="blanco">________________________________</span>,
-      en adelante <b>"el Club"</b>.</li>
+  <li><b>PLAYMAKER SpA</b>, RUT 78.333.711-8, representada por don <b>Sean Duarte</b>, en su calidad de CEO, cédula de
+      identidad 16.471.928-6, ambos con domicilio en Chiloé 1240, Santiago, en adelante <b>"Playmaker"</b>; y</li>
+  <li><b>SOC DEPORTIVA STADE FRANCAIS</b>, RUT 71.103.000-K, representada por don <b>Rodrigo del Castillo</b>, cédula de
+      identidad 8.734.689-7, en su calidad de presidente de la rama de rugby, ambos con domicilio en
+      <span class="blanco">________________________________</span>, en adelante <b>"el Club"</b>.</li>
 </ol>
 <p>Las partes acuerdan el siguiente contrato de patrocinio y suministro de indumentaria deportiva, en adelante "el Contrato".</p>
 </div>
@@ -275,12 +275,13 @@ de 2027, siempre que al 31 de enero de 2027 esté pagado al menos el {pct(PAGO_E
 camiseta de seven se entregará en el segundo semestre de 2027, en la fecha que acuerden las partes.</p></div>
 
 <div class="clausula"><h2><b>QUINTO.</b> COMPRA DE INDUMENTARIA DE LAS CATEGORÍAS</h2>
-<p class="c"><b>5.1</b>El Club se compromete a que todas sus categorías compren a Playmaker su indumentaria de juego para la
-temporada 2027: las categorías menores (de M5 a M18, y galas menores), preintermedia, intermedia, galos y galas. El Anexo 2
-detalla los jugadores estimados, las prendas y el monto de cada categoría, que suman <b>{pesos(COMPRAS)}</b> para
-{num(JUGADORES)} jugadores.</p>
+<p class="c"><b>5.1</b>El Club exigirá que todas sus categorías compren a Playmaker su indumentaria de juego para la temporada
+2027: las categorías menores (de M5 a M18, y galas menores), preintermedia, intermedia, galos y galas. Las cantidades de cada
+categoría deben quedar confirmadas antes del término del año 2026. El Anexo 2 detalla los jugadores estimados, las prendas y
+el monto de cada categoría, que suman <b>{pesos(COMPRAS)}</b> para {num(JUGADORES)} jugadores.</p>
 <p class="c"><b>5.2</b>Las categorías compran al precio categorías del Anexo 3. Estos precios incluyen IVA y se mantienen
-fijos durante la temporada 2027.</p>
+fijos durante la temporada 2027. La camiseta de juego del primer equipo no se vende a precio categorías: solo se vende al
+primer equipo, a precio primer equipo, y en la tienda oficial, a precio público.</p>
 <p class="c"><b>5.3</b>Cada categoría recauda los fondos de sus jugadores y hace un <b>pago único</b> por el total de su
 indumentaria, según las cantidades confirmadas. El pago se hace por transferencia a la cuenta que Playmaker indique por
 escrito, y Playmaker emite el documento tributario a nombre del Club o de quien indique cada categoría.</p>
@@ -289,9 +290,11 @@ categorías. Para ello designará un delegado por categoría, que será el conta
 pago.</p></div>
 
 <div class="clausula"><h2><b>SEXTO.</b> CONFIRMACIÓN DE CANTIDADES, PAGOS Y PLAZOS</h2>
-<p class="c"><b>6.1</b><b>Confirmación.</b> A más tardar el 31 de diciembre de 2026, el Club confirmará por escrito la nómina
-de cada categoría: cantidad de jugadores, prendas y tallas (de 4 a 4XL). Playmaker pondrá a disposición un set de tallas de
-muestra. Con esa confirmación, Playmaker emitirá la orden de compra de cada categoría con su monto final.</p>
+<p class="c"><b>6.1</b><b>Confirmación.</b> Antes del término del año 2026, el Club confirmará por escrito la cantidad de
+jugadores de cada categoría. Con esa confirmación, Playmaker emitirá la orden de compra de cada categoría con su monto final,
+para que cada categoría recaude sus fondos. A más tardar el 31 de enero de 2027, el Club confirmará por escrito la nómina de
+cada categoría: cantidad de jugadores, prendas y tallas (de 4 a 4XL). Playmaker pondrá a disposición un set de tallas de
+muestra.</p>
 <p class="c"><b>6.2</b><b>Diseños.</b> A más tardar el 15 de enero de 2027, el Club aprobará los diseños finales y sus
 aplicaciones (escudos, auspiciadores y numeración).</p>
 <p class="c"><b>6.3</b><b>Pagos.</b> Durante diciembre de 2026 y enero de 2027, las categorías recaudan los fondos. Al 31 de
@@ -362,9 +365,8 @@ Club, en tallas de 4 a 4XL.</p>
 su entrega. La garantía no cubre el desgaste normal por uso, los daños propios del juego ni el mal lavado.</p></div>
 
 <div class="clausula"><h2><b>DUODÉCIMO.</b> COORDINACIÓN Y COMUNICACIONES</h2>
-<p class="c"><b>12.1</b>Cada parte designa un coordinador del Contrato: por Playmaker, <span class="blanco">________________</span>
-(correo <span class="blanco">________________</span>); por el Club, <span class="blanco">________________</span> (correo
-<span class="blanco">________________</span>).</p>
+<p class="c"><b>12.1</b>Cada parte designa un coordinador del Contrato: por Playmaker, Javiera de D'Orival
+(jdorival@playmaker.cl); por el Club, Christian Huerta (ramarugbystade@gmail.com).</p>
 <p class="c"><b>12.2</b>Las confirmaciones, aprobaciones y avisos del Contrato se hacen por escrito, por correo electrónico
 entre los coordinadores.</p></div>
 
@@ -398,8 +400,8 @@ parte de él el Anexo 1 (canje del primer equipo), el Anexo 2 (compras de las ca
 y el Anexo 4 (calendario).</p></div>
 
 <div class="firmas">
-  <div><b>Sean Duarte</b>Dueño y CEO<br>Playmaker SpA</div>
-  <div><b class="blanco">________________________</b><span class="blanco">Cargo</span><br>Club Stade Français</div>
+  <div><b>Sean Duarte</b>CEO<br>Playmaker SpA<br>RUT 78.333.711-8</div>
+  <div><b>Rodrigo del Castillo</b>Presidente de la rama de rugby<br>Soc Deportiva Stade Francais<br>RUT 71.103.000-K</div>
 </div>
 
 <section class="anexo">
@@ -420,7 +422,8 @@ estimado. Pago del 100%: a más tardar el 31 de marzo de 2027.</p>
 <section class="anexo">
 <div class="kicker">ANEXO 3</div><h1>Lista de precios 2027</h1>
 <p>Precios por prenda, IVA incluido. Precio público: tienda oficial (socios e hinchas). Precio primer equipo: compras de los
-jugadores del primer equipo fuera del canje. Precio categorías: compra única de cada categoría.</p>
+jugadores del primer equipo fuera del canje. Precio categorías: compra única de cada categoría. La camiseta de juego del
+primer equipo solo se vende al primer equipo y en la tienda oficial.</p>
 {anexo3}
 </section>
 
