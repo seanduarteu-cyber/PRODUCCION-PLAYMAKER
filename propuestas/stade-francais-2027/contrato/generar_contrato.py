@@ -20,7 +20,6 @@ SALIDA = DIR / "contrato.html"
 RECURSOS = "../../_recursos"
 ROYALTY = 0.12          # royalty para el club sobre la venta neta de la tienda (presentación enviada al club)
 BONO_ROYALTY = 0.20     # adicional si el club recibe el royalty en compras
-PAGO_ENERO = 0.80       # parte de las compras de las categorías pagada al 31 de enero de 2027
 NOMBRES = {"Camsieta de Seven": "Camiseta de seven sin mangas", "Camiseta de Seven": "Camiseta de seven sin mangas"}
 
 wb = openpyxl.load_workbook(BASE, data_only=True)
@@ -150,11 +149,11 @@ hitos = [
     ("Aprobación de diseños y aplicaciones", "Hasta el 15 de enero de 2027", "Club"),
     ("Recaudación de fondos y pago único de cada categoría", "Diciembre de 2026 y enero de 2027", "Club y categorías"),
     ("Nómina de cada categoría con jugadores, prendas y tallas", "Hasta el 31 de enero de 2027", "Club"),
-    (f"Pago de al menos el {round(PAGO_ENERO * 100)}% de las compras de las categorías", "Hasta el 31 de enero de 2027", "Club y categorías"),
+    ("Pago del 100% de las compras de las categorías (entrega completa del canje)", "Hasta el 31 de enero de 2027", "Club y categorías"),
     ("Producción de la indumentaria del primer equipo y de las categorías pagadas", "Febrero de 2027", "Playmaker"),
     ("Entrega de la indumentaria de juego del primer equipo", "Hasta el 28 de febrero de 2027", "Playmaker"),
     ("Entrega de las categorías pagadas al 31 de enero", "Desde el 28 de febrero de 2027", "Playmaker"),
-    ("Pago del 100% de las compras de las categorías", "Hasta el 31 de marzo de 2027", "Club y categorías"),
+    ("Plazo final para pagos atrasados, con entrega proporcional del canje", "Hasta el 31 de marzo de 2027", "Club y categorías"),
     ("Entrega del canje del segundo semestre (camiseta de seven)", "Segundo semestre de 2027, en la fecha que acuerden las partes", "Playmaker"),
     ("Uso o cobro del royalty de la tienda oficial", "Hasta el 31 de diciembre de 2027", "Club"),
 ]
@@ -306,8 +305,9 @@ patrocinio y del canje, y no generan pagos adicionales para ninguna de las parte
 <p class="c"><b>5.2</b>El canje se otorga en consideración a la compra de la indumentaria de todas las categorías del Club
 establecida en la cláusula sexta, y queda sujeto al cumplimiento de los plazos de la cláusula séptima.</p>
 <p class="c"><b>5.3</b>La indumentaria de juego del primer equipo estará lista y será entregada a más tardar el 28 de febrero
-de 2027, siempre que al 31 de enero de 2027 esté pagado al menos el {pct(PAGO_ENERO)} de las compras de las categorías. La
-camiseta de seven se entregará en el segundo semestre de 2027, en la fecha que acuerden las partes.</p></div>
+de 2027. Se entrega completa si al 31 de enero de 2027 está pagado el 100% de las compras de las categorías; si no, se
+entrega en proporción a lo comprado y pagado por las categorías, según la cláusula octava. La camiseta de seven se entregará
+en el segundo semestre de 2027, en la fecha que acuerden las partes.</p></div>
 
 <div class="clausula"><h2><b>SEXTO.</b> COMPRA DE INDUMENTARIA DE LAS CATEGORÍAS</h2>
 <p class="c"><b>6.1</b>El Club exigirá que todas sus categorías compren a Playmaker su indumentaria de juego para la temporada
@@ -333,36 +333,33 @@ muestra.</p>
 <p class="c"><b>7.2</b><b>Diseños.</b> A más tardar el 15 de enero de 2027, el Club aprobará los diseños finales y sus
 aplicaciones (escudos, auspiciadores y numeración).</p>
 <p class="c"><b>7.3</b><b>Pagos.</b> Durante diciembre de 2026 y enero de 2027, las categorías recaudan los fondos. Al 31 de
-enero de 2027 debe estar pagado al menos el <b>{pct(PAGO_ENERO)}</b> del total de las compras de las categorías (según el
-Anexo 2, {pesos(COMPRAS * PAGO_ENERO)}; o el {pct(PAGO_ENERO)} del monto final confirmado). Al <b>31 de marzo de 2027</b>
-deben estar pagadas todas las compras confirmadas.</p>
+enero de 2027 debe estar pagado el <b>100%</b> de las compras de las categorías ({pesos(COMPRAS)} según el Anexo 2, o el monto
+final confirmado). Las categorías que no alcancen a pagar a esa fecha pueden hacerlo hasta el 31 de marzo de 2027, con la
+entrega proporcional del canje de la cláusula octava.</p>
 <p class="c"><b>7.4</b><b>Producción y entrega.</b> Durante febrero de 2027, Playmaker produce la indumentaria del primer
 equipo y la de las categorías que hayan pagado. Las categorías pagadas al 31 de enero reciben su indumentaria desde el 28 de
 febrero de 2027. Las que paguen después se producen en la tanda siguiente y reciben su indumentaria dentro de 20 días
 hábiles desde su pago.</p>
-<p class="c"><b>7.5</b><b>Atrasos del Club.</b> Si la confirmación, la aprobación de diseños o el pago del
-{pct(PAGO_ENERO)} se cumplen después de las fechas indicadas, las fechas de entrega se correrán en los mismos días de
-atraso.</p>
+<p class="c"><b>7.5</b><b>Atrasos del Club.</b> Si la confirmación de cantidades, la nómina o la aprobación de diseños se
+cumplen después de las fechas indicadas, las fechas de entrega se correrán en los mismos días de atraso. Los atrasos en los
+pagos se rigen por la cláusula octava.</p>
 <p class="c"><b>7.6</b>Los cambios de talla o de cantidad después de la confirmación se tratan como pedidos adicionales
 (cláusula undécima). El calendario completo está en el Anexo 4.</p></div>
 
-<div class="clausula"><h2><b>OCTAVO.</b> SI LAS COMPRAS DE LAS CATEGORÍAS NO SE PAGAN A TIEMPO</h2>
-<p class="c"><b>8.1</b><b>Aviso y plazo de gracia.</b> Si al 31 de marzo de 2027 hay categorías sin pagar, Playmaker lo
-informará por escrito al Club. El Club tendrá 15 días hábiles para regularizar, y las partes se reunirán en ese plazo para
-buscar una solución.</p>
-<p class="c"><b>8.2</b><b>Ajuste del canje.</b> Si vencido el plazo de gracia no se ha pagado el total de las compras
-confirmadas, el canje del primer equipo se ajusta en proporción a lo pagado:</p>
-<div class="destacado"><b>Canje que corresponde</b> = canje total del Anexo 1 &nbsp;x&nbsp; (compras pagadas / compras
-confirmadas).<br>Por ejemplo, si se pagó el {pct(ejemplo_pct)} de las compras, corresponde un canje de
-{pesos(ejemplo_canje)} y la diferencia con el canje entregado es de {pesos(CANJE - ejemplo_canje)}.</div>
-<p class="c"><b>8.3</b><b>Cómo se salda la diferencia.</b> El Club elige una de estas formas: (a) descontarla del royalty de la
-tienda oficial 2027; (b) pagarla valorizada a precio primer equipo (no a precio público), en hasta tres cuotas mensuales; o
-(c) completar las compras pendientes durante el segundo semestre de 2027.</p>
-<p class="c"><b>8.4</b>En atención a que el Club es un socio estratégico de Playmaker, no se cobrarán multas ni intereses
-durante el plazo de gracia ni durante las cuotas acordadas.</p>
-<p class="c"><b>8.5</b>Playmaker no entrega la indumentaria de una categoría que no haya pagado. Mientras exista una deuda
-vencida, Playmaker puede suspender la entrega del canje del segundo semestre, las reposiciones y los pedidos nuevos, hasta
-que se regularice.</p></div>
+<div class="clausula"><h2><b>OCTAVO.</b> ENTREGA DEL CANJE SEGÚN LO PAGADO POR LAS CATEGORÍAS</h2>
+<p class="c"><b>8.1</b><b>Entrega completa.</b> Para entregar el 100% del canje del primer equipo, al 31 de enero de 2027 debe
+estar pagado el 100% de las compras confirmadas de las categorías.</p>
+<p class="c"><b>8.2</b><b>Entrega proporcional.</b> Si a esa fecha no está pagado el 100%, Playmaker entregará el canje en
+proporción a lo comprado y pagado por las categorías:</p>
+<div class="destacado"><b>Canje que se entrega</b> = canje total del Anexo 1 &nbsp;x&nbsp; (compras pagadas / compras
+confirmadas).<br>Por ejemplo, si se pagó el {pct(ejemplo_pct)} de las compras, se entrega canje por {pesos(ejemplo_canje)} y
+quedan pendientes {pesos(CANJE - ejemplo_canje)}.</div>
+<p class="c"><b>8.3</b>Dentro de la parte que corresponde, el Club elige qué prendas del canje se entregan primero. La
+proporción se aplica a todo el canje del Anexo 1, incluida la camiseta de seven del segundo semestre.</p>
+<p class="c"><b>8.4</b><b>Pagos posteriores.</b> Las categorías que paguen después del 31 de enero pueden hacerlo hasta el 31
+de marzo de 2027. Con cada pago, Playmaker entrega la parte del canje que corresponde, dentro de 20 días hábiles.</p>
+<p class="c"><b>8.5</b>Al 31 de marzo de 2027, el canje queda definitivamente en la proporción pagada por las categorías.</p>
+<p class="c"><b>8.6</b>Playmaker no entrega la indumentaria de una categoría que no haya pagado.</p></div>
 
 <div class="clausula"><h2><b>NOVENO.</b> TIENDA OFICIAL EN MODALIDAD PREVENTA</h2>
 <p class="c"><b>9.1</b>Playmaker opera la tienda oficial del Club en su sitio web, en modalidad preventa: cada socio, hincha
@@ -450,8 +447,8 @@ y el Anexo 4 (calendario).</p></div>
 <p>Jugadores estimados y monto de cada categoría a precio categorías, IVA incluido. Las cantidades finales se confirman a
 más tardar el 31 de diciembre de 2026 (cláusula 7.1). Cada categoría hace un pago único.</p>
 {anexo2}
-<p class="leyenda">Pago mínimo al 31 de enero de 2027: {pct(PAGO_ENERO)} del total, {pesos(COMPRAS * PAGO_ENERO)} sobre el monto
-estimado. Pago del 100%: a más tardar el 31 de marzo de 2027.</p>
+<p class="leyenda">Pago del 100% al 31 de enero de 2027 para la entrega completa del canje del primer equipo. Si no, el canje
+se entrega en proporción a lo pagado (cláusula octava); los pagos atrasados se reciben hasta el 31 de marzo de 2027.</p>
 </section>
 
 <section class="anexo">
