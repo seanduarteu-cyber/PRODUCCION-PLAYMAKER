@@ -229,8 +229,8 @@ CONTRATO = f"""<!doctype html>
   <li><b>PLAYMAKER SpA</b>, RUT 78.333.711-8, representada por don <b>Sean Duarte</b>, en su calidad de CEO, cédula de
       identidad 16.471.928-6, ambos con domicilio en Chiloé 1240, Santiago, en adelante <b>"Playmaker"</b>; y</li>
   <li><b>SOC DEPORTIVA STADE FRANCAIS</b>, RUT 71.103.000-K, representada por don <b>Rodrigo del Castillo</b>, cédula de
-      identidad 8.734.689-7, en su calidad de presidente de la rama de rugby, ambos con domicilio en
-      <span class="blanco">________________________________</span>, en adelante <b>"el Club"</b>.</li>
+      identidad 8.734.689-7, en su calidad de presidente de la rama de rugby, ambos con domicilio en Sánchez Fontecilla 498,
+      Las Condes, Santiago, en adelante <b>"el Club"</b>.</li>
 </ol>
 <p>Las partes acuerdan el siguiente contrato de patrocinio y suministro de indumentaria deportiva, en adelante "el Contrato".</p>
 </div>
