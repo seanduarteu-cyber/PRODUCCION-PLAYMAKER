@@ -208,7 +208,7 @@ CONTRATO = f"""<!doctype html>
   tr.tot td {{ background: var(--navy); color: #fff; font-weight: 600; }}
   .anexo {{ break-before: page; }}
   .anexo h1 {{ font-size: 17pt; margin-top: 4px; }}
-  .firmas {{ display: grid; grid-template-columns: 1fr 1fr; gap: 18mm; margin-top: 34mm; break-inside: avoid; }}
+  .firmas {{ display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10mm; margin-top: 34mm; break-inside: avoid; }}
   .firmas div {{ border-top: 0.7pt solid var(--navy); padding-top: 6px; font-size: 8.6pt; }}
   .firmas b {{ display: block; color: var(--navy); font-size: 9.6pt; }}
   .leyenda {{ font-size: 7.8pt; color: var(--gris); margin-top: 6px; }}
@@ -434,6 +434,7 @@ y el Anexo 4 (calendario).</p></div>
 <div class="firmas">
   <div><b>Sean Duarte</b>CEO<br>Playmaker SpA<br>RUT 78.333.711-8</div>
   <div><b>Rodrigo del Castillo</b>Presidente de la rama de rugby<br>Soc Deportiva Stade Francais<br>RUT 71.103.000-K</div>
+  <div><b>Christian Huerta</b>Gerente Deportivo<br>Club Rugby Stade Francais<br>RUT 8.824.341-2</div>
 </div>
 
 <section class="anexo">
