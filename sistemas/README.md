@@ -44,6 +44,7 @@ Se corren una vez en el SQL Editor de la base indicada en cada archivo.
 | `SQL_17D_FICHAS_orden_catalogo_completo.sql` | Fichas | (Reemplazado por el 25A.) Catálogo completo de noviembre: orden y sección de los 95 moldes. |
 | `SQL_25A_FICHAS_catalogo_18_11_moldes_nuevos.sql` | Fichas | Catálogo del 18-11-2026 (104 moldes): agrega 85 a 93 (FUT-SH femenino e infantil, vóley 87 y 88, calza larga 89, buzo 90 y Running y atletismo 91 a 93) y pone el orden y la sección de los 104. No cambia los moldes que ya existen ni las fichas. Se puede volver a correr. |
 | `SQL_26A_PRODUCCION_telas_del_pedido.sql` | Producción | Agrega la columna `telas` a `planificacion`: las telas confirmadas al ingresar a producción (molde, tela, proveedor, prendas y kg por prenda estimado). La usan el corte (pesar obligatoriamente lo que no tiene estimado), el stock de telas y el costeo (precio del proveedor). No cambia datos. Se puede volver a correr. |
+| `SQL_27A_VENTAS_prospeccion_crm.sql` | Ventas | Prospección de clientes (Ventas › Prospección): tablas `crm_oportunidades` (club, qué busca, etapa, vendedor, monto neto y cantidad estimados, contacto, origen y campaña, próxima acción, motivo de pérdida y la COT de la venta) y `crm_actividades` (contactos y notas; los cambios de etapa los anota solo un disparador, con quién y cuándo). La llave pública no borra oportunidades (se archivan) ni modifica el historial. Si no es la base de Ventas se detiene sin cambiar nada. Se puede volver a correr. |
 
 Los SQL 1A a 14A se corrieron antes y no están en este repositorio.
 

@@ -144,6 +144,55 @@ label.lbl{font-size:11px;font-weight:700;color:#374151;display:block;margin-bott
 .comp-visor-cuerpo img{max-width:100%;height:auto;background:#fff}
 .comp-visor iframe{flex:1;border:0;background:#fff;width:100%}
 .comp-visor-otro{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#ddd;padding:20px;text-align:center}
+/* Prospección de clientes (SQL 27A) */
+.crm-barra{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.crm-barra input,.crm-barra select{width:auto;max-width:210px;flex:1 1 150px}
+.crm-tablero{display:grid;grid-template-columns:repeat(6,minmax(190px,1fr));gap:10px;overflow-x:auto;padding-bottom:6px;align-items:start}
+.crm-col{background:#F3F4F6;border-radius:10px;padding:8px;min-height:140px;transition:background .15s}
+.crm-col.sobre{background:#FDEEE4;outline:2px dashed #ED6C23}
+.crm-col-tit{display:flex;justify-content:space-between;align-items:center;font-size:12px;border-top:4px solid #999;padding-top:6px}
+.crm-col-tit span{background:#fff;border-radius:99px;padding:0 8px;font-weight:700;font-size:11px}
+.crm-col-sub{font-size:11px;color:#6B7280;margin:2px 0 8px;line-height:1.35}
+.crm-card{background:#fff;border:1px solid #E5E7EB;border-radius:8px;padding:8px 10px;margin-bottom:8px;cursor:pointer;font-size:12px;line-height:1.35}
+.crm-card:hover{border-color:#ED6C23}
+.crm-card[draggable=true]{cursor:grab}
+.crm-card-club{font-weight:700;overflow-wrap:anywhere}
+.crm-card-ped{color:#4B5563;font-size:11px;margin-top:1px;overflow-wrap:anywhere}
+.crm-card-fila{display:flex;gap:6px;align-items:baseline;margin-top:4px;flex-wrap:wrap}
+.crm-card-fila span{margin-left:auto;color:#6B7280;font-size:11px}
+.crm-prox{font-size:11px;margin-top:4px;color:#374151}
+.crm-prox.venc{color:#B91C1C;font-weight:600}.crm-prox.hoy{color:#C45A1A;font-weight:600}.crm-prox.sin{color:#9CA3AF}.crm-prox.ok{color:#166534;font-weight:600}
+.crm-card-pie{display:flex;gap:6px;align-items:center;justify-content:space-between;margin-top:6px;flex-wrap:wrap}.crm-card-pie .badge,.crm-dias{white-space:nowrap}
+.crm-card-pie select{width:auto;max-width:120px;padding:3px 6px;font-size:11px}
+.crm-dias{font-size:10px;color:#9CA3AF;white-space:nowrap}
+.crm-vacio{font-size:11px;color:#9CA3AF;text-align:center;padding:14px 0}
+.crm-ind{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.crm-ind .kpi{padding:12px}.crm-ind .kpi .val{font-size:18px}
+.crm-2col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.crm-barra-h{display:grid;grid-template-columns:150px 1fr auto;gap:8px;align-items:center;font-size:12px;margin-bottom:6px}
+.crm-barra-h .fondo{background:#F3F4F6;border-radius:4px;height:18px;overflow:hidden}
+.crm-barra-h .fondo i{display:block;height:100%;background:#ED6C23;border-radius:4px;min-width:2px}
+.crm-barra-h small{color:#6B7280}
+.crm-nota{font-size:11px;color:#6B7280;line-height:1.4;margin-top:6px}
+.crm-tl{border-left:2px solid #E5E7EB;margin:8px 0 0 6px;padding-left:12px}
+.crm-tl div{position:relative;font-size:12px;padding:4px 0 8px;line-height:1.4}
+.crm-tl div::before{content:"";position:absolute;left:-18px;top:9px;width:10px;height:10px;border-radius:50%;background:#ED6C23}
+.crm-tl div.etapa::before{background:#111}
+.crm-tl small{color:#6B7280}
+.crm-elegir{max-height:260px;overflow-y:auto;border:1px solid #E5E7EB;border-radius:8px;margin-top:6px}
+.crm-elegir button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #F3F4F6;background:#fff;padding:8px 10px;font:inherit;font-size:12px;cursor:pointer}
+.crm-elegir button:hover{background:#FDEEE4}.crm-elegir button:disabled{color:#9CA3AF;cursor:default;background:#fff}
+.crm-aviso-venta{background:#F0FDF4;border:1px solid #BBF7D0;color:#166534;border-radius:8px;padding:10px 12px;font-size:12px;margin-bottom:12px;line-height:1.45}
+#view-prospeccion tbody tr{cursor:pointer}
+@media(max-width:760px){
+  .crm-tablero{grid-template-columns:repeat(6,82vw);scroll-snap-type:x mandatory}
+  .crm-col{scroll-snap-align:start}
+  .crm-2col{grid-template-columns:1fr}
+  .crm-barra input,.crm-barra select{max-width:none}
+  .crm-barra-h{grid-template-columns:100px 1fr auto}
+  .crm-capa{align-items:stretch}
+  .crm-capa .capa-caja{width:100%!important;max-width:100%;max-height:none;height:100%;border-radius:0;padding:16px 14px 28px}
+}
 /* ── Celular ── */
 @media(max-width:760px){
   header{padding:10px 14px;gap:8px;flex-wrap:wrap}
@@ -331,6 +380,7 @@ const PMK_ACCESO = (() => {
 <nav>
   <button class="active" onclick="showView('dashboard')">Dashboard</button>
   <button onclick="showView('pedidos')">Pedidos</button>
+  <button onclick="showView('prospeccion')">Prospecci&#243;n</button>
   <button onclick="showView('cobranza')">Cobranza</button>
   <button onclick="showView('facturacion')">Facturaci&#243;n</button>
   <button onclick="showView('gastos')">Gastos</button>
@@ -429,6 +479,26 @@ const PMK_ACCESO = (() => {
 </div>
 
 <!-- COBRANZA -->
+<div id="view-prospeccion" class="view">
+  <div class="card" style="overflow:visible">
+    <div class="card-header"><h2>Prospecci&#243;n de clientes</h2>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" onclick="crmCargar(true)">Actualizar</button>
+        <button class="btn btn-primary btn-sm" onclick="crmAbrir(null)">+ Nueva oportunidad</button>
+      </div>
+    </div>
+    <div style="padding:14px 16px 4px">
+      <div id="crm-kpis" class="kpi-grid"></div>
+      <div class="gsub-bar" id="crm-sub"></div>
+      <div class="crm-barra">
+        <input type="search" id="crm-q" placeholder="Buscar club, contacto, campa&#241;a o COT" oninput="crmF.q=this.value;crmPintarCuerpo()">
+        <select id="crm-fv" onchange="crmF.vendedor=this.value;crmPintar()" aria-label="Vendedor"></select>
+        <select id="crm-fo" onchange="crmF.origen=this.value;crmPintar()" aria-label="Origen"></select>
+      </div>
+    </div>
+  </div>
+  <div id="crm-cuerpo"></div>
+</div>
 <div id="view-cobranza" class="view">
   <div class="search-bar">
     <input type="text" id="search-cobr" placeholder="Buscar cliente..." oninput="pages.cobr=1;renderCobranza()">
@@ -532,6 +602,7 @@ const PMK_ACCESO = (() => {
   <div class="card">
     <div class="card-header"><h2>Nuevo pedido</h2><button class="btn btn-ghost btn-sm" onclick="resetForm()">Limpiar</button></div>
     <div style="padding:16px">
+      <div id="f-crm-aviso"></div>
       <div id="form-alert"></div>
       <div class="section-title">Datos del pedido</div>
       <div class="form-grid">
@@ -4696,6 +4767,7 @@ function calcTotales(){
   document.getElementById("t-saldo").textContent=clp(Math.max(total-abonado,0));
 }
 function resetForm(){
+  CRM_VENTA_DESDE=null;crmAvisoVenta();
   ["f-fecha","f-cot","f-cliente","f-descripcion","f-cantidad","f-total","f-disenador","f-ndoc"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";});
   {const pc=document.getElementById("f-prendas-conf");if(pc)pc.innerHTML="";}
   ["f-vendedor","f-canal","f-tipodoc"].forEach(id=>{const el=document.getElementById(id);if(el)el.selectedIndex=0;});
@@ -4784,6 +4856,7 @@ function guardarPedido(){
     renderDashboard();renderPedidos();renderCobranza();renderFacturacion();
     showToast("Pedido "+cot+" guardado");
     enviarAProduccion(pedido);
+    crmVentaGuardada(pedido);
     const sUrl=localStorage.getItem("pmk_sheets_url");
     if(sUrl){fetch(sUrl,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},body:JSON.stringify({tipo:"nuevo_pedido",pedido:{...pedido,abonos:pedido.abonos.map(a=>({monto:a.monto,fecha:a.fecha}))}})}).catch(()=>{});}
     setTimeout(()=>{showView("pedidos");resetForm();},1200);
@@ -4829,11 +4902,542 @@ function saveEdits(r){
   return guardado;
 }
 
+// ══ Prospección de clientes (SQL 27A): embudo, seguimiento, indicadores y lista ══
+// Cada oportunidad pasa por etapas; los cambios de etapa los anota la base (crm_actividades, tipo «etapa»),
+// así los indicadores salen del historial y no de lo que alguien recuerde.
+const CRM_ETAPAS=["Nueva","Contactada","Cotización enviada","En negociación","Ganada","Perdida"];
+const CRM_ABIERTAS=["Nueva","Contactada","Cotización enviada","En negociación"];
+// Supuesto para el pipeline ponderado (probabilidad de cerrar desde cada etapa)
+const CRM_PROB={"Nueva":0.1,"Contactada":0.2,"Cotización enviada":0.4,"En negociación":0.7};
+const CRM_COLOR={"Nueva":"#6B7280","Contactada":"#2563EB","Cotización enviada":"#7C3AED","En negociación":"#D97706","Ganada":"#16A34A","Perdida":"#DC2626"};
+const CRM_TIPOS={llamada:"Llamada",whatsapp:"WhatsApp",correo:"Correo",reunion:"Reunión",visita:"Visita",cotizacion:"Cotización",nota:"Nota",etapa:"Etapa"};
+const CRM_MOTIVOS=["Precio","Plazo de entrega","Eligió a la competencia","Sin presupuesto","No respondió","Diseño o calidad","Postergó la compra","Otro"];
+const CRM_ESTANCADA=14;   // días en la misma etapa para avisar
+const CRM_CONTACTO=["llamada","whatsapp","correo","reunion","visita","cotizacion"];
+// lo que anota el sistema (cambios de etapa y enlace de la venta) no cuenta como actividad del equipo
+function crmAuto(a){return a.tipo==="etapa"||(a.tipo==="nota"&&/^Venta (enlazada|registrada): COT /.test(a.detalle||""));}
+var CRM={estado:"",ops:[],acts:[],error:""};
+var crmPromesa=null, crmSubv="embudo", crmArrastrado=null;
+var crmF={q:"",vendedor:"",origen:"",etapa:"",archivadas:false};
+var crmPer={preset:"90",desde:"",hasta:""};
+var CRM_VENTA_DESDE=null;   // oportunidad que queda Ganada al guardar el pedido nuevo
+
+function crmHoy(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function crmMasDias(ymd,n){const d=new Date(ymd+"T12:00");d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function crmDias(desde,hasta){if(!desde)return 0;return Math.max(0,Math.floor(((hasta?new Date(hasta).getTime():Date.now())-new Date(desde).getTime())/86400000));}
+function crmAbierta(o){return CRM_ABIERTAS.includes(o.etapa);}
+function crmMonto(o){return Number(o.monto)||0;}
+function crmOp(id){return CRM.ops.find(o=>o.id===id)||null;}
+function crmActsDe(id){return CRM.acts.filter(a=>a.oportunidad_id===id);}
+function crmFecha(ts){return ts?new Date(ts).toLocaleString("es-CL",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"";}
+function crmPct(a,b){return b?Math.round(a*100/b)+"%":"—";}
+function crmCorto(n){const p=String(n||"").trim().split(/\s+/);return p.length>1?p[0]+" "+p[1][0]+".":p[0]||"";}
+function crmPedidoNeto(p){return p.neto!=null&&p.neto!==""?Number(p.neto)||0:Math.round((Number(p.total)||0)/(1+IVA));}
+function crmVenta(o){if(!o||!o.cot)return null;const c=String(o.cot).trim();return DB.find(p=>String(p.cot||"").trim()===c)||null;}
+function crmOrigenes(){
+  const base=CANALES_BASE.filter(c=>c!=="Otro").concat(["Evento / torneo","Prospección en frío","Otro"]);
+  CRM.ops.forEach(o=>{if(o.origen&&!base.includes(o.origen))base.push(o.origen);});
+  return base;
+}
+function crmVendedores(){
+  const l=getVendedores().slice();
+  CRM.ops.forEach(o=>{if(o.vendedor&&!l.some(v=>normNombre(v)===normNombre(o.vendedor)))l.push(o.vendedor);});
+  return l;
+}
+function crmVendedorDefecto(){const u=usuarioActual();return getVendedores().find(v=>normNombre(v)===normNombre(u))||"";}
+function crmWhatsapp(tel){
+  let d=String(tel||"").replace(/\D/g,"");if(d.length<8)return "";
+  if(d.length===9&&d[0]==="9")d="56"+d;else if(d.length===8)d="569"+d;
+  return "https://wa.me/"+d;
+}
+function crmCapa(id,html,ancho){
+  cerrarCapaGastos(id);
+  const o=document.createElement("div");o.id=id;o.className="capa-gastos crm-capa";
+  o.innerHTML=`<div class="capa-caja" style="width:${ancho||520}px">${html}</div>`;
+  o.addEventListener("click",e=>{if(e.target===o)cerrarCapaGastos(id);});
+  document.body.appendChild(o);return o;
+}
+
+// ── Carga ──
+function crmCargar(forzar){
+  if(crmPromesa&&!forzar)return crmPromesa;
+  if(CRM.estado!=="ok")CRM.estado="cargando";
+  crmPintar();
+  crmPromesa=Promise.all([sbTodo("crm_oportunidades","","id.asc"),sbTodo("crm_actividades","","id.asc")])
+    .then(([o,a])=>{CRM.ops=o;CRM.acts=a;CRM.estado="ok";CRM.error="";CRM.t=Date.now();})
+    .catch(e=>{console.warn("Prospección:",e);CRM.estado=e.status===404?"falta":"error";CRM.error=e.message;crmPromesa=null;})
+    .then(()=>crmPintar());
+  return crmPromesa;
+}
+// Vuelve a leer una oportunidad y su historial después de escribir (la base pone fechas e historial)
+async function crmRefrescar(id){
+  const [o,a]=await Promise.all([sbTodo("crm_oportunidades","id=eq."+id,"id.asc"),sbTodo("crm_actividades","oportunidad_id=eq."+id,"id.asc")]);
+  CRM.ops=CRM.ops.filter(x=>x.id!==id).concat(o).sort((x,y)=>x.id-y.id);
+  CRM.acts=CRM.acts.filter(x=>x.oportunidad_id!==id).concat(a).sort((x,y)=>x.id-y.id);
+  return crmOp(id);
+}
+async function crmEscribir(id,cambios){
+  await sbPatch("crm_oportunidades","id=eq."+id,{...cambios,actualizado_por:usuarioActual()});
+  return crmRefrescar(id);
+}
+async function crmAnotar(id,tipo,detalle){
+  await sbInsertar("crm_actividades",{oportunidad_id:id,tipo,detalle:detalle||"",usuario:usuarioActual()});
+}
+// Al abrir la pestaña se vuelve a leer si pasó más de un minuto (otros vendedores pueden haber cambiado algo)
+function crmMostrar(){crmPintar();if(!crmPromesa||Date.now()-(CRM.t||0)>60000)crmCargar(true);}
+
+// ── Pantalla ──
+function crmFiltradas(conEtapa){
+  const q=normTxt(crmF.q);
+  return CRM.ops.filter(o=>(crmF.archivadas||o.activa!==false)
+    &&(!crmF.vendedor||normNombre(o.vendedor)===normNombre(crmF.vendedor))
+    &&(!crmF.origen||o.origen===crmF.origen)
+    &&(!conEtapa||!crmF.etapa||o.etapa===crmF.etapa)
+    &&(!q||normTxt([o.club,o.pedido,o.contacto,o.telefono,o.email,o.campana,o.cot].join(" ")).includes(q)));
+}
+function crmOpciones(sel,lista,todos,actual){
+  if(!sel)return;
+  sel.innerHTML=`<option value="">${todos}</option>`+lista.map(v=>`<option value="${escH(v)}">${escH(v)}</option>`).join("");
+  sel.value=lista.includes(actual)?actual:"";
+}
+function crmPintar(){
+  const vista=document.getElementById("view-prospeccion");if(!vista)return;
+  crmOpciones(document.getElementById("crm-fv"),crmVendedores(),"Todos los vendedores",crmF.vendedor);
+  crmOpciones(document.getElementById("crm-fo"),crmOrigenes(),"Todos los orígenes",crmF.origen);
+  crmF.vendedor=document.getElementById("crm-fv").value;crmF.origen=document.getElementById("crm-fo").value;
+  crmPintarCuerpo();
+}
+function crmPintarCuerpo(){
+  const el=document.getElementById("crm-cuerpo"),k=document.getElementById("crm-kpis"),sub=document.getElementById("crm-sub");
+  if(!el)return;
+  if(CRM.estado==="falta"){
+    k.innerHTML="";sub.innerHTML="";
+    el.innerHTML=`<div class="alert gsub-aviso"><b>Falta preparar la base de Ventas para la prospecci&#243;n.</b><br>Corre el archivo <b>SQL_27A_VENTAS_prospeccion_crm.sql</b> en Supabase (base de Ventas › SQL Editor › New query › pegar › Run) y vuelve a esta pesta&#241;a.<div style="margin-top:8px"><button class="btn btn-ghost btn-sm" onclick="crmCargar(true)">Reintentar</button></div></div>`;
+    return;
+  }
+  if(CRM.estado==="error"){
+    el.innerHTML=`<div class="alert alert-error">No se pudo leer la prospecci&#243;n: ${escH(CRM.error)} <button class="btn btn-ghost btn-sm" onclick="crmCargar(true)">Reintentar</button></div>`;
+    return;
+  }
+  if(CRM.estado!=="ok"){el.innerHTML='<div class="no-results">Cargando oportunidades…</div>';return;}
+  const hoy=crmHoy(),ops=crmFiltradas(false),ab=ops.filter(o=>o.activa!==false&&crmAbierta(o));
+  const gestion=ab.reduce((s,o)=>s+crmMonto(o),0),pond=ab.reduce((s,o)=>s+crmMonto(o)*(CRM_PROB[o.etapa]||0),0);
+  const venc=ab.filter(o=>o.proxima_fecha&&o.proxima_fecha<hoy).length,deHoy=ab.filter(o=>o.proxima_fecha===hoy).length,sinProx=ab.filter(o=>!o.proxima_fecha).length;
+  const ahora=new Date(),gan=ops.filter(o=>{if(o.activa===false||o.etapa!=="Ganada"||!o.cerrada_at)return false;const d=new Date(o.cerrada_at);return d.getFullYear()===ahora.getFullYear()&&d.getMonth()===ahora.getMonth();});
+  k.innerHTML=`<div class="kpi"><label>Oportunidades abiertas</label><div class="val">${ab.length}</div><div class="sub">${clp(gestion)} neto en gesti&#243;n</div></div>
+    <div class="kpi"><label>Pipeline ponderado</label><div class="val">${clp(pond)}</div><div class="sub">supuesto: 10 / 20 / 40 / 70 % por etapa</div></div>
+    <div class="kpi"><label>Seguimientos vencidos</label><div class="val" style="color:${venc?"#B91C1C":"inherit"}">${venc}</div><div class="sub">hoy: ${deHoy} · sin pr&#243;xima acci&#243;n: ${sinProx}</div></div>
+    <div class="kpi"><label>Ganadas este mes</label><div class="val" style="color:#16A34A">${gan.length}</div><div class="sub">${clp(gan.reduce((s,o)=>s+crmMonto(o),0))} neto estimado</div></div>`;
+  const subs=[["embudo","Embudo"],["seguimiento","Seguimiento",venc],["indicadores","Indicadores"],["lista","Lista"]];
+  sub.innerHTML=subs.map(([v,t,n])=>`<button class="canal-chip${crmSubv===v?" on":""}" data-crm="${v}" onclick="crmSubv='${v}';crmPintarCuerpo()">${t}${n?` <b>${n}</b>`:""}</button>`).join("");
+  if(crmSubv==="seguimiento")crmPintarSeguimiento(el,ops);
+  else if(crmSubv==="indicadores")crmPintarIndicadores(el,ops);
+  else if(crmSubv==="lista")crmPintarLista(el);
+  else crmPintarEmbudo(el,ops);
+}
+
+// ── Embudo (tablero por etapa, se arrastra o se usa «Mover a…») ──
+function crmPintarEmbudo(el,ops){
+  const hoy=crmHoy(),lim=Date.now()-30*86400000;
+  ops=ops.filter(o=>o.activa!==false);
+  el.innerHTML=`<div class="crm-tablero">${CRM_ETAPAS.map((et,i)=>{
+    let lista=ops.filter(o=>o.etapa===et),nota="";
+    if(crmAbierta({etapa:et}))lista.sort((a,b)=>(a.proxima_fecha||"9999").localeCompare(b.proxima_fecha||"9999")||b.id-a.id);
+    else{const tot=lista.length;lista=lista.filter(o=>new Date(o.cerrada_at||o.etapa_at).getTime()>=lim).sort((a,b)=>String(b.cerrada_at).localeCompare(String(a.cerrada_at)));
+      nota=` · &#250;ltimos 30 d&#237;as${tot>lista.length?` (${tot} en total, ver Lista)`:""}`;}
+    const suma=lista.reduce((s,o)=>s+crmMonto(o),0);
+    return `<div class="crm-col" data-etapa="${escH(et)}" ondragover="crmSobre(event)" ondragleave="crmSalir(event)" ondrop="crmSoltar(event,${i})">
+      <div class="crm-col-tit" style="border-top-color:${CRM_COLOR[et]}"><b>${escH(et)}</b><span>${lista.length}</span></div>
+      <div class="crm-col-sub">${clp(suma)} neto${nota}</div>
+      ${lista.map(o=>crmTarjeta(o,hoy)).join("")||'<div class="crm-vacio">Sin oportunidades</div>'}</div>`;}).join("")}</div>
+    <p class="crm-nota">Arrastra una tarjeta a otra etapa o usa «Mover a…». Toca una tarjeta para ver su historial y registrar contactos.</p>`;
+}
+function crmTarjeta(o,hoy){
+  const ab=crmAbierta(o),dias=crmDias(o.etapa_at),est=ab&&dias>CRM_ESTANCADA;
+  const venc=ab&&o.proxima_fecha&&o.proxima_fecha<hoy,esHoy=ab&&o.proxima_fecha===hoy;
+  let prox="";
+  if(ab)prox=o.proxima_accion||o.proxima_fecha?`<div class="crm-prox ${venc?"venc":esHoy?"hoy":""}">${venc?"Vencida: ":esHoy?"Hoy: ":""}${escH(o.proxima_accion||"Seguimiento")}${o.proxima_fecha&&!esHoy?" · "+fmtFecha(o.proxima_fecha):""}</div>`:'<div class="crm-prox sin">Sin pr&#243;xima acci&#243;n</div>';
+  else if(o.etapa==="Perdida")prox=o.motivo_perdida?`<div class="crm-prox">Motivo: ${escH(o.motivo_perdida)}</div>`:"";
+  else prox=o.cot?`<div class="crm-prox ok">Venta COT ${escH(o.cot)}</div>`:`<div class="crm-prox venc">Sin venta enlazada</div>`;
+  return `<div class="crm-card" draggable="true" data-id="${o.id}" ondragstart="crmArrastrar(event,${o.id})" onclick="crmAbrir(${o.id})">
+    <div class="crm-card-club">${escH(o.club)}</div>${o.pedido?`<div class="crm-card-ped">${escH(o.pedido)}</div>`:""}
+    <div class="crm-card-fila"><b>${o.monto!=null?clp(o.monto):"—"}</b>${o.prendas?`<small>${o.prendas} u.</small>`:""}<span>${escH(crmCorto(o.vendedor))}</span></div>${prox}
+    <div class="crm-card-pie">${est?`<span class="badge badge-orange">${dias} d&#237;as en la etapa</span>`:`<span class="crm-dias">${ab?dias+" d en la etapa":fmtFecha(String(o.cerrada_at||"").slice(0,10))}</span>`}
+      <select onclick="event.stopPropagation()" onfocus="this.closest('.crm-card').draggable=false" onblur="this.closest('.crm-card').draggable=true" onchange="crmMover(${o.id},this.value);this.value=''" aria-label="Mover ${escH(o.club)} a otra etapa"><option value="">Mover a…</option>${CRM_ETAPAS.filter(e=>e!==o.etapa).map(e=>`<option>${e}</option>`).join("")}</select></div></div>`;
+}
+function crmArrastrar(ev,id){crmArrastrado=id;try{ev.dataTransfer.setData("text/plain",String(id));ev.dataTransfer.effectAllowed="move";}catch(e){}}
+function crmSobre(ev){ev.preventDefault();ev.currentTarget.classList.add("sobre");}
+function crmSalir(ev){if(!ev.currentTarget.contains(ev.relatedTarget))ev.currentTarget.classList.remove("sobre");}
+function crmSoltar(ev,i){
+  ev.preventDefault();ev.currentTarget.classList.remove("sobre");
+  let id=crmArrastrado;try{id=+ev.dataTransfer.getData("text/plain")||id;}catch(e){}
+  crmArrastrado=null;if(id)crmMover(id,CRM_ETAPAS[i]);
+}
+async function crmMover(id,etapa){
+  const o=crmOp(id);if(!o||!etapa||o.etapa===etapa)return;
+  if(etapa==="Perdida")return crmPedirMotivo(id);
+  if(etapa==="Ganada")return crmGanar(id);
+  try{await crmEscribir(id,{etapa,motivo_perdida:"",cot:null});showToast(o.club+" → "+etapa);}
+  catch(e){alert("No se pudo mover: "+e.message);}
+  crmPintar();
+}
+
+// ── Perdida: siempre con motivo (alimenta «motivos de pérdida») ──
+function crmPedirMotivo(id){
+  const o=crmOp(id);if(!o)return;
+  crmCapa("crm-capa-motivo",`<h3 class="capa-tit">Perdida · ${escH(o.club)}</h3>
+    <label class="lbl">¿Por qu&#233; se perdi&#243;? *</label>
+    <select id="crm-mot">${'<option value="">— elegir —</option>'+CRM_MOTIVOS.map(m=>`<option>${m}</option>`).join("")}</select>
+    <label class="lbl" style="margin-top:10px">Detalle <span style="font-weight:400;color:#9CA3AF">(opcional)</span></label>
+    <input id="crm-mot-det" placeholder="Ej.: compr&#243; a otra marca por $2.000 menos por prenda">
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn btn-ghost" onclick="cerrarCapaGastos('crm-capa-motivo')">Cancelar</button><button class="btn btn-danger" onclick="crmConfirmarPerdida(${id})">Marcar perdida</button></div>`,420);
+}
+async function crmConfirmarPerdida(id){
+  const m=document.getElementById("crm-mot").value,d=document.getElementById("crm-mot-det").value.trim();
+  if(!m){alert("Elige el motivo de la pérdida.");return;}
+  try{await crmEscribir(id,{etapa:"Perdida",motivo_perdida:m+(d?": "+d:""),cot:null,proxima_fecha:null,proxima_accion:""});cerrarCapaGastos("crm-capa-motivo");showToast("Oportunidad marcada perdida");}
+  catch(e){alert("No se pudo guardar: "+e.message);}
+  crmPintar();crmRepintarFicha(id);
+}
+
+// ── Ganada: se enlaza la venta (nueva o ya registrada) para medir lo vendido real ──
+function crmGanar(id){
+  const o=crmOp(id);if(!o)return;
+  const ya=o.etapa==="Ganada";
+  crmCapa("crm-capa-ganar",`<h3 class="capa-tit">${ya?"Enlazar venta":"Ganada"} · ${escH(o.club)}</h3>
+    <p class="cta-sub" style="margin-bottom:12px">Enlaza la venta para medir lo vendido real (ticket, conversi&#243;n y venta por origen).${o.monto?` Monto estimado: <b>${clp(o.monto)}</b> neto.`:""}</p>
+    <button class="btn btn-primary" style="width:100%" onclick="crmRegistrarVenta(${id})">Registrar la venta ahora (Nuevo pedido)</button>
+    <div style="margin-top:14px"><label class="lbl">…o enlazar una venta ya registrada</label>
+      <input id="crm-buscar-cot" placeholder="Buscar por COT o cliente" oninput="crmPintarElegirVenta(${id})">
+      <div class="crm-elegir" id="crm-elegir-venta"></div></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap">
+      <button class="btn btn-ghost" onclick="cerrarCapaGastos('crm-capa-ganar')">${ya?"Cerrar":"Cancelar"}</button>
+      ${ya?"":`<button class="btn btn-teal" onclick="crmEnlazar(${id},null)">Marcar ganada sin venta por ahora</button>`}</div>`,560);
+  crmPintarElegirVenta(id);
+}
+function crmPintarElegirVenta(id){
+  const o=crmOp(id),box=document.getElementById("crm-elegir-venta");if(!o||!box)return;
+  const q=normTxt((document.getElementById("crm-buscar-cot")||{}).value||""),club=normTxt(o.club);
+  const usadas={};CRM.ops.forEach(x=>{if(x.cot&&x.id!==id)usadas[String(x.cot).trim()]=x.club;});
+  const parecido=p=>{const c=normTxt(p.cliente);return !!club&&!!c&&(c.includes(club)||club.includes(c));};
+  const lista=DB.filter(p=>p.cot&&(!q||normTxt(p.cot+" "+p.cliente).includes(q)))
+    .sort((a,b)=>(parecido(b)-parecido(a))||String(b.fecha||"").localeCompare(String(a.fecha||""))).slice(0,25);
+  box.innerHTML=lista.map(p=>{const u=usadas[String(p.cot).trim()];
+    return `<button ${u?"disabled":""} data-cot="${escH(String(p.cot).trim())}" onclick="crmEnlazar(${id},this.dataset.cot)"><b>COT ${escH(p.cot)}</b> · ${escH(p.cliente)} · ${fmtFecha(p.fecha)} · ${clp(crmPedidoNeto(p))} neto${u?` · ya enlazada a ${escH(u)}`:parecido(p)?' · <span style="color:#16A34A">mismo club</span>':""}</button>`;}).join("")||'<div class="crm-vacio">No hay ventas que calcen</div>';
+}
+async function crmEnlazar(id,cot){
+  const o=crmOp(id);if(!o)return;
+  try{
+    await crmEscribir(id,{etapa:"Ganada",cot:cot||null,motivo_perdida:"",proxima_fecha:null,proxima_accion:""});
+    if(cot)await crmAnotar(id,"nota","Venta enlazada: COT "+cot);
+    await crmRefrescar(id);
+    cerrarCapaGastos("crm-capa-ganar");showToast(cot?"Ganada y enlazada a COT "+cot:"Marcada ganada");
+  }catch(e){alert("No se pudo guardar: "+e.message);}
+  crmPintar();crmRepintarFicha(id);
+}
+function crmRegistrarVenta(id){
+  const o=crmOp(id);if(!o)return;
+  cerrarCapaGastos("crm-capa-ganar");cerrarCapaGastos("crm-capa-ficha");
+  showView("nuevo");resetForm();
+  CRM_VENTA_DESDE=id;
+  const pon=(i,v)=>{const el=document.getElementById(i);if(el&&v!=null&&v!=="")el.value=v;};
+  pon("f-cliente",String(o.club).toUpperCase());pon("f-descripcion",String(o.pedido||"").toUpperCase());pon("f-cantidad",o.prendas);
+  const vend=getVendedores().find(v=>normNombre(v)===normNombre(o.vendedor));if(vend)pon("f-vendedor",vend);
+  const org=String(o.origen||"");
+  if(/^Heat \/ /.test(org)){pon("f-canal","Heat");toggleSubcanal();pon("f-subcanal",org.slice(7));}
+  else if(["Cliente","Referido","Otro"].includes(org))pon("f-canal",org);
+  else if(org)pon("f-canal","Otro");
+  try{pintarPrendasConf("f-cantidad","f-descripcion","f-prendas-conf");}catch(e){}
+  crmAvisoVenta();
+  window.scrollTo(0,0);
+}
+function crmAvisoVenta(){
+  const el=document.getElementById("f-crm-aviso");if(!el)return;
+  const o=CRM_VENTA_DESDE?crmOp(CRM_VENTA_DESDE):null;
+  el.innerHTML=o?`<div class="crm-aviso-venta">Venta de la oportunidad <b>${escH(o.club)}</b> (Prospecci&#243;n). Al guardar el pedido, la oportunidad queda <b>Ganada</b> y enlazada a esta cotizaci&#243;n.${o.monto?` Monto estimado: ${clp(o.monto)} neto (&#8776; ${clp(o.monto*(1+IVA))} bruto): ingresa el total real.`:""}
+    <button type="button" class="btn btn-ghost btn-sm" style="margin-left:6px" onclick="CRM_VENTA_DESDE=null;crmAvisoVenta()">No enlazar</button></div>`:"";
+}
+// Lo llama guardarPedido cuando la venta quedó guardada
+function crmVentaGuardada(pedido){
+  const id=CRM_VENTA_DESDE;if(!id)return;
+  CRM_VENTA_DESDE=null;crmAvisoVenta();
+  crmEscribir(id,{etapa:"Ganada",cot:pedido.cot,motivo_perdida:"",proxima_fecha:null,proxima_accion:""})
+    .then(()=>crmAnotar(id,"nota","Venta registrada: COT "+pedido.cot)).then(()=>crmRefrescar(id))
+    .then(()=>showToast("Oportunidad ganada y enlazada a COT "+pedido.cot))
+    .catch(e=>alert("El pedido se guardó, pero no se pudo marcar la oportunidad como ganada: "+e.message+". Hazlo desde Prospección › Enlazar venta."));
+}
+
+// ── Seguimiento: qué toca hacer y con quién ──
+function crmUltimoContacto(id){
+  const a=crmActsDe(id).filter(x=>!crmAuto(x)).sort((x,y)=>String(y.fecha).localeCompare(String(x.fecha)))[0];
+  return a?`${CRM_TIPOS[a.tipo]||a.tipo} · ${crmDias(a.fecha)===0?"hoy":"hace "+crmDias(a.fecha)+" d"}`:"sin contactos";
+}
+function crmPintarSeguimiento(el,ops){
+  const hoy=crmHoy(),en7=crmMasDias(hoy,7);
+  const ab=ops.filter(o=>o.activa!==false&&crmAbierta(o)).sort((a,b)=>(a.proxima_fecha||"").localeCompare(b.proxima_fecha||"")||a.id-b.id);
+  const grupos=[["Vencidas",o=>o.proxima_fecha&&o.proxima_fecha<hoy,"#B91C1C"],["Hoy",o=>o.proxima_fecha===hoy,"#C45A1A"],
+    ["Pr&#243;ximos 7 d&#237;as",o=>o.proxima_fecha>hoy&&o.proxima_fecha<=en7,"#111"],["M&#225;s adelante",o=>o.proxima_fecha>en7,"#111"],["Sin pr&#243;xima acci&#243;n",o=>!o.proxima_fecha,"#6B7280"]];
+  el.innerHTML=grupos.map(([t,f,c])=>{const l=ab.filter(f);if(!l.length)return "";
+    return `<div class="card"><div class="card-header"><h2 style="color:${c==="#111"?"#fff":c==="#6B7280"?"#D1D5DB":"#FCA5A5"}">${t} · ${l.length}</h2></div><div class="tbl-wrap"><table class="apilar"><thead><tr><th>Fecha</th><th>Club</th><th>Pr&#243;xima acci&#243;n</th><th>Etapa</th><th>Vendedor</th><th>&#218;ltimo contacto</th><th></th></tr></thead><tbody>
+    ${l.map(o=>`<tr onclick="crmAbrir(${o.id})"><td data-l="Fecha">${o.proxima_fecha?fmtFecha(o.proxima_fecha):"—"}</td><td data-l="Club"><b>${escH(o.club)}</b></td><td data-l="Próxima acción">${escH(o.proxima_accion||"—")}</td>
+      <td data-l="Etapa">${escH(o.etapa)}</td><td data-l="Vendedor">${escH(o.vendedor||"—")}</td><td data-l="Último contacto">${crmUltimoContacto(o.id)}</td>
+      <td><button class="btn btn-primary btn-sm" onclick="event.stopPropagation();crmContacto(${o.id})">Registrar contacto</button></td></tr>`).join("")}</tbody></table></div></div>`;}).join("")
+    ||'<div class="no-results">No hay oportunidades abiertas con estos filtros.</div>';
+}
+
+// ── Registrar contacto (llamada, WhatsApp…) y dejar la próxima acción ──
+function crmContacto(id){
+  const o=crmOp(id);if(!o)return;
+  crmCapa("crm-capa-contacto",`<h3 class="capa-tit">Registrar contacto · ${escH(o.club)}</h3>
+    <div class="form-grid-2"><div><label class="lbl">Tipo</label><select id="crm-at">${Object.entries(CRM_TIPOS).filter(([k])=>k!=="etapa").map(([k,t])=>`<option value="${k}">${t}</option>`).join("")}</select></div>
+      <div><label class="lbl">Etapa</label><select id="crm-ae" onchange="document.getElementById('crm-am-g').style.display=this.value==='Perdida'?'':'none'">${CRM_ETAPAS.map(e=>`<option${e===o.etapa?" selected":""}>${e}</option>`).join("")}</select></div></div>
+    <div id="crm-am-g" style="display:none;margin-bottom:12px"><label class="lbl">Motivo de la p&#233;rdida *</label><select id="crm-am"><option value="">— elegir —</option>${CRM_MOTIVOS.map(m=>`<option>${m}</option>`).join("")}</select></div>
+    <label class="lbl">Qu&#233; pas&#243;</label><textarea id="crm-ad" rows="3" placeholder="Ej.: pidi&#243; cotizaci&#243;n de 30 kits con escudo bordado"></textarea>
+    <div class="form-grid-2" style="margin-top:12px"><div><label class="lbl">Pr&#243;xima acci&#243;n</label><input id="crm-apa" value="${escH(o.proxima_accion)}" placeholder="Ej.: llamar para confirmar tallas"></div>
+      <div><label class="lbl">Fecha</label><input type="date" id="crm-apf" value="${escH(o.proxima_fecha||"")}"></div></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px"><button class="btn btn-ghost" onclick="cerrarCapaGastos('crm-capa-contacto')">Cancelar</button><button class="btn btn-primary" onclick="crmGuardarContacto(${id})">Guardar</button></div>`,520);
+}
+async function crmGuardarContacto(id){
+  const o=crmOp(id);if(!o)return;
+  const v=i=>document.getElementById(i).value.trim();
+  const tipo=v("crm-at"),det=v("crm-ad"),etapa=v("crm-ae"),mot=v("crm-am");
+  if(!det&&etapa===o.etapa){alert("Cuenta brevemente qué pasó en el contacto.");return;}
+  if(etapa==="Perdida"&&o.etapa!=="Perdida"&&!mot){alert("Elige el motivo de la pérdida.");return;}
+  try{
+    if(det)await crmAnotar(id,tipo,det);
+    const c={proxima_accion:v("crm-apa"),proxima_fecha:v("crm-apf")||null};
+    if(etapa!==o.etapa&&etapa!=="Ganada"){c.etapa=etapa;c.cot=null;c.motivo_perdida=etapa==="Perdida"?mot:"";if(!crmAbierta({etapa})){c.proxima_accion="";c.proxima_fecha=null;}}
+    await crmEscribir(id,c);
+    cerrarCapaGastos("crm-capa-contacto");showToast("Contacto registrado");
+  }catch(e){alert("No se pudo guardar: "+e.message);return;}
+  crmPintar();crmRepintarFicha(id);
+  if(etapa==="Ganada"&&o.etapa!=="Ganada")crmGanar(id);
+}
+
+// ── Ficha: crear o editar una oportunidad, con su historial ──
+function crmAbrir(id){
+  const o=id?crmOp(id):null;
+  if(id&&!o)return;
+  const v=o||{etapa:"Nueva",vendedor:crmVendedorDefecto(),origen:""};
+  const vends=crmVendedores();if(v.vendedor&&!vends.includes(v.vendedor))vends.push(v.vendedor);
+  const clientes=[...new Set(DB.map(p=>String(p.cliente||"").trim()).filter(Boolean).concat(CRM.ops.map(x=>x.club)))].sort();
+  const campanas=[...new Set(CRM.ops.map(x=>x.campana).filter(Boolean))].sort();
+  const mot=String(v.motivo_perdida||""),motBase=CRM_MOTIVOS.find(m=>mot===m||mot.startsWith(m+": "))||(mot?"Otro":"");
+  const motDet=motBase&&mot.startsWith(motBase+": ")?mot.slice(motBase.length+2):(motBase==="Otro"&&mot!=="Otro"?mot:"");
+  const wa=crmWhatsapp(v.telefono);
+  crmCapa("crm-capa-ficha",`<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:10px">
+      <h3 class="capa-tit" style="margin:0">${o?escH(o.club):"Nueva oportunidad"}${o&&o.activa===false?' <span class="badge badge-red">Archivada</span>':""}</h3>
+      <button class="close-btn" onclick="cerrarCapaGastos('crm-capa-ficha')" aria-label="Cerrar">&#215;</button></div>
+    ${o?`<p class="cta-sub" style="margin-bottom:10px">${escH(o.etapa)} hace ${crmDias(o.etapa_at)} d&#237;as · creada ${fmtFecha(String(o.created_at).slice(0,10))}${o.creado_por?" por "+escH(o.creado_por):""}${wa?` · <a href="${wa}" target="_blank" rel="noopener">WhatsApp</a>`:""}${o.email?` · <a href="mailto:${escH(o.email)}">Correo</a>`:""}</p>`:""}
+    <div id="crm-form-alerta"></div>
+    <div class="form-grid">
+      <div class="form-group"><label class="lbl">Club o cliente *</label><input id="crm-club" list="crm-dl-clientes" value="${escH(v.club)}" maxlength="200"><datalist id="crm-dl-clientes">${clientes.slice(0,800).map(c=>`<option value="${escH(c)}">`).join("")}</datalist></div>
+      <div class="form-group"><label class="lbl">Vendedor</label><select id="crm-vendedor"><option value="">— sin asignar —</option>${vends.map(x=>`<option${x===v.vendedor?" selected":""}>${escH(x)}</option>`).join("")}</select></div>
+      <div class="form-group"><label class="lbl">Etapa</label><select id="crm-etapa" onchange="crmFormEtapa()">${CRM_ETAPAS.map(e=>`<option${e===v.etapa?" selected":""}>${e}</option>`).join("")}</select></div>
+    </div>
+    <div class="form-group" style="margin-bottom:12px"><label class="lbl">Qu&#233; busca</label><input id="crm-pedido" value="${escH(v.pedido)}" placeholder="Ej.: 40 kits de f&#250;tbol para la temporada 2027"></div>
+    <div class="form-grid">
+      <div class="form-group"><label class="lbl">Monto estimado (neto, sin IVA)</label><input type="number" id="crm-monto" min="0" value="${v.monto!=null?escH(v.monto):""}"></div>
+      <div class="form-group"><label class="lbl">Cantidad estimada <span style="font-weight:400;color:#9CA3AF">(un kit es 1)</span></label><input type="number" id="crm-prendas" min="0" step="1" value="${v.prendas!=null?escH(v.prendas):""}"></div>
+      <div class="form-group"><label class="lbl">Origen</label><select id="crm-origen"><option value="">— elegir —</option>${crmOrigenes().map(x=>`<option${x===v.origen?" selected":""}>${escH(x)}</option>`).join("")}</select></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label class="lbl">Campa&#241;a</label><input id="crm-campana" list="crm-dl-camp" value="${escH(v.campana)}" placeholder="Ej.: Temporada 2027"><datalist id="crm-dl-camp">${campanas.map(c=>`<option value="${escH(c)}">`).join("")}</datalist></div>
+      <div class="form-group"><label class="lbl">Contacto</label><input id="crm-contacto" value="${escH(v.contacto)}" placeholder="Nombre y cargo"></div>
+      <div class="form-group"><label class="lbl">Tel&#233;fono</label><input id="crm-telefono" type="tel" value="${escH(v.telefono)}"></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label class="lbl">Correo</label><input id="crm-email" type="email" value="${escH(v.email)}"></div>
+      <div class="form-group"><label class="lbl">Pr&#243;xima acci&#243;n</label><input id="crm-prox" value="${escH(v.proxima_accion)}" placeholder="Ej.: enviar cotizaci&#243;n"></div>
+      <div class="form-group"><label class="lbl">Fecha</label><input type="date" id="crm-proxf" value="${escH(v.proxima_fecha||"")}"></div>
+    </div>
+    <div class="form-grid-2" id="crm-g-perdida" style="display:none">
+      <div class="form-group"><label class="lbl">Motivo de la p&#233;rdida *</label><select id="crm-motivo"><option value="">— elegir —</option>${CRM_MOTIVOS.map(m=>`<option${m===motBase?" selected":""}>${m}</option>`).join("")}</select></div>
+      <div class="form-group"><label class="lbl">Detalle</label><input id="crm-motivo-det" value="${escH(motDet)}"></div>
+    </div>
+    <div class="form-group" id="crm-g-cot" style="display:none;margin-bottom:12px"><label class="lbl">COT de la venta <span style="font-weight:400;color:#9CA3AF">(vac&#237;o si a&#250;n no se registra)</span></label><input id="crm-cot" value="${escH(v.cot||"")}" placeholder="Ej.: 1512"></div>
+    <div class="form-group" style="margin-bottom:12px"><label class="lbl">Notas</label><textarea id="crm-notas" rows="2">${escH(v.notas)}</textarea></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+      ${o?`<button class="btn btn-ghost" onclick="crmArchivar(${o.id},${o.activa===false})">${o.activa===false?"Reactivar":"Archivar"}</button>`:""}
+      ${o&&o.etapa==="Ganada"&&!o.cot?`<button class="btn btn-teal" onclick="crmGanar(${o.id})">Enlazar o registrar venta</button>`:""}
+      ${o&&crmAbierta(o)?`<button class="btn btn-ghost" onclick="crmContacto(${o.id})">Registrar contacto</button>`:""}
+      <button class="btn btn-primary" id="crm-guardar" onclick="crmGuardarFicha(${o?o.id:"null"})">${o?"Guardar cambios":"Crear oportunidad"}</button>
+    </div>
+    ${o?`<div class="section-title" style="margin-top:18px">Historial</div><div id="crm-historial">${crmHistorialHtml(o.id)}</div>`:""}`,760);
+  crmFormEtapa();
+}
+function crmFormEtapa(){
+  const e=(document.getElementById("crm-etapa")||{}).value;
+  const p=document.getElementById("crm-g-perdida"),c=document.getElementById("crm-g-cot");
+  if(p)p.style.display=e==="Perdida"?"":"none";
+  if(c)c.style.display=e==="Ganada"?"":"none";
+}
+function crmHistorialHtml(id){
+  const l=crmActsDe(id).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha))||b.id-a.id);
+  if(!l.length)return '<div class="crm-vacio">Sin actividades</div>';
+  return `<div class="crm-tl">${l.map(a=>`<div class="${a.tipo==="etapa"?"etapa":""}"><b>${a.tipo==="etapa"?(a.etapa_de?escH(a.etapa_de)+" → "+escH(a.etapa_a):escH(a.etapa_a)):escH(CRM_TIPOS[a.tipo]||a.tipo)}</b>${a.detalle?" · "+escH(a.detalle):""}<br><small>${crmFecha(a.fecha)}${a.usuario?" · "+escH(a.usuario):""}</small></div>`).join("")}</div>`;
+}
+function crmRepintarFicha(id){
+  const h=document.getElementById("crm-historial");
+  if(h&&document.getElementById("crm-capa-ficha"))crmAbrir(id);
+}
+function crmNum(v,entero){if(v==="")return null;const n=Number(v);if(!isFinite(n)||n<0)return NaN;return entero?Math.round(n):n;}
+async function crmGuardarFicha(id){
+  const o=id?crmOp(id):null,g=i=>document.getElementById(i).value.trim(),al=document.getElementById("crm-form-alerta");
+  const etapa=g("crm-etapa"),monto=crmNum(g("crm-monto")),prendas=crmNum(g("crm-prendas"),true);
+  const err=t=>{al.innerHTML=`<div class="alert alert-error">${t}</div>`;};
+  if(!g("crm-club"))return err("Indica el club o cliente.");
+  if(Number.isNaN(monto)||Number.isNaN(prendas))return err("El monto y la cantidad deben ser números positivos.");
+  const email=g("crm-email");if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return err("Revisa el correo.");
+  let motivo="";
+  if(etapa==="Perdida"){const m=g("crm-motivo"),d=g("crm-motivo-det");if(!m)return err("Elige el motivo de la pérdida.");motivo=m+(d?": "+d:"");}
+  let cot=etapa==="Ganada"?(g("crm-cot")||null):null;
+  if(cot){
+    if(!DB.some(p=>String(p.cot||"").trim()===cot)&&!confirm("No encontré la COT "+cot+" en Ventas. ¿Guardar igual?"))return;
+    const otra=CRM.ops.find(x=>x.id!==id&&String(x.cot||"").trim()===cot);
+    if(otra)return err("La COT "+escH(cot)+" ya está enlazada a «"+escH(otra.club)+"».");
+  }
+  const datos={club:g("crm-club"),pedido:g("crm-pedido"),etapa,vendedor:g("crm-vendedor"),monto,prendas,origen:g("crm-origen"),campana:g("crm-campana"),
+    contacto:g("crm-contacto"),telefono:g("crm-telefono"),email,proxima_accion:g("crm-prox"),proxima_fecha:g("crm-proxf")||null,
+    notas:g("crm-notas"),motivo_perdida:motivo,cot,actualizado_por:usuarioActual()};
+  if(!crmAbierta({etapa})&&(!o||o.etapa!==etapa)){datos.proxima_accion="";datos.proxima_fecha=null;}
+  const btn=document.getElementById("crm-guardar");if(btn)btn.disabled=true;
+  try{
+    let nid=id;
+    if(o){await sbPatch("crm_oportunidades","id=eq."+id,datos);}
+    else{datos.creado_por=usuarioActual();const r=await sbInsertar("crm_oportunidades",datos);nid=(Array.isArray(r)?r[0]:r).id;}
+    if(cot&&(!o||o.cot!==cot))await crmAnotar(nid,"nota","Venta enlazada: COT "+cot);
+    await crmRefrescar(nid);
+    showToast(o?"Cambios guardados":"Oportunidad creada");
+    crmPintar();
+    if(etapa==="Ganada"&&!cot&&(!o||o.etapa!=="Ganada")){cerrarCapaGastos("crm-capa-ficha");crmGanar(nid);}
+    else crmAbrir(nid);
+  }catch(e){if(btn)btn.disabled=false;err("No se pudo guardar: "+escH(e.message));}
+}
+async function crmArchivar(id,reactivar){
+  const o=crmOp(id);if(!o)return;
+  if(!reactivar&&!confirm("¿Archivar «"+o.club+"»? Deja de aparecer en el embudo y en los indicadores. Se puede reactivar desde la Lista."))return;
+  try{await crmEscribir(id,{activa:!!reactivar});showToast(reactivar?"Oportunidad reactivada":"Oportunidad archivada");}
+  catch(e){alert("No se pudo guardar: "+e.message);}
+  crmPintar();crmAbrir(id);
+}
+
+// ── Indicadores ──
+function crmPeriodo(){
+  const p=crmPer.preset,h0=new Date(),y=h0.getFullYear(),m=h0.getMonth();let d,h;
+  if(p==="mes"){d=new Date(y,m,1);h=new Date(y,m+1,1);}
+  else if(p==="mesant"){d=new Date(y,m-1,1);h=new Date(y,m,1);}
+  else if(p==="anio"){d=new Date(y,0,1);h=new Date(y+1,0,1);}
+  else if(p==="todo"){d=new Date(2000,0,1);h=new Date(2100,0,1);}
+  else if(p==="rango"){d=crmPer.desde?new Date(crmPer.desde+"T00:00"):new Date(2000,0,1);h=crmPer.hasta?new Date(crmPer.hasta+"T00:00"):new Date(2100,0,1);if(crmPer.hasta)h.setDate(h.getDate()+1);}
+  else{h=new Date(y,m,h0.getDate()+1);d=new Date(y,m,h0.getDate()-89);}
+  return {d:d.getTime(),h:h.getTime()};
+}
+function crmEnPer(ts,P){if(!ts)return false;const t=new Date(ts).getTime();return t>=P.d&&t<P.h;}
+// Etapa más avanzada a la que llegó (las creadas directo en una etapa cuentan las anteriores)
+function crmMaxEtapa(o){
+  let mx=-1;const ord=CRM_ETAPAS.slice(0,5);
+  crmActsDe(o.id).forEach(a=>{if(a.tipo==="etapa"){const i=ord.indexOf(a.etapa_a);if(i>mx)mx=i;}});
+  const i=ord.indexOf(o.etapa);if(i>mx)mx=i;
+  return Math.max(mx,0);
+}
+function crmBarras(filas,fmt){
+  const mx=Math.max(1,...filas.map(f=>f[1]));
+  return filas.map(([t,n,extra])=>`<div class="crm-barra-h"><span>${t}</span><div class="fondo"><i style="width:${Math.round(n*100/mx)}%"></i></div><b>${fmt?fmt(n):n}${extra?` <small>${extra}</small>`:""}</b></div>`).join("");
+}
+function crmResumen(l,P){
+  const cre=l.filter(o=>crmEnPer(o.created_at,P)),gan=l.filter(o=>o.etapa==="Ganada"&&crmEnPer(o.cerrada_at,P)),per=l.filter(o=>o.etapa==="Perdida"&&crmEnPer(o.cerrada_at,P));
+  const conV=gan.map(crmVenta).filter(Boolean);
+  return {cre,gan,per,tasa:gan.length+per.length?gan.length/(gan.length+per.length):null,
+    estimado:gan.reduce((s,o)=>s+crmMonto(o),0),real:conV.reduce((s,p)=>s+crmPedidoNeto(p),0),conV:conV.length};
+}
+function crmPintarIndicadores(el,ops){
+  const P=crmPeriodo(),hoy=crmHoy(),l=ops.filter(o=>o.activa!==false),ids=new Set(l.map(o=>o.id));
+  const R=crmResumen(l,P),ab=l.filter(crmAbierta);
+  const ciclos=R.gan.map(o=>crmDias(o.created_at,o.cerrada_at)).sort((a,b)=>a-b);
+  const ciclo=ciclos.length?Math.round(ciclos.reduce((s,x)=>s+x,0)/ciclos.length):null,med=ciclos.length?ciclos[Math.floor((ciclos.length-1)/2)]:null;
+  const ticket=R.conV?R.real/R.conV:(R.gan.length?R.estimado/R.gan.length:0);
+  const pond=ab.reduce((s,o)=>s+crmMonto(o)*(CRM_PROB[o.etapa]||0),0);
+  // embudo de las creadas en el período: hasta qué etapa llegó cada una
+  const llego=[0,0,0,0,0];R.cre.forEach(o=>{const mx=crmMaxEtapa(o);for(let i=0;i<=mx;i++)llego[i]++;});
+  const abiertasCohorte=R.cre.filter(crmAbierta).length;
+  // días en cada etapa (estadías que terminaron en el período)
+  const est={};
+  l.forEach(o=>{const h=crmActsDe(o.id).filter(a=>a.tipo==="etapa").sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha))||a.id-b.id);
+    for(let i=0;i<h.length-1;i++){if(!crmEnPer(h[i+1].fecha,P))continue;const e=h[i].etapa_a;(est[e]=est[e]||[]).push((new Date(h[i+1].fecha)-new Date(h[i].fecha))/86400000);}});
+  // por vendedor y por origen
+  const actsP=CRM.acts.filter(a=>ids.has(a.oportunidad_id)&&!crmAuto(a)&&crmEnPer(a.fecha,P));
+  const grupo=(clave)=>{const g={};l.forEach(o=>{const k=clave(o)||"(sin dato)";(g[k]=g[k]||[]).push(o);});return g;};
+  const porV=grupo(o=>o.vendedor),porO=grupo(o=>o.origen),porC=grupo(o=>o.campana);
+  const fila=(k,lista,extra,et)=>{const r=crmResumen(lista,P),a=lista.filter(crmAbierta);
+    return `<tr><td data-l="${et||""}"><b>${escH(k)}</b></td><td data-l="Abiertas">${a.length}</td><td data-l="En gestión">${clp(a.reduce((s,o)=>s+crmMonto(o),0))}</td><td data-l="Creadas">${r.cre.length}</td><td data-l="Ganadas">${r.gan.length}</td><td data-l="Perdidas">${r.per.length}</td><td data-l="Tasa de cierre">${r.tasa==null?"—":Math.round(r.tasa*100)+"%"}</td><td data-l="Ganado (estimado)">${clp(r.estimado)}</td><td data-l="Vendido real">${r.conV?clp(r.real):"—"}</td>${extra?extra(lista):""}</tr>`;};
+  const cab=x=>`<thead><tr><th></th><th>Abiertas</th><th>En gesti&#243;n</th><th>Creadas</th><th>Ganadas</th><th>Perdidas</th><th>Tasa de cierre</th><th>Ganado (estimado)</th><th>Vendido real</th>${x||""}</tr></thead>`;
+  const ordenar=g=>Object.keys(g).sort((a,b)=>g[b].length-g[a].length||a.localeCompare(b));
+  const extraV=lista=>{const s=new Set(lista.map(o=>o.id));return `<td data-l="Contactos">${actsP.filter(a=>s.has(a.oportunidad_id)&&CRM_CONTACTO.includes(a.tipo)).length}</td><td data-l="Vencidos">${lista.filter(o=>crmAbierta(o)&&o.proxima_fecha&&o.proxima_fecha<hoy).length}</td>`;};
+  const mot={};R.per.forEach(o=>{const m=String(o.motivo_perdida||"Sin motivo").split(":")[0];mot[m]=mot[m]||[0,0];mot[m][0]++;mot[m][1]+=crmMonto(o);});
+  const tipos={};actsP.forEach(a=>tipos[a.tipo]=(tipos[a.tipo]||0)+1);
+  const quien={};actsP.forEach(a=>{const u=a.usuario||"(sin usuario)";quien[u]=(quien[u]||0)+1;});
+  const estanc=ab.filter(o=>crmDias(o.etapa_at)>CRM_ESTANCADA).sort((a,b)=>String(a.etapa_at).localeCompare(String(b.etapa_at)));
+  const sinVenta=l.filter(o=>o.etapa==="Ganada"&&!crmVenta(o));
+  const presets=[["mes","Este mes"],["mesant","Mes pasado"],["90","&#218;ltimos 90 d&#237;as"],["anio","Este a&#241;o"],["todo","Todo"],["rango","Rango"]];
+  el.innerHTML=`<div class="gsub-bar">${presets.map(([v,t])=>`<button class="canal-chip${crmPer.preset===v?" on":""}" onclick="crmPer.preset='${v}';crmPintarCuerpo()">${t}</button>`).join("")}
+      ${crmPer.preset==="rango"?`<input type="date" style="width:auto" value="${crmPer.desde}" onchange="crmPer.desde=this.value;crmPintarCuerpo()" aria-label="Desde"> a <input type="date" style="width:auto" value="${crmPer.hasta}" onchange="crmPer.hasta=this.value;crmPintarCuerpo()" aria-label="Hasta">`:""}</div>
+    <div class="crm-ind" id="crm-ind-kpis">
+      <div class="kpi"><label>Creadas</label><div class="val">${R.cre.length}</div><div class="sub">oportunidades nuevas</div></div>
+      <div class="kpi"><label>Ganadas</label><div class="val" style="color:#16A34A">${R.gan.length}</div><div class="sub">${clp(R.estimado)} neto estimado</div></div>
+      <div class="kpi"><label>Tasa de cierre</label><div class="val">${R.tasa==null?"—":Math.round(R.tasa*100)+"%"}</div><div class="sub">${R.gan.length} ganadas de ${R.gan.length+R.per.length} cerradas</div></div>
+      <div class="kpi"><label>Vendido real</label><div class="val">${R.conV?clp(R.real):"—"}</div><div class="sub">neto de ${R.conV} venta${R.conV===1?"":"s"} enlazada${R.conV===1?"":"s"}</div></div>
+      <div class="kpi"><label>Ticket promedio</label><div class="val">${ticket?clp(ticket):"—"}</div><div class="sub">${R.conV?"real, de ventas enlazadas":"estimado"}</div></div>
+      <div class="kpi"><label>Ciclo de venta</label><div class="val">${ciclo==null?"—":ciclo+" d&#237;as"}</div><div class="sub">${ciclo==null?"de creada a ganada":"promedio · mediana "+med+" d"}</div></div>
+      <div class="kpi"><label>Pipeline ponderado</label><div class="val">${clp(pond)}</div><div class="sub">${ab.length} abierta${ab.length===1?"":"s"}, hoy</div></div>
+    </div>
+    <div class="crm-2col">
+      <div class="card"><div class="card-header"><h2>Embudo de conversi&#243;n</h2></div><div style="padding:14px 16px" id="crm-embudo-conv">
+        ${R.cre.length?crmBarras(CRM_ETAPAS.slice(0,5).map((e,i)=>[e,llego[i],i?crmPct(llego[i],llego[i-1])+" de la anterior":"100%"])):'<div class="crm-vacio">No se crearon oportunidades en el per&#237;odo</div>'}
+        <p class="crm-nota">De las ${R.cre.length} oportunidades creadas en el per&#237;odo, cu&#225;ntas llegaron a cada etapa (seg&#250;n el historial).${abiertasCohorte?` ${abiertasCohorte} siguen abiertas y todav&#237;a pueden avanzar.`:""}</p></div></div>
+      <div class="card"><div class="card-header"><h2>D&#237;as en cada etapa</h2></div><div style="padding:14px 16px">
+        ${CRM_ABIERTAS.some(e=>est[e])?crmBarras(CRM_ABIERTAS.filter(e=>est[e]).map(e=>[e,Math.round(est[e].reduce((s,x)=>s+x,0)/est[e].length*10)/10,est[e].length+(est[e].length===1?" paso":" pasos")]),n=>String(n).replace(".",",")+" d"):'<div class="crm-vacio">A&#250;n no hay cambios de etapa en el per&#237;odo</div>'}
+        <p class="crm-nota">Promedio de d&#237;as que estuvieron en la etapa antes de pasar a la siguiente. Hoy ${estanc.length===1?"hay 1 abierta":"hay "+estanc.length+" abiertas"} con m&#225;s de ${CRM_ESTANCADA} d&#237;as sin cambiar de etapa.</p></div></div>
+    </div>
+    <div class="card"><div class="card-header"><h2>Por vendedor</h2></div><div class="tbl-wrap"><table class="apilar" id="crm-tabla-vend">${cab("<th>Contactos</th><th>Vencidos</th>")}<tbody>${ordenar(porV).map(k=>fila(k,porV[k],extraV,"Vendedor")).join("")||'<tr><td colspan="11" class="no-results">Sin datos</td></tr>'}</tbody></table></div></div>
+    <div class="card"><div class="card-header"><h2>Por origen</h2></div><div class="tbl-wrap"><table class="apilar" id="crm-tabla-origen">${cab()}<tbody>${ordenar(porO).map(k=>fila(k,porO[k],null,"Origen")).join("")||'<tr><td colspan="9" class="no-results">Sin datos</td></tr>'}</tbody></table></div></div>
+    ${Object.keys(porC).some(k=>k!=="(sin dato)")?`<div class="card"><div class="card-header"><h2>Por campa&#241;a</h2></div><div class="tbl-wrap"><table class="apilar">${cab()}<tbody>${ordenar(porC).map(k=>fila(k,porC[k],null,"Campaña")).join("")}</tbody></table></div></div>`:""}
+    <div class="crm-2col">
+      <div class="card"><div class="card-header"><h2>Motivos de p&#233;rdida</h2></div><div style="padding:14px 16px" id="crm-motivos">${Object.keys(mot).length?crmBarras(Object.entries(mot).sort((a,b)=>b[1][0]-a[1][0]).map(([m,v])=>[escH(m),v[0],clp(v[1])])):'<div class="crm-vacio">Sin p&#233;rdidas en el per&#237;odo</div>'}</div></div>
+      <div class="card"><div class="card-header"><h2>Actividad del equipo</h2></div><div style="padding:14px 16px" id="crm-actividad">${actsP.length?crmBarras(Object.entries(tipos).sort((a,b)=>b[1]-a[1]).map(([t,n])=>[CRM_TIPOS[t]||t,n]))+'<div class="section-title" style="margin-top:12px">Qui&#233;n registr&#243;</div>'+crmBarras(Object.entries(quien).sort((a,b)=>b[1]-a[1]).map(([u,n])=>[escH(u),n])):'<div class="crm-vacio">Sin contactos registrados en el per&#237;odo</div>'}</div></div>
+    </div>
+    ${estanc.length?`<div class="card"><div class="card-header"><h2>Estancadas (m&#225;s de ${CRM_ESTANCADA} d&#237;as en la etapa)</h2></div><div class="tbl-wrap"><table class="apilar"><thead><tr><th>Club</th><th>Etapa</th><th>D&#237;as</th><th>Vendedor</th><th>Pr&#243;xima acci&#243;n</th></tr></thead><tbody>${estanc.map(o=>`<tr onclick="crmAbrir(${o.id})"><td data-l="Club"><b>${escH(o.club)}</b></td><td data-l="Etapa">${escH(o.etapa)}</td><td data-l="Días">${crmDias(o.etapa_at)}</td><td data-l="Vendedor">${escH(o.vendedor||"—")}</td><td data-l="Próxima acción">${escH(o.proxima_accion||"—")}${o.proxima_fecha?" · "+fmtFecha(o.proxima_fecha):""}</td></tr>`).join("")}</tbody></table></div></div>`:""}
+    ${sinVenta.length?`<div class="card"><div class="card-header"><h2>Ganadas sin venta enlazada</h2></div><div class="tbl-wrap"><table class="apilar" id="crm-sin-venta"><thead><tr><th>Club</th><th>Ganada</th><th>Monto estimado</th><th>COT</th><th></th></tr></thead><tbody>${sinVenta.map(o=>`<tr onclick="crmAbrir(${o.id})"><td data-l="Club"><b>${escH(o.club)}</b></td><td data-l="Ganada">${fmtFecha(String(o.cerrada_at||"").slice(0,10))}</td><td data-l="Monto estimado">${clp(crmMonto(o))}</td><td data-l="COT">${o.cot?escH(o.cot)+' <span class="badge badge-orange">no est&#225; en Ventas</span>':"—"}</td><td><button class="btn btn-teal btn-sm" onclick="event.stopPropagation();crmGanar(${o.id})">Enlazar venta</button></td></tr>`).join("")}</tbody></table></div></div>`:""}
+    <p class="crm-nota">Ganadas, perdidas y tasa de cierre cuentan las oportunidades cerradas en el per&#237;odo; creadas y embudo, las creadas en el per&#237;odo. «Vendido real» usa el neto de la venta enlazada (COT). El pipeline ponderado usa un supuesto de probabilidad por etapa (Nueva 10 %, Contactada 20 %, Cotizaci&#243;n enviada 40 %, En negociaci&#243;n 70 %). Las archivadas no cuentan.</p>`;
+}
+
+// ── Lista ──
+function crmPintarLista(el){
+  const l=crmFiltradas(true).sort((a,b)=>String(b.updated_at||b.created_at).localeCompare(String(a.updated_at||a.created_at)));
+  el.innerHTML=`<div class="card"><div class="card-header"><h2>Oportunidades · ${l.length}</h2><button class="btn btn-ghost btn-sm" onclick="crmCsv()">Descargar CSV</button></div>
+    <div class="crm-barra" style="padding:10px 16px 0"><select onchange="crmF.etapa=this.value;crmPintarCuerpo()" aria-label="Etapa"><option value="">Todas las etapas</option>${CRM_ETAPAS.map(e=>`<option${e===crmF.etapa?" selected":""}>${e}</option>`).join("")}</select>
+      <label class="cf-chk" style="margin:0"><input type="checkbox" ${crmF.archivadas?"checked":""} onchange="crmF.archivadas=this.checked;crmPintarCuerpo()"> Ver archivadas</label></div>
+    <div class="tbl-wrap"><table class="apilar" id="crm-tabla"><thead><tr><th>Club</th><th>Qu&#233; busca</th><th>Etapa</th><th>Vendedor</th><th>Monto neto</th><th>Cant.</th><th>Origen</th><th>Pr&#243;xima acci&#243;n</th><th>D&#237;as en etapa</th><th>Creada</th><th>COT</th></tr></thead><tbody>
+    ${l.map(o=>`<tr onclick="crmAbrir(${o.id})"${o.activa===false?' style="opacity:.55"':""}><td data-l="Club"><b>${escH(o.club)}</b></td><td data-l="Qué busca">${escH(o.pedido||"—")}</td>
+      <td data-l="Etapa"><span class="badge" style="background:${CRM_COLOR[o.etapa]}22;color:${CRM_COLOR[o.etapa]}">${escH(o.etapa)}</span>${o.activa===false?' <span class="badge badge-red">Archivada</span>':""}</td>
+      <td data-l="Vendedor">${escH(o.vendedor||"—")}</td><td data-l="Monto neto">${o.monto!=null?clp(o.monto):"—"}</td><td data-l="Cant.">${o.prendas!=null?o.prendas:"—"}</td><td data-l="Origen">${escH(o.origen||"—")}</td>
+      <td data-l="Próxima acción">${crmAbierta(o)?escH(o.proxima_accion||"—")+(o.proxima_fecha?" · "+fmtFecha(o.proxima_fecha):""):"—"}</td><td data-l="Días en etapa">${crmAbierta(o)?crmDias(o.etapa_at):"—"}</td>
+      <td data-l="Creada">${fmtFecha(String(o.created_at).slice(0,10))}</td><td data-l="COT">${escH(o.cot||"—")}</td></tr>`).join("")||'<tr><td colspan="11" class="no-results">Sin oportunidades con estos filtros</td></tr>'}
+    </tbody></table></div></div>`;
+}
+function crmCsv(){
+  const l=crmFiltradas(true),col=["id","club","pedido","etapa","vendedor","monto","prendas","contacto","telefono","email","origen","campana","proxima_accion","proxima_fecha","notas","motivo_perdida","cot","activa","creado_por","created_at","etapa_at","cerrada_at"];
+  const c=v=>{let s=v==null?"":String(v);if(/^[=@]|^[+\-][^\d\s]/.test(s))s="'"+s;return /[";\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
+  const txt="﻿"+[col.join(";")].concat(l.map(o=>col.map(k=>c(o[k])).join(";"))).join("\r\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/csv;charset=utf-8"}));
+  a.download="prospeccion_"+crmHoy()+".csv";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
+}
+
 function showView(v){
   document.querySelectorAll(".view").forEach(el=>el.classList.remove("active"));
   document.getElementById("view-"+v).classList.add("active");
   document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
-  const map={dashboard:0,pedidos:1,cobranza:2,facturacion:3,gastos:4,flujo:5,comisiones:6,nuevo:7};
+  const map={dashboard:0,pedidos:1,prospeccion:2,cobranza:3,facturacion:4,gastos:5,flujo:6,comisiones:7,nuevo:8};
   const btns=[...document.querySelectorAll("nav button")];
   if(map[v]!==undefined)btns[map[v]].classList.add("active");
   if(v==="gastos"||v==="flujo"||v==="comisiones"){
@@ -4853,6 +5457,7 @@ function showView(v){
   if(v==="gastos")renderGastos();
   if(v==="flujo")renderFlujo();
   if(v==="comisiones")renderComisiones();
+  if(v==="prospeccion")crmMostrar();
 }
 function showToast(msg){const t=document.getElementById("toast");t.textContent=msg;t.style.display="block";setTimeout(()=>{t.style.display="none";},2500);}
 // Populate login users immediately before full init

@@ -1,0 +1,77 @@
+PROSPECCIÓN DE CLIENTES (Ventas › Prospección) · SQL 27A
+========================================================
+
+PARA QUÉ
+- Seguir a cada club o cliente desde el primer contacto hasta la venta y medir cómo le va al equipo comercial:
+  cuántas oportunidades entran, cuántas se ganan, en cuánto tiempo, por qué se pierden y qué vendedor u origen
+  convierte mejor.
+- Está dentro de Ventas: se entra con el mismo usuario y todos los perfiles de Ventas ven toda la cartera.
+- Parte vacío (no se importó nada).
+
+ANTES DE USARLO (una vez)
+- Correr sql/SQL_27A_VENTAS_prospeccion_crm.sql en Supabase, base de VENTAS (SQL Editor › New query › pegar › Run).
+  Debe terminar diciendo «SQL 27A listo». Si se corre en otra base se detiene sin cambiar nada.
+- Mientras no se corra, la pestaña Prospección avisa qué archivo falta.
+
+ETAPAS
+  Nueva → Contactada → Cotización enviada → En negociación → Ganada   (o Perdida en cualquier momento)
+- Se cambia de etapa arrastrando la tarjeta a otra columna, con «Mover a…» en la tarjeta, en la ficha o al
+  registrar un contacto.
+- Cada cambio de etapa lo anota la base sola (de qué etapa a cuál, quién y cuándo). Ese historial no se puede
+  editar ni borrar desde la página: de ahí salen el embudo de conversión y los días por etapa.
+- Perdida: siempre pide el motivo (precio, plazo de entrega, eligió a la competencia, sin presupuesto, no
+  respondió, diseño o calidad, postergó la compra u otro) y un detalle opcional.
+- Ganada: pide enlazar la venta para medir lo vendido real:
+    «Registrar la venta ahora» abre Nuevo pedido con el cliente, la descripción, la cantidad, el vendedor y el
+      canal ya puestos (el total se ingresa a mano: el monto de la oportunidad es solo un estimado). Al guardar el
+      pedido, la oportunidad queda Ganada y enlazada a esa COT. Si no se guarda, sigue en su etapa.
+    «Enlazar una venta ya registrada»: lista las ventas, primero las del mismo club. Una COT se enlaza a una sola
+      oportunidad.
+    «Marcar ganada sin venta por ahora»: queda en «Ganadas sin venta enlazada» (Indicadores) para enlazarla después.
+- Las oportunidades no se borran: se ARCHIVAN (botón en la ficha) y se reactivan desde Lista › Ver archivadas.
+  Las archivadas no cuentan en el embudo ni en los indicadores.
+
+PANTALLAS
+- Arriba: oportunidades abiertas y su monto en gestión, pipeline ponderado, seguimientos vencidos y ganadas del
+  mes. Buscador (club, contacto, campaña o COT) y filtros por vendedor y origen, que aplican a todo.
+- Embudo: una columna por etapa con su cantidad y monto. Ganada y Perdida muestran los últimos 30 días (el resto
+  en Lista). Las tarjetas marcan el seguimiento vencido o de hoy, las que no tienen próxima acción y las que
+  llevan más de 14 días en la misma etapa.
+- Seguimiento: las abiertas agrupadas en vencidas, hoy, próximos 7 días, más adelante y sin próxima acción, con
+  el último contacto. «Registrar contacto»: tipo (llamada, WhatsApp, correo, reunión, visita, cotización, nota),
+  qué pasó y la próxima acción con su fecha (también se puede cambiar la etapa).
+- Indicadores (Este mes, Mes pasado, Últimos 90 días, Este año, Todo o un rango):
+    Creadas · Ganadas · Tasa de cierre (ganadas ÷ ganadas + perdidas cerradas en el período) · Vendido real (neto
+    de las ventas enlazadas) · Ticket promedio · Ciclo de venta (días de creada a ganada, promedio y mediana) ·
+    Pipeline ponderado.
+    Embudo de conversión: de las creadas en el período, cuántas llegaron a cada etapa (las que se crearon
+    directamente en una etapa más avanzada cuentan las anteriores).
+    Días en cada etapa: promedio de las estadías que terminaron en el período.
+    Por vendedor (con contactos registrados y seguimientos vencidos), por origen y por campaña.
+    Motivos de pérdida (cantidad y monto) · Actividad del equipo (por tipo y por quién la registró) ·
+    Estancadas · Ganadas sin venta enlazada (con botón «Enlazar venta»).
+- Lista: todas, con filtro por etapa, «Ver archivadas» y «Descargar CSV» (separado por punto y coma, abre en Excel).
+
+SUPUESTOS
+- Pipeline ponderado = monto estimado × probabilidad de cerrar según la etapa: Nueva 10 %, Contactada 20 %,
+  Cotización enviada 40 %, En negociación 70 %. Es un supuesto fijo (CRM_PROB en sistemas/ventas/index.html);
+  con historial suficiente se puede reemplazar por la tasa real de cada etapa.
+- «Estancada» = más de 14 días en la misma etapa (CRM_ESTANCADA).
+- El monto de la oportunidad es NETO (sin IVA). El vendido real usa el neto de la venta enlazada.
+- «Contactos» por vendedor cuenta llamadas, WhatsApp, correos, reuniones, visitas y cotizaciones registradas en
+  sus oportunidades. Los cambios de etapa y las notas que pone el sistema al enlazar la venta no cuentan como
+  actividad.
+- El origen usa los mismos canales de Ventas (Cliente, Referido, Heat / Web, Instagram, WhatsApp, Facebook) más
+  «Evento / torneo», «Prospección en frío» y «Otro», así una venta registrada desde la oportunidad lleva su canal.
+
+TABLAS (base de Ventas)
+- crm_oportunidades: una fila por oportunidad. etapa_at = desde cuándo está en su etapa; cerrada_at = cuándo se
+  ganó o perdió (las pone la base). cot = la venta enlazada (pedidos.cot).
+- crm_actividades: contactos, notas y cambios de etapa (tipo «etapa», con etapa_de y etapa_a).
+- La página entra con la llave pública como el resto de Ventas: puede leer, crear y modificar oportunidades y
+  agregar actividades; no puede borrar ninguna de las dos ni modificar el historial.
+
+PRUEBA
+- pruebas/prospeccion.test.js corre el SQL 27A en un Postgres local y usa la página de punta a punta (crear,
+  mover, arrastrar, registrar contacto, perder con motivo, ganar enlazando o registrando la venta, indicadores,
+  filtros, lista, CSV, archivar y celular).
