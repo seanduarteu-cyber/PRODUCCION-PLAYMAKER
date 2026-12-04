@@ -40,6 +40,35 @@ ETAPA_CHAT = {'2026-10': (24, 28), '2026-11': (28, 28)}
 
 COSTO_M_COMPLETO, COSTO_M_ANTES = 6000, 2400   # $6.000/m = tela 40% + mesa/ploteo 40% + sublimación 20%
 
+# ------------------------------------------------------------------ Control de Ploteo (salida de analisis_ploteo.py)
+# reimpresiones por causa: ([filas], [metros]) en el orden de CATEGORIAS + 'Sin motivo'
+# (la causa sale del motivo registrado; si no hay motivo, del área responsable)
+CATEGORIAS_PLOTEO = CATEGORIAS + ['Sin motivo']
+REIMPRESIONES_MES = {
+    '2026-08': ([20, 16, 3, 11, 4, 6, 13, 3], [130.5, 16.9, 3.8, 10.6, 20.9, 4.6, 81.4, 10.1]),
+    '2026-09': ([12, 9, 3, 3, 8, 11, 7, 5], [64.0, 9.2, 2.4, 2.6, 16.4, 20.3, 9.3, 2.8]),
+    '2026-10': ([12, 6, 2, 4, 7, 5, 2, 2], [25.3, 30.6, 5.6, 7.4, 11.9, 2.5, 6.4, 5.0]),
+    '2026-11': ([14, 6, 0, 7, 6, 9, 7, 18], [48.7, 12.4, 0, 6.2, 4.9, 3.9, 151.3, 26.1]),
+}
+# eventos de reproceso del mes (un evento = mismo proyecto, mismo día y mismo motivo en el Control de Ploteo)
+EVENTOS_N = {'2026-11': 66}
+# los más grandes: (proyecto, fecha, metros, metros frenados antes de sublimar, origen, qué pasó)
+EVENTOS_TOP = {
+    '2026-11': [
+        ('Grupo Dragón', '04-11', 108.3, 92.055, 'Confirmación del pedido',
+         'Pasó a producción sin el OK del cliente: se repitieron frentes y mangas de 200 camisetas (170 alcanzaron a frenarse antes de sublimar).'),
+        ('THX Agility', '20-11', 19.0, 0, 'Archivo / diseño', 'El diseño impreso tenía diferencias con el montaje.'),
+        ('Blavitgul', '03-11', 13.0, 0, 'Molde', 'Se usó un molde incorrecto en la mesa. El 25-11 sumó 8 m más por un archivo incorrecto.'),
+        ('Hockey Pumas', '30-11', 13.0, 0, 'Molde',
+         'Se entregó a corte un molde incorrecto (el 18-11 ya se había repetido una camiseta cortada con otro molde).'),
+        ('Slam', '30-11', 8.3, 0, 'Armado de mesa', 'Error de diseño al armar la mesa.'),
+    ],
+}
+# grupos para leer recurrencia (unen las categorías del chat y del ploteo)
+GRUPOS = [('Taller: pendientes y confección', ['Pendiente', 'Confección']), ('Sublimación', ['Sublimación']),
+          ('Armado de mesa / papel', ['Mesa/Papel']), ('Corte', ['Corte']), ('Diseño, archivo, molde o ficha', ['Diseño/Ficha']),
+          ('Faltó impresión o paño', ['Faltó imp.'])]
+
 
 # ------------------------------------------------------------------ cálculos
 def ym(key):
@@ -92,6 +121,21 @@ def causas_total(keys):
         if all(k in keys for k in ventana(ym(b)[1] - ym(a)[1] + 1, b)):
             tot = [x + y for x, y in zip(tot, v)]
     return tot
+
+
+def costo_evento(e):
+    return e[3] * COSTO_M_ANTES + (e[2] - e[3]) * COSTO_M_COMPLETO
+
+
+def recurrencia(keys):
+    """Por grupo de causa: (nombre, pedidos del chat por mes, reimpresiones en ploteo, metros en ploteo), de mayor a menor en pedidos."""
+    out = []
+    for nom, cs in GRUPOS:
+        ped = [sum(CAUSAS_MES[k][CATEGORIAS.index(c)] for c in cs) for k in keys]
+        n = sum(REIMPRESIONES_MES[k][0][CATEGORIAS_PLOTEO.index(c)] for k in keys for c in cs)
+        m = sum(REIMPRESIONES_MES[k][1][CATEGORIAS_PLOTEO.index(c)] for k in keys for c in cs)
+        out.append((nom, ped, n, m))
+    return sorted(out, key=lambda f: -sum(f[1]))
 
 
 def semaforo(p):

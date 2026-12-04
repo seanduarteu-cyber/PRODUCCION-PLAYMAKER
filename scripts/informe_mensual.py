@@ -48,6 +48,7 @@ PLAN = [  # (color, n°, etiqueta, título, detalle)
     (BLUE, '04', 'IMPORTANTE', 'Columna "Etapa detectada" en el Control de Ploteo', None),   # None = texto automático (uso de ETAPA)
     (GREEN_F, '05', 'PENDIENTE', 'Completar julio en ploteo e ingresar ventas',
      'Julio sigue estimado (registro incompleto). Con la venta mensual en el Maestro se activa el % de pérdida sobre venta.')]
+PATRON_TOP = 'Los 5 nacieron antes de imprimir o cortar: en la confirmación del pedido, el archivo, el molde o el armado de mesa.'
 CIERRE = ['NOVIEMBRE SUBIÓ A 10,4%.', 'UN SOLO PEDIDO EXPLICA', '108 DE LOS 254 m: SIN ÉL,', 'HABRÍA SIDO 6,2%.']   # [] = cierre automático
 # ==================================================================
 
@@ -412,8 +413,10 @@ for i, (cat, v) in enumerate(zip(D.CATEGORIAS, C12)):
     rect(sl, 1.40, y, w, 0.34, ORANGE if top else MUTED)
     tb(sl, 1.40 + w + 0.06, y, 1.0, 0.34, f'{v}  {FP(100 * v / sum(C12))}', size=8, bold=top, color=ORANGE if top else GREY, anchor='m')
 rect(sl, 5.12, 0.95, 4.70, 0.28, PANEL)
-tb(sl, 5.20, 0.95, 4.55, 0.28, 'CORTO PLAZO — ÚLTIMOS 3 MESES  (eventos por mes)', size=8.5, bold=True, color=ORANGE, anchor='m')
-cols = [('CAUSA', 1.40, 'l')] + [(D.corto(k), 0.72, 'c') for k in W3] + [(f'{D.corto(CUR)} VS {D.corto(PREV)}', 1.14, 'c')]
+tb(sl, 5.20, 0.95, 4.55, 0.28, 'CORTO PLAZO — ÚLTIMOS 3 MESES  (pedidos por mes · metros)', size=8.5, bold=True, color=ORANGE, anchor='m')
+cols = [('CAUSA', 1.20, 'l')] + [(D.corto(k), 0.60, 'c') for k in W3] + [(f'{D.corto(CUR)} VS {D.corto(PREV)}', 0.85, 'c'), ('METROS 3M**', 0.85, 'c')]
+m3 = [sum(D.REIMPRESIONES_MES[k][1][i] for k in W3 if k in D.REIMPRESIONES_MES) for i in range(len(D.CATEGORIAS))]
+sin_mot = sum(D.REIMPRESIONES_MES[k][1][-1] for k in W3 if k in D.REIMPRESIONES_MES)
 rows = []
 ms = [D.CAUSAS_MES[k] for k in W3]
 for i, cat in enumerate(D.CATEGORIAS):
@@ -421,15 +424,54 @@ for i, cat in enumerate(D.CATEGORIAS):
     dlt = vals[-1] - vals[-2]
     trend = ('▼ −' + str(-dlt), GREEN) if dlt < 0 else (('▲ +' + str(dlt), RED) if dlt > 0 else ('=', GREY))
     vmax = max(vals)
-    cells = [(cat, WHITE, False)] + [(str(v), ORANGE if (j == len(vals) - 1) else LIGHT, j == len(vals) - 1) for j, v in enumerate(vals)] + [(trend[0], trend[1], True)]
+    cells = [(cat, WHITE, False)] + [(str(v), ORANGE if (j == len(vals) - 1) else LIGHT, j == len(vals) - 1) for j, v in enumerate(vals)] + [(trend[0], trend[1], True), (F(m3[i]), ORANGE if m3[i] == max(m3) else LIGHT, m3[i] == max(m3))]
     rows.append(dict(fill=PANEL if i % 2 == 0 else PANEL2, cells=cells))
 tot = [sum(m) for m in ms]
 rows.append(dict(fill=ORANGE, cells=[('TOTAL', BLACK, True)] + [(str(t), BLACK, True) for t in tot] +
-                 [(f'{(tot[-1] - tot[-2]) / tot[-2] * 100:+.0f}%'.replace('-', '−'), BLACK, True)]))
+                 [(f'{(tot[-1] - tot[-2]) / tot[-2] * 100:+.0f}%'.replace('-', '−'), BLACK, True), (F(T3['rep']), BLACK, True)]))
 table(sl, 5.12, 1.30, cols, rows, row_h=0.36, gap=0.03, head_h=0.32, size=9)
 top_cur = sorted(zip(D.CAUSAS_MES[CUR], D.CATEGORIAS), reverse=True)[:3]
-tb(sl, 0.18, 5.22, 9.6, 0.25, f'Naranja = mayor del período   |   ▲▼ = {NOM.lower()} vs {NOM_PREV.lower()}   |   {NOM.capitalize()}: '
-   + ', '.join(f'{c} {v}' for v, c in top_cur) + '  —  Verificado vs chat WA', size=7, italic=True, color=GREY)
+tb(sl, 0.18, 5.08, 9.6, 0.42, [f'Naranja = mayor del período   |   ▲▼ = {NOM.lower()} vs {NOM_PREV.lower()}   |   {NOM.capitalize()}: '
+   + ', '.join(f'{c} {v}' for v, c in top_cur) + '  —  Verificado vs chat WA',
+   f'** Metros reimpresos en 3 meses según el Control de Ploteo (por motivo; sin motivo, por área). El total incluye {F(sin_mot)} m sin motivo registrado.'],
+   size=7, italic=True, color=GREY)
+
+# ================================================================== 7. LOS EVENTOS MÁS GRANDES DEL MES
+TOP = D.EVENTOS_TOP.get(CUR, [])[:5]
+if TOP:
+    rep_m, prod_m = D.MESES[CUR]['rep'], D.MESES[CUR]['prod']
+    t5 = sum(e[2] for e in TOP); c5 = sum(D.costo_evento(e) for e in TOP); resto = rep_m - t5
+    sl = content(f'LOS {len(TOP)} EVENTOS QUE MÁS PESARON — {NOM} {D.ym(CUR)[0]}',
+                 f'Control de Ploteo: un evento = mismo proyecto, día y motivo ({D.EVENTOS_N.get(CUR, "?")} eventos en el mes)   |   '
+                 'Costo según etapa: $2.400/m si se frenó antes de sublimar, $6.000/m si no')
+    cols = [('#', 0.35, 'c'), ('PROYECTO', 1.30, 'l'), ('FECHA', 0.55, 'c'), ('ORIGEN', 1.35, 'l'), ('QUÉ PASÓ', 3.49, 'l'),
+            ('METROS', 0.75, 'c'), ('% DEL MES', 0.65, 'c'), ('COSTO', 1.20, 'c')]
+    rows = []
+    for i, e in enumerate(TOP):
+        proy, fecha, m, antes, origen, que = e
+        rows.append(dict(fill=PANEL if i % 2 == 0 else PANEL2, cells=[
+            (str(i + 1), ORANGE, True), (proy, WHITE, True), (fecha, LIGHT, False), (origen, ORANGE, True), (que, LIGHT, False),
+            (F(m, 1) + ' m', WHITE, True), (FP(100 * m / rep_m), LIGHT, False), (CLP(D.costo_evento(e)), ORANGE, True)]))
+    rows.append(dict(fill=ORANGE, cells=[
+        ('', BLACK, True), (f'TOP {len(TOP)}', BLACK, True), ('', BLACK, False), ('', BLACK, False),
+        (f'{FP(100 * t5 / rep_m)} de los metros y {FP(100 * c5 / D.costo(CUR))} del costo de {NOM.lower()}', BLACK, True),
+        (F(t5, 1) + ' m', BLACK, True), (FP(100 * t5 / rep_m), BLACK, True), (CLP(c5), BLACK, True)]))
+    yy = table(sl, 0.18, 0.95, cols, rows, row_h=0.48, size=7.5)
+    y2 = yy + 0.08
+    rect(sl, 0.18, y2, 3.05, 0.86, PANEL); rect(sl, 0.18, y2, 0.06, 0.86, GREEN_F)
+    p_sin = 100 * resto / (prod_m + resto)
+    tb(sl, 0.36, y2 + 0.06, 2.8, 0.22, f'SIN ESTOS {len(TOP)} EVENTOS', size=8, bold=True, color=GREY)
+    tb(sl, 0.36, y2 + 0.26, 2.8, 0.36, FP(p_sin), size=18, bold=True, color=sem_txt(p_sin))
+    tb(sl, 0.36, y2 + 0.60, 2.85, 0.22, f'{F(resto)} m en los otros {D.EVENTOS_N.get(CUR, 0) - len(TOP)} eventos · {NOM_PREV.lower()}: {FP(P[PREV])}',
+       size=7.5, italic=True, color=GREY)
+    rect(sl, 3.35, y2, 6.47, 0.86, PANEL); rect(sl, 3.35, y2, 0.06, 0.86, ORANGE)
+    orig = {}
+    for e in TOP:
+        orig[e[4]] = orig.get(e[4], 0) + e[2]
+    tb(sl, 3.53, y2 + 0.06, 6.2, 0.22, 'DÓNDE NACIERON', size=8, bold=True, color=GREY)
+    tb(sl, 3.53, y2 + 0.27, 6.2, 0.25, '  ·  '.join(f'{o} {F(v)} m' for o, v in sorted(orig.items(), key=lambda kv: -kv[1])),
+       size=9, bold=True, color=WHITE)
+    tb(sl, 3.53, y2 + 0.54, 6.2, 0.28, PATRON_TOP, size=8.5, color=ORANGE)
 
 # ================================================================== 7. PLAN DE ACCIÓN
 sl = content('PLAN DE ACCIÓN — 5 PASOS CONCRETOS', f'Estado a {NOM.lower()} {D.ym(CUR)[0]}')

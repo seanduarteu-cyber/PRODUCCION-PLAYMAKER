@@ -1,5 +1,5 @@
-"""Presentación mensual para el equipo de producción: largo plazo (12 meses) y corto plazo (últimos 3 meses),
-con el resultado del mes al final. Sin costos, ventas ni nombres de personas.
+"""Presentación mensual para el equipo de producción: el resultado de entrada (corto y largo plazo), los eventos que más
+pesaron, las causas que más se repiten y los puntos de mejora. Sin costos, ventas ni nombres de personas.
 Datos en datos_pmk.py; textos del mes en el bloque TEXTOS. Uso: python3 equipo_mensual.py <pptx_base> <salida.pptx>"""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -33,13 +33,13 @@ CORTOS = [D.corto(k) for k in sorted(D.MESES)] + [D.corto(D.shift(CUR, i)) for i
 NOMBRES_CAUSA = ['Armado de mesa / papel', 'Sublimación', 'Pendientes en taller', 'Faltó impresión', 'Corte', 'Confección', 'Diseño / ficha']
 
 # ================================================================== TEXTOS DEL MES (revisar cada mes)
-LECTURAS = [  # (color, ícono, título, texto) — lectura de los últimos 3 meses
-    ('27AE60', '▼', 'Bajaron en 3 meses', 'Sublimación (12 → 7 → 5), corte (7 → 6 → 1) y confección (6 → 1 → 1). Armado de mesa / papel sigue bajo (10 → 3 → 3).'),
-    ('E74C3C', '▲', 'Ojo', 'Pendientes en taller sigue subiendo (7 → 9 → 10) y diseño / ficha volvió (7 → 0 → 4).'),
-    ('ED6C23', '●', 'Mismos pedidos, más metros', '28 pedidos, igual que octubre. Pero un pedido de 200 camisetas que pasó a producción sin confirmar se repitió: 108 de 254 m.')]
-CIERRE_NUMEROS = 'Los mismos pedidos que en octubre. ¿Y el resultado?'
+PATRON_TOP = 'Los 5 nacieron antes de imprimir o cortar: en la confirmación del pedido, el archivo, el molde o el armado de mesa.'
+RECURRENTES = [  # (color, título, texto) — nuestra lectura de las causas recurrentes (últimos 3 meses)
+    ('E74C3C', 'LA QUE MÁS SE REPITE', 'Taller (pendientes y confección): 34 pedidos en 3 meses (13 → 10 → 11). Pocos metros por caso, pero no deja de aparecer.'),
+    ('ED6C23', 'LA QUE MÁS METROS SUMA MES A MES', 'Armado de mesa / papel: 38 reimpresiones y 138 m en 3 meses en el ploteo. Está todos los meses.'),
+    ('ED6C23', 'POCOS CASOS, MUCHOS METROS', 'Diseño, archivo, molde o ficha: 11 pedidos y 167 m en 3 meses. Ahí está el evento más grande de noviembre.'),
+    ('27AE60', 'VA BAJANDO', 'Sublimación: 12 → 7 → 5 pedidos. Sigue apareciendo, pero cada mes menos.')]
 FRASE_RESULTADO = 'De cada 100 metros, cerca de 10 fueron para repetir. En octubre eran 4 y en septiembre, 6.'
-META_SIG_TXT = 'PRÓXIMA META · DICIEMBRE ≤5% (≤100 m)  ·  sin el pedido de 200 camisetas, noviembre habría quedado en 6,2%'
 MENSAJE_MEJORA = ['¡FELICITACIONES, EQUIPO!', 'De 13,9% a 4,1% en dos meses: ya estamos bajo la meta de diciembre.', 'Este logro es de todos.']
 MENSAJE_MES = ['ESTE MES NOS COSTÓ, Y ESTÁ BIEN DECIRLO.', 'Un caso grande pesó mucho: miremos juntos las causas.',
                'Confiamos en este equipo.']   # None = mensaje automático según el resultado
@@ -217,50 +217,24 @@ def new_slide():
 
 
 mes_t = ACT[0].capitalize()
-ruta_mes = [r for r in RUTA if r[3] is None]          # metas aún por jugar (incluye el mes actual)
-ruta_hecha = [r for r in RUTA if r[3] is not None]
 
-# ================================================================== 1. PORTADA
+# ================================================================== 1. PORTADA: EL RESULTADO DE ENTRADA
+dact = D.MESES[CUR]
 sl = new_slide(); base(sl, None, None, tag=False)
-tb(sl, 0.45, 1.05, 9, 0.3, 'EQUIPO PRODUCCIÓN  ·  PLAYMAKER', size=13, color=ORANGE, bold=True)
-tb(sl, 0.45, 1.45, 9.1, 1.5, ['¿CÓMO NOS FUE', f'EN {ACT[0]}?'], size=44, bold=True)
-tb(sl, 0.45, 3.15, 9, 0.3, 'Revisión mensual de calidad de producción', size=13, color=GREY, italic=True)
-rect(sl, 0.45, 3.70, 5.6, 0.85, PANEL)
-tb(sl, 0.65, 3.82, 5.3, 0.65, [f'Hoy:  qué medimos  →  cómo venimos  →  qué pasó en {ACT[0].lower()}',
-                               [('→  ', {}), ('el resultado', {'bold': True, 'color': ORANGE}), ('  →  cómo seguimos mejorando.', {})]],
-   size=11, color=LIGHT, space=4)
+tb(sl, 0.45, 0.95, 9, 0.3, 'EQUIPO PRODUCCIÓN  ·  PLAYMAKER', size=13, color=ORANGE, bold=True)
+tb(sl, 0.45, 1.35, 9.1, 1.5, [f'{MES}:', [(pct(PCT), {'color': sem(PCT)[1]}), (' DE REPROCESO', {})]], size=40, bold=True)
+tb(sl, 0.45, 2.92, 9.1, 0.3, f'Meta del mes ≤{META_MES}%: ' + ('cumplida' if META_OK else 'no alcanzada')
+   + f'   ·   {num(dact["prod"])} m de producción   ·   {num(dact["rep"])} m repetidos   ·   {dact["ev"]} pedidos en el chat',
+   size=12, color=GREY, italic=True)
+rect(sl, 0.45, 3.55, 8.9, 0.95, PANEL)
+tb(sl, 0.65, 3.66, 8.5, 0.78, ['Hoy vamos directo a los datos:',
+                               [('el resultado  →  los eventos que más pesaron  →  las causas que más se repiten  →  ', {}),
+                                ('puntos de mejora.', {'bold': True, 'color': ORANGE})]], size=11, color=LIGHT, space=4)
 tb(sl, 6.6, 4.95, 3.0, 0.25, 'UN CLUB, UNA FAMILIA', size=9, color=ORANGE, bold=True, align='r')
 tb(sl, 6.6, 5.20, 3.0, 0.22, 'www.playmaker.cl', size=8.5, color=GREY, italic=True, align='r')
-notes(sl, f'Abrir con la pregunta. Orden: qué medimos, cómo venimos, qué pasó en {ACT[0].lower()}, el resultado '
-          'y, para cerrar, los puntos de mejora.')
+notes(sl, f'Abrir con el resultado: {ACT[0].lower()} cerró en {pct(PCT)} (meta ≤{META_MES}%). Sin suspenso: el resto de la reunión '
+          'explica por qué y qué hacemos.')
 
-# ================================================================== 2. QUÉ ESTAMOS MIDIENDO
-sl = new_slide(); base(sl, '1 · QUÉ ESTAMOS MIDIENDO', 'EL NÚMERO QUE SEGUIMOS CADA MES')
-Y = 1.35
-for x, w, col, t, d in [(0.45, 2.55, ORANGE, 'METROS REPROCESADOS', 'Lo que tuvimos que volver a imprimir en el mes.'),
-                        (3.45, 2.95, MUTED, 'TOTAL IMPRESO', 'Metros de producción + metros reprocesados.'),
-                        (6.85, 2.75, GREEN_F, '% DE REPROCESO', 'De cada 100 metros que imprimimos, cuántos fueron para repetir.')]:
-    rect(sl, x, Y, w, 1.05, PANEL); rect(sl, x, Y, w, 0.06, col)
-    tb(sl, x + 0.15, Y + 0.18, w - 0.3, 0.25, t, size=11, bold=True)
-    tb(sl, x + 0.15, Y + 0.48, w - 0.3, 0.5, d, size=9.5, color=LIGHT)
-tb(sl, 3.0, Y + 0.25, 0.45, 0.5, '÷', size=26, bold=True, color=ORANGE, align='c')
-tb(sl, 6.40, Y + 0.25, 0.45, 0.5, '=', size=26, bold=True, color=ORANGE, align='c')
-tb(sl, 0.45, 2.55, 9.15, 0.25, 'Ejemplo: si en un mes imprimimos 100 metros y 6 fueron para repetir, el reproceso es 6%.  Los datos salen del Control de Ploteo.',
-   size=9.5, color=GREY, italic=True)
-tb(sl, 0.45, 2.98, 6, 0.25, 'CÓMO LEER EL RESULTADO', size=10, color=ORANGE, bold=True)
-for i, (f, tc, t, d) in enumerate([(GREEN_F, WHITE, 'VERDE', 'menos de 7%'), (ORANGE, BLACK, 'NARANJA', 'entre 7% y 10%'), (RED_F, WHITE, 'ROJO', 'más de 10%')]):
-    x = 0.45 + i * 2.05
-    rect(sl, x, 3.28, 1.95, 0.62, f)
-    tb(sl, x + 0.12, 3.33, 1.71, 0.55, [t, [(d, {'bold': False, 'size': 9.5})]], size=11, bold=True, color=tc, anchor='m')
-rect(sl, 6.65, 3.28, 2.95, 0.62, PANEL, line=ORANGE)
-tb(sl, 6.78, 3.33, 2.7, 0.55, ['META DICIEMBRE: 5%', [('1 de cada 20 metros', {'bold': False, 'size': 9.5, 'color': LIGHT})]], size=11, bold=True, color=ORANGE, anchor='m')
-rect(sl, 0.45, 4.15, 9.15, 0.85, PANEL2)
-tb(sl, 0.65, 4.25, 8.8, 0.7, [[('Y ADEMÁS: ', {'bold': True, 'color': ORANGE}),
-                              ('contamos cada pedido de reimpresión del chat PENDIENTES PMK, en qué etapa nació el error '
-                               'y si se detectó antes o después de sublimar (línea ETAPA). Eso nos dice dónde mirar.', {})]],
-   size=10.5, color=LIGHT, anchor='m')
-notes(sl, 'Explicar el indicador: metros reprocesados dividido por el total impreso. Mide el proceso, no a personas. '
-          'Semáforo: verde bajo 7%, naranja 7–10%, rojo sobre 10%. Meta de diciembre: 5% (1 de cada 20 metros).')
 
 def cat_labels(keys):
     return [D.corto(k, con_anio=(i == 0 or D.ym(k)[1] == 1)) for i, k in enumerate(keys)]
@@ -276,30 +250,20 @@ def overlay_sin_registro(sl, cx, cw, cy, chh, n_vacios, pad=0.12):
           size=8.5, italic=True, color=GREY, align='c', anchor='m')
 
 
-def chart12(sl, x, y, w, h, keys, ocultar_actual):
+def chart12(sl, x, y, w, h, keys):
     vals, fills, lcols = [], [], []
     for k in keys:
-        if k in D.MESES and not (ocultar_actual and k == CUR):
+        if k in D.MESES:
             p = round(D.pct(k), 1)
-            vals.append(p)
-            if ocultar_actual:
-                f, t = sem(p)
-            else:
-                f, t = (sem(p) if k == CUR else (MUTED, GREY))
-            fills.append(f); lcols.append(t)
+            f, t = (sem(p) if k == CUR else (MUTED, GREY))
+            vals.append(p); fills.append(f); lcols.append(t)
         else:
             vals.append(None); fills.append(MUTED); lcols.append(GREY)
     ch = col_chart(sl, x, y, w, h, cat_labels(keys), vals, fills, lcols)
     for s_ in ch.plots[0].series:
         s_.data_labels.font.size = Pt(8.5)
     ch.category_axis.tick_labels.font.size = Pt(8)
-    vac = sum(1 for k in keys if k not in D.MESES)
-    overlay_sin_registro(sl, x, w, y, h, vac)
-    if ocultar_actual:
-        pw = w - 0.24
-        cxm = x + 0.12 + pw * (len(keys) - 0.5) / len(keys)
-        r = rect(sl, cxm - 0.17, y + h - 1.05, 0.34, 0.62, None, line=ORANGE, lw=1.25)
-        write(r, ['?'], size=16, bold=True, color=ORANGE, align='c', anchor='m')
+    overlay_sin_registro(sl, x, w, y, h, sum(1 for k in keys if k not in D.MESES))
     return ch
 
 
@@ -312,112 +276,8 @@ def flechas(vals, fmt, last_color):
     return runs
 
 
-# ================================================================== 3. CÓMO VENIMOS: LARGO Y CORTO PLAZO
-sl = new_slide(); base(sl, '2 · CÓMO VENIMOS', 'LARGO PLAZO Y CORTO PLAZO')
-tb(sl, 0.45, 1.22, 5.6, 0.25, 'LARGO PLAZO — % DE REPROCESO, ÚLTIMOS 12 MESES', size=9, color=GREY, bold=True)
-chart12(sl, 0.30, 1.42, 5.75, 3.45, W12, ocultar_actual=True)
-tb(sl, 0.45, 4.98, 5.5, 0.2, '* Julio estimado (registro de ploteo incompleto).', size=7.5, color=GREY, italic=True)
-X, WR = 6.30, 3.30
-tb(sl, X, 1.22, WR, 0.25, 'CORTO PLAZO — ÚLTIMOS 3 MESES', size=10, bold=True, color=ORANGE)
-cols = [('MES', 1.15, 'l'), ('%', 0.65, 'c'), ('M REPETIDOS', 0.85, 'c'), ('PEDIDOS', 0.65, 'c')]
-rect(sl, X, 1.52, WR, 0.36, ORANGE)
-cx = X
-for t, w, _ in cols:
-    tb(sl, cx + 0.03, 1.52, w - 0.06, 0.36, t, size=8, bold=True, color=BLACK, align='c', anchor='m'); cx += w
-for i, k in enumerate(W3):
-    y = 1.94 + i * 0.58
-    hide = k == CUR
-    rect(sl, X, y, WR, 0.52, None if hide else (PANEL if i % 2 == 0 else PANEL2), line=ORANGE if hide else None, lw=1.25)
-    d = D.MESES[k]
-    p = D.pct(k)
-    cells = [(D.nombre(k), ORANGE if hide else WHITE, True, 'l')] + (
-        [('?', ORANGE, True, 'c')] * 3 if hide else
-        [(pct(p), sem(p)[1], True, 'c'), (num(d['rep']) + ' m', LIGHT, False, 'c'), (str(d['ev']), LIGHT, False, 'c')])
-    cx = X
-    for (t, w, _), (txt, col, b, al) in zip(cols, cells):
-        tb(sl, cx + (0.10 if al == 'l' else 0.03), y, w - 0.13, 0.52, txt, size=14 if txt == '?' else (11 if al == 'l' else 11.5),
-           bold=b, color=col, align=al, anchor='m')
-        cx += w
-p0, pp = D.pct(W3[0]), D.pct(PREV)
-tb(sl, X, 3.80, WR, 1.05, [[('Venimos de ', {'color': LIGHT}), (pct(p0), {'bold': True, 'color': sem(p0)[1]}),
-                            (f' en {D.nombre(W3[0]).lower()} a ', {'color': LIGHT}), (pct(pp), {'bold': True, 'color': sem(pp)[1]}),
-                            (f' en {MES_ANT}.', {'color': LIGHT})],
-                           [(f'¿Y {D.nombre(CUR).lower()}? ', {'bold': True}), ('Lo vemos al final.', {'color': ORANGE, 'bold': True})]],
-   size=11.5, space=6)
-notes(sl, 'Izquierda, largo plazo: cómo se movió el % de reproceso en los últimos 12 meses (medimos desde mayo). '
-          f'Derecha, corto plazo: los últimos 3 meses. {D.nombre(CUR).capitalize()} queda oculto hasta el final.')
-
-# ================================================================== 4. LA HOJA DE RUTA
-sl = new_slide(); base(sl, '3 · LA META QUE NOS PUSIMOS', 'LA HOJA DE RUTA HASTA DICIEMBRE')
-tb(sl, 0.45, 1.22, 5.6, 0.25, '% DE REPROCESO REAL Y METAS MENSUALES QUE VIENEN', size=9, color=GREY, bold=True)
-cats = CORTOS[:len(HIST)] + [r[0] for r in ruta_mes]
-vals = [h[3] for h in HIST] + [r[1] for r in ruta_mes]
-fills = [sem(h[3])[0] for h in HIST] + [None] * len(ruta_mes)
-lcols = [sem(h[3])[1] for h in HIST] + [ORANGE] * len(ruta_mes)
-labs = [None] * len(HIST) + [f'≤{r[1]}%' for r in ruta_mes]
-col_chart(sl, 0.30, 1.45, 5.9, 3.45, cats, vals, fills, lcols, labels=labs)
-tb(sl, 0.45, 4.98, 5.5, 0.2, '* Julio estimado.  Barras con borde = meta del mes.', size=7.5, color=GREY, italic=True)
-X = 6.45
-tb(sl, X, 1.30, 3.15, 0.85, 'Bajar mes a mes hasta llegar al 5% en diciembre.', size=15, bold=True)
-for i, (m, p, mts, real) in enumerate(RUTA):
-    y = 2.25 + i * 0.47
-    last = i == len(RUTA) - 1
-    done = real is not None
-    rect(sl, X, y, 3.15, 0.40, GREEN_F if done else (ORANGE if last else PANEL))
-    tb(sl, X + 0.15, y, 1.5, 0.40, MESES_LARGOS[m], size=10.5, bold=True, color=BLACK if (last and not done) else WHITE, anchor='m')
-    right = f'≤{p}%  ✓ {pct(real)}' if done else f'≤{p}%  ·  ≤{mts} m'
-    tb(sl, X + 1.45, y, 1.55, 0.40, right, size=10.5, bold=True, color=WHITE if done else (BLACK if last else ORANGE), align='r', anchor='m')
-rect(sl, X, 4.22, 3.15, 0.70, PANEL2, line=ORANGE)
-tb(sl, X + 0.15, 4.22, 2.85, 0.70, [f'{ACT[0].capitalize()} era la siguiente prueba:', [('¿lo logramos?', {'color': ORANGE, 'size': 13})]],
-   size=11, bold=True, anchor='m')
-notes(sl, 'Metas por mes: septiembre ≤11%, octubre ≤8%, noviembre ≤6% y diciembre ≤5%. '
-          + ' '.join(f'{MESES_LARGOS[r[0]].capitalize()} ya se cumplió ({pct(r[3])}).' for r in ruta_hecha)
-          + f' Dejar abierta la pregunta de {ACT[0].lower()}.')
-
-# ================================================================== 5. EL MES EN NÚMEROS (comparativa 3 meses)
-sl = new_slide(); base(sl, f'4 · QUÉ PASÓ EN {ACT[0]}', f'{ACT[0]} EN NÚMEROS')
-max_prod = max(h[1] for h in HIST)
-prod_txt = 'de producción: el mes más alto desde mayo' if ACT[1] > max_prod else 'de producción en el mes'
-evs = [D.MESES[k]['ev'] for k in W3]
-for i, (big, small, col) in enumerate([(num(ACT[1]) + ' m', prod_txt, WHITE),
-                                       (str(ACT[4]), 'pedidos de reimpresión en el chat  (' + ' → '.join(map(str, evs)) + ' en 3 meses)', ORANGE)]):
-    x = 0.45 + i * 2.75
-    rect(sl, x, 1.25, 2.6, 1.05, PANEL)
-    tb(sl, x + 0.15, 1.32, 2.3, 0.5, big, size=26, bold=True, color=col)
-    tb(sl, x + 0.15, 1.82, 2.3, 0.45, small, size=9, color=LIGHT)
-SER_COL = ['4A4A4A', '8A8A8A', ORANGE]
-tb(sl, 0.45, 2.42, 5.5, 0.25, [[('¿EN QUÉ ETAPA NACIÓ CADA PEDIDO?   ', {'color': GREY})] +
-                               sum([[(D.nombre(k).lower(), {'color': c if c != '4A4A4A' else '6A6A6A'}), ('  ·  ', {'color': GREY})] for k, c in zip(W3, SER_COL)], [])[:-1]],
-   size=9, bold=True)
-cd = CategoryChartData()
-cd.categories = list(reversed(NOMBRES_CAUSA))
-for k in reversed(W3):                     # en barras horizontales la 1ª serie queda abajo
-    cd.add_series(D.nombre(k).capitalize(), list(reversed(D.CAUSAS_MES[k])))
-ch = sl.shapes.add_chart(XL_CHART_TYPE.BAR_CLUSTERED, E(0.30), E(2.62), E(5.6), E(2.45), cd).chart
-chart_clean(ch)
-pl = ch.plots[0]; pl.gap_width = 35; pl.overlap = -5
-for s_, col in zip(pl.series, list(reversed(SER_COL))):
-    s_.format.fill.solid(); s_.format.fill.fore_color.rgb = RGBColor.from_string(col)
-    d = s_.data_labels; d.show_value = True; d.position = XL_LABEL_POSITION.OUTSIDE_END
-    d.font.size = Pt(7.5); d.font.bold = True; d.font.color.rgb = RGBColor.from_string(LIGHT if col == ORANGE else GREY)
-va = ch.value_axis; va.visible = False; va.has_major_gridlines = False
-va.maximum_scale = max(max(D.CAUSAS_MES[k]) for k in W3) + 2
-ca = ch.category_axis; ca.tick_labels.font.size = Pt(8.5); ca.tick_labels.font.color.rgb = RGBColor.from_string(LIGHT)
-ca.format.line.color.rgb = RGBColor.from_string(MUTED)
-X = 6.15
-tb(sl, X, 1.25, 3.45, 0.25, 'LO QUE NOS DICEN LOS ÚLTIMOS 3 MESES', size=10, bold=True, color=ORANGE)
-for i, (col, ico, t, d) in enumerate(LECTURAS):
-    y = 1.60 + i * 1.02
-    rect(sl, X, y, 3.45, 0.92, PANEL)
-    tb(sl, X + 0.12, y + 0.10, 0.35, 0.35, ico, size=14, bold=True, color=col, align='c')
-    tb(sl, X + 0.52, y + 0.10, 2.8, 0.25, t.upper(), size=10, bold=True, color=col)
-    tb(sl, X + 0.52, y + 0.36, 2.83, 0.55, d, size=9.5, color=LIGHT)
-tb(sl, X, 4.72, 3.45, 0.25, CIERRE_NUMEROS, size=10.5, bold=True)
-notes(sl, f'{ACT[0].capitalize()}: {num(ACT[1])} m de producción y {ACT[4]} pedidos en el chat. Comparar los últimos 3 meses por etapa '
-          '(hablar de procesos, no de personas). Reconocer el uso de la línea ETAPA.')
-
-# ================================================================== 6. EL RESULTADO (corto y largo plazo)
-sl = new_slide(); base(sl, '5 · EL RESULTADO', f'¿Y CÓMO TERMINÓ {ACT[0]}?')
+# ================================================================== 2. EL RESULTADO: CORTO Y LARGO PLAZO + HOJA DE RUTA
+sl = new_slide(); base(sl, '1 · EL RESULTADO', f'{ACT[0]} EN NÚMEROS')
 f_act, t_act = sem(PCT)
 tb(sl, 0.45, 1.12, 3.3, 1.15, pct(PCT), size=62, bold=True, color=t_act)
 tb(sl, 3.60, 1.32, 2.4, 0.3, 'DE REPROCESO', size=14, bold=True)
@@ -426,26 +286,106 @@ write(badge, [f'META ≤{META_MES}%  ✓  CUMPLIDA' if META_OK else f'META ≤{M
       color=WHITE if META_OK else BLACK, align='c', anchor='m')
 tb(sl, 0.45, 2.22, 5.6, 0.45, FRASE_RESULTADO, size=11, color=LIGHT)
 tb(sl, 0.45, 2.70, 5.6, 0.22, 'LARGO PLAZO — ÚLTIMOS 12 MESES', size=8.5, color=GREY, bold=True)
-chart12(sl, 0.30, 2.86, 5.8, 2.15, W12, ocultar_actual=False)
-tb(sl, 0.45, 5.02, 3, 0.2, '* Julio estimado', size=7.5, color=GREY, italic=True)
+chart12(sl, 0.30, 2.86, 5.8, 2.15, W12)
+tb(sl, 0.45, 5.02, 5.6, 0.2, '% de reproceso = metros repetidos ÷ (producción + repetidos)   ·   * Julio estimado', size=7.5, color=GREY, italic=True)
 X = 6.35
 tb(sl, X, 1.12, 3.25, 0.25, 'CORTO PLAZO — ÚLTIMOS 3 MESES', size=10, bold=True, color=ORANGE)
 tiles = [('% DE REPROCESO', [D.pct(k) for k in W3], pct, t_act),
-         ('METROS REPETIDOS', [D.MESES[k]['rep'] for k in W3], lambda v: num(v), GREEN if ACT[2] < HIST[-1][2] else (WHITE if ACT[2] == HIST[-1][2] else ORANGE)),
-         ('PEDIDOS EN EL CHAT', [D.MESES[k]['ev'] for k in W3], lambda v: str(v), GREEN if ACT[4] < HIST[-1][4] else (WHITE if ACT[4] == HIST[-1][4] else ORANGE))]
+         ('METROS REPETIDOS', [D.MESES[k]['rep'] for k in W3], lambda v: num(v),
+          GREEN if ACT[2] < HIST[-1][2] else (WHITE if ACT[2] == HIST[-1][2] else ORANGE)),
+         ('PEDIDOS EN EL CHAT', [D.MESES[k]['ev'] for k in W3], lambda v: str(v),
+          GREEN if ACT[4] < HIST[-1][4] else (WHITE if ACT[4] == HIST[-1][4] else ORANGE))]
 for i, (lab, vals, fmt, lc) in enumerate(tiles):
-    y = 1.45 + i * 0.95
-    rect(sl, X, y, 3.25, 0.85, PANEL)
-    tb(sl, X + 0.15, y + 0.08, 3.0, 0.22, lab + '  (' + ' · '.join(D.corto(k).lower() for k in W3) + ')', size=8, bold=True, color=GREY)
-    tb(sl, X + 0.15, y + 0.33, 3.0, 0.45, [flechas(vals, fmt, lc)], size=17, bold=True)
-r = rect(sl, X, 4.35, 3.25, 0.66, PANEL2, line=ORANGE)
-write(r, [META_SIG_TXT], size=9, bold=True, color=ORANGE, align='c', anchor='m')
-r.text_frame.margin_left = r.text_frame.margin_right = E(0.12)
-notes(sl, f'Revelar: {ACT[0].lower()} cerró en {pct(PCT)} (meta del mes ≤{META_MES}%: ' + ('cumplida' if META_OK else 'no alcanzada') + '). '
-          'Corto plazo: comparar los últimos 3 meses. Largo plazo: mirar el gráfico de 12 meses completo, ahora con el mes revelado.')
+    y = 1.45 + i * 0.88
+    rect(sl, X, y, 3.25, 0.80, PANEL)
+    tb(sl, X + 0.15, y + 0.07, 3.0, 0.22, lab + '  (' + ' · '.join(D.corto(k).lower() for k in W3) + ')', size=8, bold=True, color=GREY)
+    tb(sl, X + 0.15, y + 0.31, 3.0, 0.45, [flechas(vals, fmt, lc)], size=17, bold=True)
+tb(sl, X, 4.12, 3.25, 0.2, 'HOJA DE RUTA — META DE CADA MES', size=8, bold=True, color=GREY)
+cw = (3.25 - 3 * 0.05) / 4
+for i, (k, (mp, mm)) in enumerate(sorted(D.METAS.items())[-4:]):
+    done = k in D.MESES and k <= CUR
+    real = D.pct(k) if done else None
+    hit = done and real <= mp
+    nxt = (not done) and k == NEXT
+    r = rect(sl, X + i * (cw + 0.05), 4.34, cw, 0.67, GREEN_F if hit else (RED_F if done else (ORANGE if nxt else PANEL)))
+    write(r, [[(f'{D.corto(k)} ≤{mp}%', {'size': 8})],
+              [((('✓ ' if hit else '✗ ') + pct(real)) if done else ('próximo' if nxt else f'≤{mm} m'), {'size': 10})]],
+          bold=True, color=BLACK if nxt else WHITE, align='c', anchor='m', space=2)
+notes(sl, f'{ACT[0].capitalize()} cerró en {pct(PCT)} (meta del mes ≤{META_MES}%: ' + ('cumplida' if META_OK else 'no alcanzada') + '). '
+          'Corto plazo: los últimos 3 meses a la derecha. Largo plazo: el gráfico de 12 meses. Abajo, la hoja de ruta mes a mes.')
 
-# ================================================================== 7. PUNTOS DE MEJORA: EL TRABAJO
-sl = new_slide(); base(sl, '6 · PUNTOS DE MEJORA', 'CÓMO EVITAMOS EL PRÓXIMO REPROCESO')
+# ================================================================== 3. LOS EVENTOS QUE MÁS PESARON
+TOP = D.EVENTOS_TOP.get(CUR, [])[:5]
+if TOP:
+    rep_m, prod_m = D.MESES[CUR]['rep'], D.MESES[CUR]['prod']
+    sl = new_slide(); base(sl, '2 · LOS EVENTOS MÁS GRANDES', f'LOS {len(TOP)} EVENTOS QUE MÁS PESARON EN {ACT[0]}')
+    mx = max(e[2] for e in TOP)
+    for i, (proy, fecha, m, antes, origen, que) in enumerate(TOP):
+        y = 1.20 + i * 0.665
+        rect(sl, 0.45, y, 9.1, 0.62, PANEL if i % 2 == 0 else PANEL2)
+        tb(sl, 0.50, y, 0.45, 0.62, str(i + 1), size=22, bold=True, color=ORANGE, align='c', anchor='m')
+        tb(sl, 1.05, y + 0.05, 4.75, 0.24, [[(proy, {'bold': True, 'size': 11.5}), (f'   {fecha}   ·   ', {'color': GREY, 'size': 9}),
+                                             (origen.upper(), {'color': ORANGE, 'bold': True, 'size': 8.5})]], color=WHITE)
+        tb(sl, 1.05, y + 0.28, 4.75, 0.34, que, size=8.5, color=LIGHT)
+        bw = max(2.45 * m / mx, 0.04)
+        rect(sl, 5.95, y + 0.18, bw, 0.26, ORANGE if i == 0 else 'B4501A')
+        tb(sl, 5.95 + bw + 0.08, y, 1.35, 0.62, [[(f'{num(m)} m', {'bold': True, 'size': 12}), (f'  {100 * m / rep_m:.0f}%', {'color': GREY, 'size': 9})]],
+           color=WHITE, anchor='m')
+    t5 = sum(e[2] for e in TOP); resto = rep_m - t5
+    n_otros = D.EVENTOS_N.get(CUR, 0) - len(TOP)
+    rect(sl, 0.45, 4.55, 9.1, 0.60, PANEL2, line=ORANGE)
+    tb(sl, 0.62, 4.55, 8.8, 0.60, [[(f'Estos {len(TOP)} eventos suman {num(t5)} de los {num(rep_m)} m repetidos ({100 * t5 / rep_m:.0f}%). ', {'bold': True}),
+                                    (f'Los otros {n_otros} eventos suman {num(resto)} m: sin estos {len(TOP)}, {ACT[0].lower()} habría quedado en '
+                                     f'{pct(100 * resto / (prod_m + resto))} ({D.nombre(PREV).lower()}: {pct(PCT_ANT)}).', {})],
+                                   [(PATRON_TOP, {'bold': True, 'color': ORANGE})]], size=9.5, color=WHITE, anchor='m', space=2)
+    notes(sl, 'Los eventos más grandes del mes según el Control de Ploteo (un evento = mismo proyecto, día y motivo). '
+              'Hablar del proceso donde nació cada uno, no de personas.')
+
+# ================================================================== 4. LAS CAUSAS QUE MÁS SE REPITEN
+REC = D.recurrencia(W3)
+sl = new_slide(); base(sl, '3 · LO QUE SE REPITE', 'LAS CAUSAS QUE MÁS SE REPITEN')
+cols = [('CAUSA', 2.05, 'l')] + [(D.corto(k), 0.50, 'c') for k in W3] + [('3 MESES', 0.66, 'c'), ('REIMPR.', 0.72, 'c'), ('METROS', 0.72, 'c')]
+X0, Y0, RH = 0.45, 1.55, 0.42
+xs = [X0]
+for _, w, _ in cols:
+    xs.append(xs[-1] + w)
+tb(sl, xs[1], 1.25, xs[5] - xs[1], 0.25, 'PEDIDOS EN EL CHAT', size=8, bold=True, color=GREY, align='c')
+tb(sl, xs[5], 1.25, xs[7] - xs[5], 0.25, 'PLOTEO · 3 MESES', size=8, bold=True, color=GREY, align='c')
+rect(sl, X0, Y0, xs[-1] - X0, 0.36, ORANGE)
+for (t, w, al), x in zip(cols, xs):
+    tb(sl, x + 0.08, Y0, w - 0.12, 0.36, t, size=8, bold=True, color=BLACK, align=al, anchor='m')
+mx_tot = max(sum(f[1]) for f in REC); mx_n = max(f[2] for f in REC); mx_m = max(f[3] for f in REC)
+filas = [(nom, ped, n, m, False) for nom, ped, n, m in REC]
+sm = (sum(D.REIMPRESIONES_MES[k][0][-1] for k in W3), sum(D.REIMPRESIONES_MES[k][1][-1] for k in W3))
+filas.append(('Sin motivo en el ploteo', None, sm[0], sm[1], True))
+for i, (nom, ped, n, m, gris) in enumerate(filas):
+    y = Y0 + 0.40 + i * RH
+    rect(sl, X0, y, xs[-1] - X0, RH - 0.04, PANEL if i % 2 == 0 else PANEL2)
+    celdas = [(nom, GREY if gris else WHITE, not gris)]
+    if ped is None:
+        celdas += [('—', GREY, False)] * 4
+    else:
+        celdas += [(str(v), WHITE if j == len(ped) - 1 else LIGHT, j == len(ped) - 1) for j, v in enumerate(ped)]
+        celdas += [(str(sum(ped)), ORANGE if sum(ped) == mx_tot else WHITE, True)]
+    celdas += [(str(n), GREY if gris else (ORANGE if n == mx_n else WHITE), not gris and n == mx_n),
+               (num(m), GREY if gris else (ORANGE if m == mx_m else WHITE), not gris and m == mx_m)]
+    for (t, w, al), x, (txt, col, b) in zip(cols, xs, celdas):
+        tb(sl, x + 0.08, y, w - 0.12, RH - 0.04, txt, size=9.5 if al == 'l' else 10.5, bold=b, color=col, align=al, anchor='m',
+           italic=gris)
+tb(sl, X0, 4.98, 5.6, 0.32, 'Pedidos = registros del chat PENDIENTES PMK. Reimpresiones y metros = Control de Ploteo, según el motivo '
+                            'registrado (o el área). Naranja = el mayor de cada columna.', size=7, color=GREY, italic=True)
+X = 6.30
+for i, (col, tit, txt) in enumerate(RECURRENTES[:4]):
+    y = 1.25 + i * 0.93
+    rect(sl, X, y, 3.30, 0.86, PANEL)
+    rect(sl, X, y, 0.06, 0.86, col)
+    tb(sl, X + 0.18, y + 0.07, 3.05, 0.22, tit, size=8.5, bold=True, color=col)
+    tb(sl, X + 0.18, y + 0.29, 3.05, 0.56, txt, size=8.5, color=LIGHT)
+notes(sl, 'Dos miradas: cuántas veces aparece cada causa (pedidos del chat) y cuántos metros nos costó (Control de Ploteo). '
+          f'{sm[0]} reimpresiones del ploteo ({num(sm[1])} m) no tienen motivo: pedir que se registre siempre.')
+
+# ================================================================== 5. PUNTOS DE MEJORA: EL TRABAJO
+sl = new_slide(); base(sl, '4 · PUNTOS DE MEJORA', 'CÓMO EVITAMOS EL PRÓXIMO REPROCESO')
 ETAPAS = ['DISEÑO / FICHA', 'IMPRESIÓN', 'ARMADO DE MESA', 'SUBLIMACIÓN', 'CORTE', 'CONFECCIÓN']
 bw, gap = 1.25, 0.32
 for i, et in enumerate(ETAPAS):
@@ -471,8 +411,8 @@ notes(sl, 'Puntos de mejora en el trabajo. (1) Revisar cada proyecto según la e
           'etapa siguiente es un reproceso que no ocurre. (2) Diseño: criterios comunes para toda el área; '
           'ningún criterio debe depender de que solo algunos lo conozcan.')
 
-# ================================================================== 8. PUNTOS DE MEJORA: NUESTRO DÍA
-sl = new_slide(); base(sl, '6 · PUNTOS DE MEJORA', 'NUESTRO DÍA: HORARIOS Y PLANIFICACIÓN')
+# ================================================================== 6. PUNTOS DE MEJORA: NUESTRO DÍA
+sl = new_slide(); base(sl, '4 · PUNTOS DE MEJORA', 'NUESTRO DÍA: HORARIOS Y PLANIFICACIÓN')
 bloques = [([HORA_LLEGADA], 'LLEGADA', 'Todo el equipo de producción'),
            ([REUNION[1]], 'REUNIÓN DE PLANIFICACIÓN', REUNION[0]),
            (COLACION, 'COLACIÓN', 'En dos turnos')]
@@ -495,7 +435,7 @@ notes(sl, f'Reforzar con todo el equipo de producción: llegada a las {HORA_LLEG
           f'({COLACION[0]} y {COLACION[1]}). Reunión de planificación {REUNION[0].lower()} a las {REUNION[1]}: '
           'cada uno llega con sus tres respuestas claras.')
 
-# ================================================================== 9. MENSAJE FINAL
+# ================================================================== 7. MENSAJE FINAL
 sl = new_slide(); base(sl, None, None, tag=False)
 panel = rect(sl, 0.85, 0.75, 8.3, 2.95, BAND)
 write(panel, [[(FINAL[0], {'size': 34, 'bold': True})], [(' ', {'size': 8})], [(FINAL[1], {'size': 16})],
@@ -506,8 +446,7 @@ tb(sl, 0.85, 3.92, 8.3, 0.3, [[(MEJORA_CONTINUA[0], {}), (MEJORA_CONTINUA[1], {'
    size=14, color=WHITE, align='c')
 tb(sl, 0.85, 4.35, 8.3, 0.35, DESAFIO, size=15, bold=True, color=ORANGE, align='c')
 tb(sl, 0.85, 4.92, 8.3, 0.25, 'UN CLUB, UNA FAMILIA', size=10, bold=True, color=GREY, align='c')
-click_fade(sl, panel)
-notes(sl, f'RESULTADO DEL MES: {ESTADO} ({pct(PCT_ANT)} → {pct(PCT)}). El mensaje aparece con un clic.\n\n'
+notes(sl, f'RESULTADO DEL MES: {ESTADO} ({pct(PCT_ANT)} → {pct(PCT)}).\n\n'
           'SIEMPRE, cualquiera sea el resultado: agradecer a cada uno su dedicación e invitar a seguir mejorando '
           '(mejora continua: siempre hay algo que podemos mejorar).\n\n'
           'CÓMO ELEGIR EL MENSAJE CADA MES (comparar el % de reproceso con el mes anterior):\n'
