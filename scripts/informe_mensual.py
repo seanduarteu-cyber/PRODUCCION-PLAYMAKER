@@ -29,6 +29,8 @@ MES_TXT = f'{NOM.capitalize()} {D.ym(CUR)[0]}'
 META = D.METAS.get(CUR)
 NEXT = D.shift(CUR, 1); META_NEXT = D.METAS.get(NEXT)
 SIN_DATOS = [k for k in W12 if k not in D.MESES]
+WG = [k for k in W12 if k in D.MESES]        # gráficos de largo plazo: desde el inicio del registro hasta completar 12 meses
+LP_G = '12 MESES' if len(WG) == 12 else f'DESDE {D.nombre(WG[0])}'
 NOTA12 = (f'* 12 meses = {D.corto(W12[0]).lower()}-{str(D.ym(W12[0])[0])[2:]} a {D.corto(CUR).lower()}-{str(D.ym(CUR)[0])[2:]}'
           + (f'; registro desde may-26 ({T12["meses"]} meses con datos).' if SIN_DATOS else '.'))
 F, FP, CLP = D.fmt_num, D.fmt_pct, D.fmt_clp
@@ -43,8 +45,8 @@ PLAN = [  # (color, n°, etiqueta, título, detalle)
      'Grupo Dragón pasó a producción sin aprobación (área Ventas en el Control de Ploteo): 108 m, el 43% del reproceso de noviembre.'),
     (ORANGE, '02', 'PRIORITARIO', 'Revisar archivo y molde antes de la mesa',
      'Archivo o molde incorrecto en noviembre: Blavitgul 21 m, THX Agility 19 m y Hockey Pumas 13 m. Criterios de diseño comunes para todo el área.'),
-    (ORANGE, '03', 'PRIORITARIO', 'Pendientes de taller: causa n.º 1 en pedidos',
-     '10 de 28 pedidos de noviembre (7 → 9 → 10 en 3 meses). Revisar cada proyecto según su etapa antes de pasarlo a la siguiente.'),
+    (ORANGE, '03', 'PRIORITARIO', 'Piezas perdidas o dañadas en taller: n.º 1 en pedidos',
+     'Ya sublimadas: 10 de 28 pedidos de noviembre (13 → 7 → 10 en 3 meses). Revisar cada proyecto según su etapa antes de pasarlo a la siguiente.'),
     (BLUE, '04', 'IMPORTANTE', 'Columna "Etapa detectada" en el Control de Ploteo', None),   # None = texto automático (uso de ETAPA)
     (GREEN_F, '05', 'PENDIENTE', 'Completar julio en ploteo e ingresar ventas',
      'Julio sigue estimado (registro incompleto). Con la venta mensual en el Maestro se activa el % de pérdida sobre venta.')]
@@ -301,11 +303,12 @@ tb(sl, 5.45, 4.92, 4.22, 0.20, f'Últimos 3 meses: {CLP(T3["costo"])}   ·   Si 
    size=7.5, italic=True, color=GREY)
 
 # ================================================================== 4. LARGO PLAZO: PRODUCCIÓN VS REPROCESO
-sl = content('LARGO PLAZO — METROS PRODUCCIÓN VS. REPROCESO (12 MESES)',
-             '% = reproc ÷ (prod+reproc)   |   Base excluye moldes, muestras y pruebas de color   |   ' + NOTA12[2:])
-cd = CategoryChartData(); cd.categories = cat_labels(W12)
-cd.add_series('Producción (m)', [round(D.MESES[k]['prod']) if k in D.MESES else None for k in W12])
-cd.add_series('Reproceso (m)', [round(D.MESES[k]['rep']) if k in D.MESES else None for k in W12])
+sl = content(f'LARGO PLAZO — METROS PRODUCCIÓN VS. REPROCESO ({LP_G})',
+             '% = reproc ÷ (prod+reproc)   |   Base excluye moldes, muestras y pruebas de color   |   '
+             + ('Últimos 12 meses' if len(WG) == 12 else f'Desde {D.corto(WG[0]).lower()}-{str(D.ym(WG[0])[0])[2:]}, inicio del registro ({len(WG)} meses)'))
+cd = CategoryChartData(); cd.categories = cat_labels(WG)
+cd.add_series('Producción (m)', [round(D.MESES[k]['prod']) for k in WG])
+cd.add_series('Reproceso (m)', [round(D.MESES[k]['rep']) for k in WG])
 CX, CY, CW, CH = 0.18, 0.90, 5.85, 4.30
 ch = sl.shapes.add_chart(XL_CHART_TYPE.COLUMN_STACKED, E(CX), E(CY), E(CW), E(CH), cd).chart
 chart_clean(ch, legend=True)
@@ -318,7 +321,6 @@ for s_, col in zip(pl.series, (GREEN_F, ORANGE)):
     d = s_.data_labels; d.show_value = True; d.number_format = '#,##0'; d.number_format_is_linked = False
     d.position = XL_LABEL_POSITION.CENTER; d.font.size = Pt(7.5); d.font.color.rgb = RGBColor.from_string(WHITE)
 axis_style(ch, vmax=2500)
-sin_datos_overlay(sl, CX, CW, CY, CH, len(SIN_DATOS))
 rect(sl, 6.20, 0.90, 3.62, 4.30, PANEL); rect(sl, 6.20, 0.90, 3.62, 0.05, ORANGE)
 tb(sl, 6.35, 1.00, 3.35, 0.30, 'CORTO PLAZO — ÚLTIMOS 3 MESES', size=10, bold=True, color=ORANGE)
 TINT = {'verde': '0A2D17', 'naranja': '2D1A0A', 'rojo': '2D0A0A'}
@@ -338,7 +340,7 @@ tb(sl, 6.35, 3.02, 3.38, 0.56, [msg, [(f'{D.corto(CUR).capitalize()}. vs {D.cort
                                        {'bold': False, 'size': 8.5})]],
    size=9, bold=True, color=WHITE, anchor='m')
 rect(sl, 6.20, 3.70, 3.62, 1.50, DARK)
-tb(sl, 6.35, 3.78, 3.38, 0.22, 'LARGO PLAZO — 12 MESES*', size=8, bold=True, color=GREY)
+tb(sl, 6.35, 3.78, 3.38, 0.22, f'LARGO PLAZO — {LP_G}', size=8, bold=True, color=GREY)
 tb(sl, 6.35, 4.00, 3.38, 0.40, f'{FP(T12["pct"])} promedio', size=16, bold=True, color=sem_txt(T12['pct']))
 mx = max(P, key=P.get)
 tb(sl, 6.35, 4.42, 3.38, 0.72, [f'{F(T12["rep"])} m reprocesados de {F(T12["prod"] + T12["rep"])} m impresos.',
@@ -347,13 +349,13 @@ tb(sl, 6.35, 4.42, 3.38, 0.72, [f'{F(T12["rep"])} m reprocesados de {F(T12["prod
 tb(sl, 0.18, 5.25, 9.5, 0.25, '* Julio extrapolado. % real: 11,4%. Datos según Control de Ploteo al cierre de cada mes.', size=7, italic=True, color=GREY)
 
 # ================================================================== 5. LARGO PLAZO: TENDENCIA %
-sl = content(f'LARGO PLAZO — TENDENCIA % REPROCESO (12 MESES) · META ≤{D.META_FINAL}%',
+sl = content(f'LARGO PLAZO — TENDENCIA % REPROCESO ({LP_G}) · META ≤{D.META_FINAL}%',
              f'% = reproc ÷ (prod+reproc)   |   {D.corto(CUR).capitalize()}.: {FP(P[CUR])}' + (f' (meta del mes ≤{META[0]}% cumplida)' if ok else '')
              + (f' — bajo la meta de diciembre (≤{D.META_FINAL}%)' if P[CUR] <= D.META_FINAL else ''))
-cd = CategoryChartData(); cd.categories = cat_labels(W12)
-cd.add_series('% real', [round(P[k], 1) if k in P else None for k in W12])
-cd.add_series('Meta del mes (hoja de ruta)', [D.METAS[k][0] if k in D.METAS else None for k in W12])
-cd.add_series(f'Meta ≤{D.META_FINAL}%', [D.META_FINAL] * 12)
+cd = CategoryChartData(); cd.categories = cat_labels(WG)
+cd.add_series('% real', [round(P[k], 1) for k in WG])
+cd.add_series('Meta del mes (hoja de ruta)', [D.METAS[k][0] if k in D.METAS else None for k in WG])
+cd.add_series(f'Meta ≤{D.META_FINAL}%', [D.META_FINAL] * len(WG))
 CX, CY, CW, CH = 0.18, 0.88, 6.35, 4.35
 ch = sl.shapes.add_chart(XL_CHART_TYPE.LINE_MARKERS, E(CX), E(CY), E(CW), E(CH), cd).chart
 chart_clean(ch, legend=True)
@@ -365,7 +367,7 @@ for s_, col in zip(ch.plots[0].series, (WHITE, '5B8DBE', GREEN)):
     s_.marker.format.fill.solid(); s_.marker.format.fill.fore_color.rgb = RGBColor.from_string(col)
     s_.marker.format.line.color.rgb = RGBColor.from_string(col)
 real = ch.plots[0].series[0]
-for i, k in enumerate(W12):
+for i, k in enumerate(WG):
     if k not in P: continue
     d = real.points[i].data_label
     d.has_text_frame = True; d.text_frame.text = f'{P[k]:.1f}'
@@ -374,7 +376,6 @@ for i, k in enumerate(W12):
     v = P[k]
     d.position = XL_LABEL_POSITION.BELOW if v < D.META_FINAL else (XL_LABEL_POSITION.RIGHT if v < D.META_FINAL + 1.5 else XL_LABEL_POSITION.ABOVE)
 axis_style(ch, vmax=16)
-sin_datos_overlay(sl, CX, CW, CY, CH, len(SIN_DATOS), left_pad=0.40)
 rect(sl, 6.70, 0.88, 3.12, 4.35, PANEL); rect(sl, 6.70, 0.88, 3.12, 0.05, ORANGE)
 tb(sl, 6.85, 0.97, 2.9, 0.30, 'HOJA DE RUTA Q4 2026', size=10, bold=True, color=ORANGE)
 tb(sl, 6.85, 1.31, 2.9, 0.22, 'Meta mensual de % reproceso y metros', size=8, italic=True, color=GREY)
@@ -431,9 +432,12 @@ rows.append(dict(fill=ORANGE, cells=[('TOTAL', BLACK, True)] + [(str(t), BLACK, 
                  [(f'{(tot[-1] - tot[-2]) / tot[-2] * 100:+.0f}%'.replace('-', '−'), BLACK, True), (F(T3['rep']), BLACK, True)]))
 table(sl, 5.12, 1.30, cols, rows, row_h=0.36, gap=0.03, head_h=0.32, size=9)
 top_cur = sorted(zip(D.CAUSAS_MES[CUR], D.CATEGORIAS), reverse=True)[:3]
-tb(sl, 0.18, 5.08, 9.6, 0.42, [f'Naranja = mayor del período   |   ▲▼ = {NOM.lower()} vs {NOM_PREV.lower()}   |   {NOM.capitalize()}: '
+tb(sl, 0.18, 4.96, 9.6, 0.55, [f'Naranja = mayor del período   |   ▲▼ = {NOM.lower()} vs {NOM_PREV.lower()}   |   {NOM.capitalize()}: '
    + ', '.join(f'{c} {v}' for v, c in top_cur) + '  —  Verificado vs chat WA',
-   f'** Metros reimpresos en 3 meses según el Control de Ploteo (por motivo; sin motivo, por área). El total incluye {F(sin_mot)} m sin motivo registrado.'],
+   f'** Metros reimpresos en 3 meses según el Control de Ploteo (por motivo; sin motivo, por área). El total incluye {F(sin_mot)} m sin motivo registrado.',
+   f'Pendiente: {sum(D.CAUSAS_MES[k][2] for k in W3) - sum(D.PEND_ANTES_MES.get(k, 0) for k in W3)} de {sum(D.CAUSAS_MES[k][2] for k in W3)} en 3 meses '
+   'eran piezas ya sublimadas que se perdieron o dañaron en taller (reproceso); el resto y Faltó imp. son piezas que nunca salieron en la mesa '
+   '(no son reproceso: criterio por confirmar en el % oficial).'],
    size=7, italic=True, color=GREY)
 
 # ================================================================== 7. LOS EVENTOS MÁS GRANDES DEL MES

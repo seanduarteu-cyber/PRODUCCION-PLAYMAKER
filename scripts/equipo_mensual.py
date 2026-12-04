@@ -35,9 +35,9 @@ NOMBRES_CAUSA = ['Armado de mesa / papel', 'Sublimación', 'Pendientes en taller
 # ================================================================== TEXTOS DEL MES (revisar cada mes)
 PATRON_TOP = 'Los 5 nacieron antes de imprimir o cortar: en la confirmación del pedido, el archivo, el molde o el armado de mesa.'
 RECURRENTES = [  # (color, título, texto) — nuestra lectura de las causas recurrentes (últimos 3 meses)
-    ('E74C3C', 'LA QUE MÁS SE REPITE', 'Taller (pendientes y confección): 34 pedidos en 3 meses (13 → 10 → 11). Pocos metros por caso, pero no deja de aparecer.'),
-    ('ED6C23', 'LA QUE MÁS METROS SUMA MES A MES', 'Armado de mesa / papel: 38 reimpresiones y 138 m en 3 meses en el ploteo. Está todos los meses.'),
-    ('ED6C23', 'POCOS CASOS, MUCHOS METROS', 'Diseño, archivo, molde o ficha: 11 pedidos y 167 m en 3 meses. Ahí está el evento más grande de noviembre.'),
+    ('E74C3C', 'LA QUE MÁS SE REPITE', 'Piezas ya sublimadas que se perdieron o dañaron en taller: 30 pedidos en 3 meses (13 → 7 → 10).'),
+    ('ED6C23', 'LA QUE MÁS METROS SUMÓ', 'Diseño, archivo, molde o ficha: 167 m en 3 meses (9 → 6 → 151 m). Casi todo en noviembre: 108 m son un solo pedido.'),
+    ('ED6C23', 'LA MÁS CONSTANTE', 'Armado de mesa / papel: 138 m en 3 meses (64 → 25 → 49 m) y 38 reimpresiones. Aparece todos los meses.'),
     ('27AE60', 'VA BAJANDO', 'Sublimación: 12 → 7 → 5 pedidos. Sigue apareciendo, pero cada mes menos.')]
 FRASE_RESULTADO = 'De cada 100 metros, cerca de 10 fueron para repetir. En octubre eran 4 y en septiembre, 6.'
 MENSAJE_MEJORA = ['¡FELICITACIONES, EQUIPO!', 'De 13,9% a 4,1% en dos meses: ya estamos bajo la meta de diciembre.', 'Este logro es de todos.']
@@ -48,7 +48,7 @@ PUNTOS_TRABAJO = [  # (título, párrafos, dato que lo respalda) — puntos de m
     ('REVISAR SEGÚN LA ETAPA',
      ['Reforzamos la revisión de cada proyecto según la etapa en la que está.',
       'Si evitamos que un pendiente pase a la etapa siguiente, evitamos el reproceso.'],
-     'Pendientes en taller sigue siendo la causa n.º 1: 7 → 9 → 10 pedidos en 3 meses.'),
+     'Piezas perdidas o dañadas en taller, ya sublimadas: la causa n.º 1 de noviembre (10 de 28 pedidos).'),
     ('DISEÑO: CRITERIOS COMUNES',
      ['Aunamos criterios: todo el equipo de diseño trabaja con los criterios de toda el área.',
       'No hay criterios que solo algunos conozcan.'],
@@ -218,22 +218,20 @@ def new_slide():
 
 mes_t = ACT[0].capitalize()
 
-# ================================================================== 1. PORTADA: EL RESULTADO DE ENTRADA
+# ================================================================== 1. PORTADA (introductoria)
 dact = D.MESES[CUR]
 sl = new_slide(); base(sl, None, None, tag=False)
-tb(sl, 0.45, 0.95, 9, 0.3, 'EQUIPO PRODUCCIÓN  ·  PLAYMAKER', size=13, color=ORANGE, bold=True)
-tb(sl, 0.45, 1.35, 9.1, 1.5, [f'{MES}:', [(pct(PCT), {'color': sem(PCT)[1]}), (' DE REPROCESO', {})]], size=40, bold=True)
-tb(sl, 0.45, 2.92, 9.1, 0.3, f'Meta del mes ≤{META_MES}%: ' + ('cumplida' if META_OK else 'no alcanzada')
-   + f'   ·   {num(dact["prod"])} m de producción   ·   {num(dact["rep"])} m repetidos   ·   {dact["ev"]} pedidos en el chat',
-   size=12, color=GREY, italic=True)
-rect(sl, 0.45, 3.55, 8.9, 0.95, PANEL)
-tb(sl, 0.65, 3.66, 8.5, 0.78, ['Hoy vamos directo a los datos:',
-                               [('el resultado  →  los eventos que más pesaron  →  las causas que más se repiten  →  ', {}),
-                                ('puntos de mejora.', {'bold': True, 'color': ORANGE})]], size=11, color=LIGHT, space=4)
+tb(sl, 0.45, 1.00, 9, 0.3, 'EQUIPO PRODUCCIÓN  ·  PLAYMAKER', size=13, color=ORANGE, bold=True)
+tb(sl, 0.45, 1.40, 9.1, 1.5, ['REVISIÓN MENSUAL', MES], size=44, bold=True)
+tb(sl, 0.45, 3.02, 9, 0.35, 'Vamos a ver los resultados del mes.', size=15, color=LIGHT, italic=True)
+rect(sl, 0.45, 3.62, 8.9, 0.92, PANEL)
+tb(sl, 0.65, 3.72, 8.5, 0.75, ['Hoy vamos a ver:',
+                               [('1. Los resultados   →   2. Los eventos que más pesaron   →   3. Las causas que más se repiten   →   ', {}),
+                                ('4. Puntos de mejora', {'bold': True, 'color': ORANGE})]], size=11, color=LIGHT, space=4)
 tb(sl, 6.6, 4.95, 3.0, 0.25, 'UN CLUB, UNA FAMILIA', size=9, color=ORANGE, bold=True, align='r')
 tb(sl, 6.6, 5.20, 3.0, 0.22, 'www.playmaker.cl', size=8.5, color=GREY, italic=True, align='r')
-notes(sl, f'Abrir con el resultado: {ACT[0].lower()} cerró en {pct(PCT)} (meta ≤{META_MES}%). Sin suspenso: el resto de la reunión '
-          'explica por qué y qué hacemos.')
+notes(sl, f'Introducción: hoy revisamos {ACT[0].lower()}. Orden: resultados, eventos que más pesaron, causas que más se repiten '
+          'y puntos de mejora. Vamos directo a los datos.')
 
 
 def cat_labels(keys):
@@ -263,7 +261,6 @@ def chart12(sl, x, y, w, h, keys):
     for s_ in ch.plots[0].series:
         s_.data_labels.font.size = Pt(8.5)
     ch.category_axis.tick_labels.font.size = Pt(8)
-    overlay_sin_registro(sl, x, w, y, h, sum(1 for k in keys if k not in D.MESES))
     return ch
 
 
@@ -285,8 +282,10 @@ badge = rect(sl, 3.60, 1.70, 2.40, 0.36, GREEN_F if META_OK else ORANGE)
 write(badge, [f'META ≤{META_MES}%  ✓  CUMPLIDA' if META_OK else f'META ≤{META_MES}%: NO ALCANZADA'], size=10, bold=True,
       color=WHITE if META_OK else BLACK, align='c', anchor='m')
 tb(sl, 0.45, 2.22, 5.6, 0.45, FRASE_RESULTADO, size=11, color=LIGHT)
-tb(sl, 0.45, 2.70, 5.6, 0.22, 'LARGO PLAZO — ÚLTIMOS 12 MESES', size=8.5, color=GREY, bold=True)
-chart12(sl, 0.30, 2.86, 5.8, 2.15, W12)
+WLP = [k for k in W12 if k in D.MESES]       # largo plazo: desde el inicio del registro hasta completar 12 meses
+tb(sl, 0.45, 2.70, 5.6, 0.22, 'LARGO PLAZO — ' + ('ÚLTIMOS 12 MESES' if len(WLP) == 12 else f'DESDE {D.nombre(WLP[0])} (INICIO DEL REGISTRO)'),
+   size=8.5, color=GREY, bold=True)
+chart12(sl, 0.30, 2.86, 5.8, 2.15, WLP)
 tb(sl, 0.45, 5.02, 5.6, 0.2, '% de reproceso = metros repetidos ÷ (producción + repetidos)   ·   * Julio estimado', size=7.5, color=GREY, italic=True)
 X = 6.35
 tb(sl, X, 1.12, 3.25, 0.25, 'CORTO PLAZO — ÚLTIMOS 3 MESES', size=10, bold=True, color=ORANGE)
@@ -342,10 +341,10 @@ if TOP:
               'Hablar del proceso donde nació cada uno, no de personas.')
 
 # ================================================================== 4. LAS CAUSAS QUE MÁS SE REPITEN
-REC = D.recurrencia(W3)
+REC, NS = D.recurrencia(W3)
 sl = new_slide(); base(sl, '3 · LO QUE SE REPITE', 'LAS CAUSAS QUE MÁS SE REPITEN')
 cols = [('CAUSA', 2.05, 'l')] + [(D.corto(k), 0.50, 'c') for k in W3] + [('3 MESES', 0.66, 'c'), ('REIMPR.', 0.72, 'c'), ('METROS', 0.72, 'c')]
-X0, Y0, RH = 0.45, 1.55, 0.42
+X0, Y0, RH = 0.45, 1.55, 0.40
 xs = [X0]
 for _, w, _ in cols:
     xs.append(xs[-1] + w)
@@ -355,7 +354,7 @@ rect(sl, X0, Y0, xs[-1] - X0, 0.36, ORANGE)
 for (t, w, al), x in zip(cols, xs):
     tb(sl, x + 0.08, Y0, w - 0.12, 0.36, t, size=8, bold=True, color=BLACK, align=al, anchor='m')
 mx_tot = max(sum(f[1]) for f in REC); mx_n = max(f[2] for f in REC); mx_m = max(f[3] for f in REC)
-filas = [(nom, ped, n, m, False) for nom, ped, n, m in REC]
+filas = [(nom, ped, n, m, False) for nom, ped, n, m in REC] + [(NS[0] + ' (no es reproceso)', NS[1], NS[2], NS[3], True)]
 sm = (sum(D.REIMPRESIONES_MES[k][0][-1] for k in W3), sum(D.REIMPRESIONES_MES[k][1][-1] for k in W3))
 filas.append(('Sin motivo en el ploteo', None, sm[0], sm[1], True))
 for i, (nom, ped, n, m, gris) in enumerate(filas):
@@ -365,15 +364,17 @@ for i, (nom, ped, n, m, gris) in enumerate(filas):
     if ped is None:
         celdas += [('—', GREY, False)] * 4
     else:
-        celdas += [(str(v), WHITE if j == len(ped) - 1 else LIGHT, j == len(ped) - 1) for j, v in enumerate(ped)]
-        celdas += [(str(sum(ped)), ORANGE if sum(ped) == mx_tot else WHITE, True)]
+        celdas += [(str(v), GREY if gris else (WHITE if j == len(ped) - 1 else LIGHT), not gris and j == len(ped) - 1) for j, v in enumerate(ped)]
+        celdas += [(str(sum(ped)), GREY if gris else (ORANGE if sum(ped) == mx_tot else WHITE), not gris)]
     celdas += [(str(n), GREY if gris else (ORANGE if n == mx_n else WHITE), not gris and n == mx_n),
                (num(m), GREY if gris else (ORANGE if m == mx_m else WHITE), not gris and m == mx_m)]
     for (t, w, al), x, (txt, col, b) in zip(cols, xs, celdas):
-        tb(sl, x + 0.08, y, w - 0.12, RH - 0.04, txt, size=9.5 if al == 'l' else 10.5, bold=b, color=col, align=al, anchor='m',
-           italic=gris)
-tb(sl, X0, 4.98, 5.6, 0.32, 'Pedidos = registros del chat PENDIENTES PMK. Reimpresiones y metros = Control de Ploteo, según el motivo '
-                            'registrado (o el área). Naranja = el mayor de cada columna.', size=7, color=GREY, italic=True)
+        tb(sl, x + 0.08, y, w - 0.12, RH - 0.04, txt, size=(8.5 if gris else 9.5) if al == 'l' else 10.5, bold=b, color=col, align=al,
+           anchor='m', italic=gris)
+tb(sl, X0, 4.88, 5.65, 0.42, ['Perdidas o dañadas en taller = piezas ya sublimadas que se perdieron o se echaron a perder (pendientes después de '
+                             'sublimar + errores de confección). No salieron = piezas que nunca se imprimieron ni armaron: no son reproceso.',
+                             'Pedidos: chat PENDIENTES PMK. Reimpresiones y metros: Control de Ploteo. Naranja = el mayor de cada columna.'],
+   size=6.5, color=GREY, italic=True)
 X = 6.30
 for i, (col, tit, txt) in enumerate(RECURRENTES[:4]):
     y = 1.25 + i * 0.93
@@ -382,6 +383,8 @@ for i, (col, tit, txt) in enumerate(RECURRENTES[:4]):
     tb(sl, X + 0.18, y + 0.07, 3.05, 0.22, tit, size=8.5, bold=True, color=col)
     tb(sl, X + 0.18, y + 0.29, 3.05, 0.56, txt, size=8.5, color=LIGHT)
 notes(sl, 'Dos miradas: cuántas veces aparece cada causa (pedidos del chat) y cuántos metros nos costó (Control de Ploteo). '
+          'Los pendientes se separan: si la pieza ya estaba sublimada y se perdió o dañó en taller, es reproceso; si nunca salió '
+          'en la mesa, no lo es (hay que hacerla por primera vez). '
           f'{sm[0]} reimpresiones del ploteo ({num(sm[1])} m) no tienen motivo: pedir que se registre siempre.')
 
 # ================================================================== 5. PUNTOS DE MEJORA: EL TRABAJO
