@@ -33,6 +33,24 @@ NOTA12 = (f'* 12 meses = {D.corto(W12[0]).lower()}-{str(D.ym(W12[0])[0])[2:]} a 
           + (f'; registro desde may-26 ({T12["meses"]} meses con datos).' if SIN_DATOS else '.'))
 F, FP, CLP = D.fmt_num, D.fmt_pct, D.fmt_clp
 
+# ================================================================== TEXTOS DEL MES (revisar cada mes; '' o None = no se muestra)
+LECTURA_MES = ('Los pedidos no subieron (28, igual que octubre): subieron los metros. Un solo pedido, Grupo Dragón (200 camisetas que pasaron '
+               'a producción sin el OK del cliente), suma 108 de los 254 m. Sin él, noviembre habría quedado en 6,2%.')
+NOTA_ETAPA_MES = ('Ojo: 92 de esos 95 m son de Grupo Dragón (170 de 200 camisetas se frenaron antes de sublimar; '
+                  'sus metros se reparten en esa proporción).')
+PLAN = [  # (color, n°, etiqueta, título, detalle)
+    (RED_F, '01', 'URGENTE', 'Ningún pedido a producción sin OK del cliente',
+     'Grupo Dragón pasó a producción sin aprobación (área Ventas en el Control de Ploteo): 108 m, el 43% del reproceso de noviembre.'),
+    (ORANGE, '02', 'PRIORITARIO', 'Revisar archivo y molde antes de la mesa',
+     'Archivo o molde incorrecto en noviembre: Blavitgul 21 m, THX Agility 19 m y Hockey Pumas 13 m. Criterios de diseño comunes para todo el área.'),
+    (ORANGE, '03', 'PRIORITARIO', 'Pendientes de taller: causa n.º 1 en pedidos',
+     '10 de 28 pedidos de noviembre (7 → 9 → 10 en 3 meses). Revisar cada proyecto según su etapa antes de pasarlo a la siguiente.'),
+    (BLUE, '04', 'IMPORTANTE', 'Columna "Etapa detectada" en el Control de Ploteo', None),   # None = texto automático (uso de ETAPA)
+    (GREEN_F, '05', 'PENDIENTE', 'Completar julio en ploteo e ingresar ventas',
+     'Julio sigue estimado (registro incompleto). Con la venta mensual en el Maestro se activa el % de pérdida sobre venta.')]
+CIERRE = ['NOVIEMBRE SUBIÓ A 10,4%.', 'UN SOLO PEDIDO EXPLICA', '108 DE LOS 254 m: SIN ÉL,', 'HABRÍA SIDO 6,2%.']   # [] = cierre automático
+# ==================================================================
+
 
 def dpts(v):
     return (('+' if v > 0 else '−' if v < 0 else '') + D.fmt_num(abs(v), 1) + ' pts')
@@ -218,14 +236,16 @@ for lab, t, fill, tc in [('TOTAL 3 MESES', T3, '3A3A3A', WHITE), ('TOTAL 12 MESE
     rows.append(dict(fill=fill, cells=[(lab, tc, True), (F(t['prod']) + 'm', tc, True), (F(t['rep']) + 'm', tc, True),
                                        (FP(t['pct']), tc if fill == ORANGE else sem_txt(t['pct']), True), (str(t['ev']), tc, True),
                                        (F(t['pr']), tc, True), (CLP(t['costo']), tc, True), (F(t['prod'] + t['rep']) + 'm', tc, True)]))
-yy = table(sl, 0.18, 2.42, cols, rows, row_h=0.30)
+yy = table(sl, 0.18, 2.42, cols, rows, row_h=0.27 if LECTURA_MES else 0.30)
 dprev, dcur = D.MESES[PREV], D.MESES[CUR]
 var = lambda a, b: f'{(b - a) / a * 100:+.0f}%'.replace('+', '+').replace('-', '−')
 tb(sl, 0.18, yy + 0.08, 9.6, 0.24, [[(f'Variación {D.corto(CUR).lower()}. vs {D.corto(PREV).lower()}.:  ', {'bold': True, 'color': ORANGE}),
                                      ('% reproceso ' + dpts(P[CUR] - P[PREV])
                                       + f'   ·   metros reprocesados {var(dprev["rep"], dcur["rep"])}   ·   eventos {var(dprev["ev"], dcur["ev"])}'
                                       + f'   ·   producción {var(dprev["prod"], dcur["prod"])}', {})]], size=8.5, color=LIGHT)
-tb(sl, 0.18, 4.86, 9.6, 0.56, [NOTA12 + ' Julio extrapolado (registro de ploteo incompleto).',
+if LECTURA_MES:
+    tb(sl, 0.18, yy + 0.36, 9.6, 0.42, [[('Lectura del mes:  ', {'bold': True, 'color': ORANGE}), (LECTURA_MES, {})]], size=8.5, color=WHITE)
+tb(sl, 0.18, 5.02 if LECTURA_MES else 4.86, 9.6, 0.50, [NOTA12 + ' Julio extrapolado (registro de ploteo incompleto).',
                                '** Costo = metros de reproceso del Control de Ploteo × $6.000/m si la pieza ya se había sublimado, o × $2.400/m si se frenó antes '
                                '(sólo mesa + ploteo). La etapa sale de la línea ETAPA del chat; sin dato se asume completo. Detalle en la slide 3.'],
    size=7, italic=True, color=GREY)
@@ -270,7 +290,8 @@ ahorro = T12['antes'] * (D.COSTO_M_COMPLETO - D.COSTO_M_ANTES)
 r = rect(sl, 5.30, 3.26, 4.52, 0.92, ORANGE)
 tb(sl, 5.45, 3.32, 4.22, 0.82, [[(f'DETECTAR ANTES DE SUBLIMAR AHORRÓ {CLP(ahorro)} (12 MESES*)', {'bold': True, 'size': 9.5})],
                                 [(f'Corto plazo: en {NOM.lower()} el {share[-1]:.0f}% de los metros se frenó antes de sublimar '
-                                  f'({share[-2]:.0f}% en {NOM_PREV.lower()}, {share[-3]:.0f}% en {D.nombre(W3[0]).lower()}). Cada metro frenado a tiempo ahorra $3.600.', {'size': 8})]],
+                                  f'({share[-2]:.0f}% en {NOM_PREV.lower()}, {share[-3]:.0f}% en {D.nombre(W3[0]).lower()}). '
+                                  + (NOTA_ETAPA_MES or 'Cada metro frenado a tiempo ahorra $3.600.'), {'size': 8})]],
    color=BLACK, space=3)
 rect(sl, 5.30, 4.30, 4.52, 0.88, DARK)
 tb(sl, 5.45, 4.37, 4.22, 0.22, 'COSTO 12 MESES* (SEGÚN ETAPA)', size=8, bold=True, color=GREY)
@@ -310,9 +331,10 @@ for i, k in enumerate(W3):
     tb(sl, 8.80, y, 0.85, 0.44, EST[sm], size=8.5, bold=True, color=sem_txt(P[k]), align='r', anchor='m')
 both_green = all(D.semaforo(P[k]) == 'verde' for k in W3[-2:])
 msg = ('DOS MESES SEGUIDOS EN VERDE' if both_green else f'{NOM}: {FP(P[CUR])}')
-r = rect(sl, 6.20, 2.98, 3.62, 0.62, GREEN_F if D.semaforo(P[CUR]) == 'verde' else ORANGE)
+r = rect(sl, 6.20, 2.98, 3.62, 0.62, sem_fill(P[CUR]))
 tb(sl, 6.35, 3.02, 3.38, 0.56, [msg, [(f'{D.corto(CUR).capitalize()}. vs {D.corto(PREV).lower()}.: ' + dpts(P[CUR] - P[PREV])
-                                       + (f'  ·  meta del mes ≤{META[0]}% ✓' if ok else ''), {'bold': False, 'size': 8.5})]],
+                                       + (f'  ·  meta del mes ≤{META[0]}% ✓' if ok else (f'  ·  meta ≤{META[0]}% no alcanzada' if META else '')),
+                                       {'bold': False, 'size': 8.5})]],
    size=9, bold=True, color=WHITE, anchor='m')
 rect(sl, 6.20, 3.70, 3.62, 1.50, DARK)
 tb(sl, 6.35, 3.78, 3.38, 0.22, 'LARGO PLAZO — 12 MESES*', size=8, bold=True, color=GREY)
@@ -412,13 +434,9 @@ tb(sl, 0.18, 5.22, 9.6, 0.25, f'Naranja = mayor del período   |   ▲▼ = {NOM
 # ================================================================== 7. PLAN DE ACCIÓN
 sl = content('PLAN DE ACCIÓN — 5 PASOS CONCRETOS', f'Estado a {NOM.lower()} {D.ym(CUR)[0]}')
 uso = D.ETAPA_CHAT.get(CUR)
-steps = [(RED_F, '01', 'URGENTE', 'Completar registro ploteo julio', 'Solo 221m vs ~2.100m esperados. Recuperar datos para validar el 11,4%.'),
-         (ORANGE, '02', 'PRIORITARIO', 'Agregar "Mesa / Papel" al chat WA', f'{C12[0]} eventos de papel/calandra (12 meses*) categorizados como otra causa. Nueva categoría en PENDIENTES PMK.'),
-         (ORANGE, '03', 'PRIORITARIO', 'Umbral alerta 8% mensual en ploteo', 'Verde <7%, Naranja 7–10%, Rojo >10% sobre (prod+reproc). Dashboard ya lo calcula.'),
-         (BLUE, '04', 'IMPORTANTE', 'Unificar categorías y registrar etapa',
-          (f'La línea ETAPA ya se usa en el chat ({uso[0]} de {uso[1]} registros en {D.corto(CUR).lower()}.). ' if uso else '')
-          + 'Falta la columna "Etapa detectada" en el Control de Ploteo.'),
-         (GREEN_F, '05', 'PRÓXIMO', 'Ingresar ventas en Excel Maestro', 'Columna Venta en Datos_Maestro lista. Activa % pérdida sobre venta automático.')]
+etapa_txt = ((f'La línea ETAPA ya se usa en el chat ({uso[0]} de {uso[1]} registros en {D.corto(CUR).lower()}.). ' if uso else '')
+             + 'El Control de Ploteo en uso (v4) aún no tiene la columna; la v5 ya la trae.')
+steps = [(c, n, tag, t, d if d is not None else etapa_txt) for c, n, tag, t, d in PLAN]
 for i, (col, n, tag, t, d) in enumerate(steps):
     x = 0.18 if i < 3 else 5.15
     y = 0.95 + (i % 3) * 1.42
@@ -430,7 +448,8 @@ for i, (col, n, tag, t, d) in enumerate(steps):
     tb(sl, x + 0.62, y + 0.62, 3.95, 0.60, d, size=8.5, color=GREY)
 rect(sl, 5.15, 3.79, 4.75, 1.28, ORANGE)
 tb(sl, 5.32, 3.89, 4.35, 1.1, [['META Q4 2026'], [(' ', {'size': 6})],
-                               f'% reproceso: {FP(P[CUR])} en {D.corto(CUR).lower()}. (12 meses*: {FP(T12["pct"])}) → mantener ≤{D.META_FINAL}%',
+                               f'% reproceso: {FP(P[CUR])} en {D.corto(CUR).lower()}. (12 meses*: {FP(T12["pct"])}) → '
+                               + ('mantener' if P[CUR] <= D.META_FINAL else 'volver a') + f' ≤{D.META_FINAL}%',
                                f'Reproc. {F(D.MESES[CUR]["rep"])}m en {D.corto(CUR).lower()}. → meta ≤100m/mes' + (' ✓' if D.MESES[CUR]['rep'] <= 100 else '')],
    size=10, bold=True, color=BLACK)
 
@@ -438,11 +457,12 @@ tb(sl, 5.32, 3.89, 4.35, 1.1, [['META Q4 2026'], [(' ', {'size': 6})],
 sl = framed()
 p0, p1 = P[W3[0]], P[CUR]
 verbo = 'BAJÓ' if p1 < p0 else ('SUBIÓ' if p1 > p0 else 'SE MANTUVO')
-tb(sl, 0.45, 0.55, 8.5, 2.5, [f'EL REPROCESO {verbo}', f'DE {FP(p0)} → {FP(p1)}', f'EN {len(W3) - 1} MESES.' if len(W3) - 1 != 2 else 'EN DOS MESES.'],
+tb(sl, 0.45, 0.55, 8.5, 2.5, CIERRE or [f'EL REPROCESO {verbo}', f'DE {FP(p0)} → {FP(p1)}',
+                                         f'EN {len(W3) - 1} MESES.' if len(W3) - 1 != 2 else 'EN DOS MESES.'],
    size=30, bold=True)
 evs = [D.MESES[k]['ev'] for k in W3]
-tb(sl, 0.45, 3.10, 9.0, 0.65, ('Y LOS PEDIDOS TAMBIÉN: ' if evs[-1] < evs[0] else 'LOS PEDIDOS: ') + ' → '.join(map(str, evs)) + '.',
-   size=18, bold=True, color=ORANGE)
+ped = 'LOS PEDIDOS BAJARON: ' if evs[-1] < evs[-2] else ('LOS PEDIDOS NO SUBIERON: ' if evs[-1] == evs[-2] else 'LOS PEDIDOS SUBIERON: ')
+tb(sl, 0.45, 3.10, 9.0, 0.65, ped + ' → '.join(map(str, evs)) + '.', size=18, bold=True, color=ORANGE)
 rect(sl, 0.45, 3.95, 9.20, 0.82, PANEL)
 tb(sl, 0.62, 3.95, 8.90, 0.82, [f'12 meses*: {CLP(T12["costo"])} CLP costo estimado   |   {F(T12["rep"])}m reprocesados   |   {FP(T12["pct"])} promedio   |   '
                                 f'{D.corto(CUR).capitalize()}.: {F(D.MESES[CUR]["rep"])}m (meta ≤100m' + (' ✓)' if D.MESES[CUR]['rep'] <= 100 else ')')],

@@ -2,7 +2,7 @@
 Para un mes nuevo: agregar una entrada en MESES (y sus causas en CAUSAS_MES) y cambiar MES_ACTUAL.
 Los informes usan: corto plazo = últimos 3 meses; largo plazo = ventana de 12 meses."""
 
-MES_ACTUAL = '2026-10'
+MES_ACTUAL = '2026-11'
 INICIO_REGISTRO = '2026-05'
 
 NOMBRES = {1: 'ENERO', 2: 'FEBRERO', 3: 'MARZO', 4: 'ABRIL', 5: 'MAYO', 6: 'JUNIO', 7: 'JULIO', 8: 'AGOSTO',
@@ -17,6 +17,7 @@ MESES = {
     '2026-08': dict(prod=1722.03, rep=278.87, antes=10.24, ev=57, pr=198),
     '2026-09': dict(prod=2097.76, rep=127.13, antes=5.91, ev=51, pr=354),
     '2026-10': dict(prod=2195.03, rep=94.72, antes=10.13, ev=28, pr=171),
+    '2026-11': dict(prod=2182.46, rep=253.61, antes=94.81, ev=28, pr=325),
 }
 
 CATEGORIAS = ['Mesa/Papel', 'Sublimación', 'Pendiente', 'Faltó imp.', 'Corte', 'Confección', 'Diseño/Ficha']
@@ -25,6 +26,7 @@ CAUSAS_MES = {
     '2026-08': [15, 12, 12, 5, 4, 4, 5],
     '2026-09': [10, 12, 7, 2, 7, 6, 7],
     '2026-10': [3, 7, 9, 2, 6, 1, 0],
+    '2026-11': [3, 5, 10, 4, 1, 1, 4],
 }
 # meses sin desglose mensual completo, sólo agregado (mayo–julio)
 CAUSAS_AGREGADAS = {('2026-05', '2026-07'): [55, 36, 11, 6, 9, 7, 4]}
@@ -34,7 +36,7 @@ METAS = {'2026-09': (11, 235), '2026-10': (8, 165), '2026-11': (6, 121), '2026-1
 META_FINAL = 5
 
 # uso de la línea ETAPA en el chat (registros con ETAPA / total)
-ETAPA_CHAT = {'2026-10': (24, 28)}
+ETAPA_CHAT = {'2026-10': (24, 28), '2026-11': (28, 28)}
 
 COSTO_M_COMPLETO, COSTO_M_ANTES = 6000, 2400   # $6.000/m = tela 40% + mesa/ploteo 40% + sublimación 20%
 

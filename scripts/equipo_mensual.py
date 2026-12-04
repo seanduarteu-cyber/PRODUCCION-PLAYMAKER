@@ -34,23 +34,25 @@ NOMBRES_CAUSA = ['Armado de mesa / papel', 'Sublimación', 'Pendientes en taller
 
 # ================================================================== TEXTOS DEL MES (revisar cada mes)
 LECTURAS = [  # (color, ícono, título, texto) — lectura de los últimos 3 meses
-    ('27AE60', '▼', 'Bajaron en 3 meses', 'Armado de mesa / papel (15 → 10 → 3), sublimación (12 → 12 → 7) y diseño / ficha (5 → 7 → 0).'),
-    ('E74C3C', '▲', 'Ojo', 'Pendientes en taller volvió a subir (12 → 7 → 9): es el foco de noviembre.'),
-    ('ED6C23', '●', 'Nuevo: la línea ETAPA', '24 de 28 pedidos la usaron, y 8 se frenaron antes de sublimar: ahí no se pierde tela.')]
-CIERRE_NUMEROS = 'Más trabajo y menos pedidos. ¿Y el resultado?'
-FRASE_RESULTADO = 'De cada 100 metros, cerca de 4 fueron para repetir. En septiembre eran 6 y en agosto, 14.'
-META_SIG_TXT = 'PRÓXIMA META · NOVIEMBRE ≤6% (≤121 m)  ·  ya estamos bajo la meta de diciembre (5%)'
+    ('27AE60', '▼', 'Bajaron en 3 meses', 'Sublimación (12 → 7 → 5), corte (7 → 6 → 1) y confección (6 → 1 → 1). Armado de mesa / papel sigue bajo (10 → 3 → 3).'),
+    ('E74C3C', '▲', 'Ojo', 'Pendientes en taller sigue subiendo (7 → 9 → 10) y diseño / ficha volvió (7 → 0 → 4).'),
+    ('ED6C23', '●', 'Mismos pedidos, más metros', '28 pedidos, igual que octubre. Pero un pedido de 200 camisetas que pasó a producción sin confirmar se repitió: 108 de 254 m.')]
+CIERRE_NUMEROS = 'Los mismos pedidos que en octubre. ¿Y el resultado?'
+FRASE_RESULTADO = 'De cada 100 metros, cerca de 10 fueron para repetir. En octubre eran 4 y en septiembre, 6.'
+META_SIG_TXT = 'PRÓXIMA META · DICIEMBRE ≤5% (≤100 m)  ·  sin el pedido de 200 camisetas, noviembre habría quedado en 6,2%'
 MENSAJE_MEJORA = ['¡FELICITACIONES, EQUIPO!', 'De 13,9% a 4,1% en dos meses: ya estamos bajo la meta de diciembre.', 'Este logro es de todos.']
-DESAFIO = 'PRÓXIMO DESAFÍO: MANTENERNOS BAJO EL 5%   ·   NOVIEMBRE ≤6%'
+MENSAJE_MES = ['ESTE MES NOS COSTÓ, Y ESTÁ BIEN DECIRLO.', 'Un caso grande pesó mucho: miremos juntos las causas.',
+               'Confiamos en este equipo.']   # None = mensaje automático según el resultado
+DESAFIO = 'PRÓXIMO DESAFÍO: DICIEMBRE ≤5%   ·   EN OCTUBRE LO LOGRAMOS (4,1%)'
 PUNTOS_TRABAJO = [  # (título, párrafos, dato que lo respalda) — puntos de mejora del mes
     ('REVISAR SEGÚN LA ETAPA',
      ['Reforzamos la revisión de cada proyecto según la etapa en la que está.',
       'Si evitamos que un pendiente pase a la etapa siguiente, evitamos el reproceso.'],
-     'Pendientes en taller fue la causa n.º 1 de octubre: 9 de 28 pedidos.'),
+     'Pendientes en taller sigue siendo la causa n.º 1: 7 → 9 → 10 pedidos en 3 meses.'),
     ('DISEÑO: CRITERIOS COMUNES',
      ['Aunamos criterios: todo el equipo de diseño trabaja con los criterios de toda el área.',
       'No hay criterios que solo algunos conozcan.'],
-     'Diseño / ficha bajó de 7 pedidos a 0 en octubre. Con criterios comunes, lo mantenemos.')]
+     'Diseño / ficha volvió (0 → 4 pedidos), y archivos o moldes incorrectos sumaron 55 m en noviembre.')]
 # ================================================================== ACUERDOS DEL EQUIPO (cambiar solo si cambian)
 HORA_LLEGADA = '9:00'
 COLACION = ['13:00 a 14:00', '14:00 a 15:00']       # dos turnos
@@ -83,6 +85,8 @@ else:
     ESTADO, BAND = 'NO FUE LO ESPERADO', '2C5F8A'
     FINAL = ['ESTE MES NOS COSTÓ, Y ESTÁ BIEN DECIRLO.', 'Cada error nos muestra dónde mejorar: miremos juntos las causas.',
              'Confiamos en este equipo.']
+if MENSAJE_MES:
+    FINAL = MENSAJE_MES
 
 
 def num(v):
@@ -427,8 +431,8 @@ tb(sl, 0.45, 5.02, 3, 0.2, '* Julio estimado', size=7.5, color=GREY, italic=True
 X = 6.35
 tb(sl, X, 1.12, 3.25, 0.25, 'CORTO PLAZO — ÚLTIMOS 3 MESES', size=10, bold=True, color=ORANGE)
 tiles = [('% DE REPROCESO', [D.pct(k) for k in W3], pct, t_act),
-         ('METROS REPETIDOS', [D.MESES[k]['rep'] for k in W3], lambda v: num(v), GREEN if ACT[2] < HIST[-1][2] else ORANGE),
-         ('PEDIDOS EN EL CHAT', [D.MESES[k]['ev'] for k in W3], lambda v: str(v), GREEN if ACT[4] < HIST[-1][4] else ORANGE)]
+         ('METROS REPETIDOS', [D.MESES[k]['rep'] for k in W3], lambda v: num(v), GREEN if ACT[2] < HIST[-1][2] else (WHITE if ACT[2] == HIST[-1][2] else ORANGE)),
+         ('PEDIDOS EN EL CHAT', [D.MESES[k]['ev'] for k in W3], lambda v: str(v), GREEN if ACT[4] < HIST[-1][4] else (WHITE if ACT[4] == HIST[-1][4] else ORANGE))]
 for i, (lab, vals, fmt, lc) in enumerate(tiles):
     y = 1.45 + i * 0.95
     rect(sl, X, y, 3.25, 0.85, PANEL)
