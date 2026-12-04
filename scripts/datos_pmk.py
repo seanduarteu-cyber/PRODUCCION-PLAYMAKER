@@ -9,27 +9,34 @@ NOMBRES = {1: 'ENERO', 2: 'FEBRERO', 3: 'MARZO', 4: 'ABRIL', 5: 'MAYO', 6: 'JUNI
            9: 'SEPTIEMBRE', 10: 'OCTUBRE', 11: 'NOVIEMBRE', 12: 'DICIEMBRE'}
 CORTOS = {1: 'ENE', 2: 'FEB', 3: 'MAR', 4: 'ABR', 5: 'MAY', 6: 'JUN', 7: 'JUL', 8: 'AGO', 9: 'SEP', 10: 'OCT', 11: 'NOV', 12: 'DIC'}
 
-# prod/rep/antes en metros (Control de Ploteo); ev = pedidos en el chat; pr = prendas; est = mes estimado
+# prod/rep/antes en metros (Control de Ploteo); ev = pedidos en el chat; pr = prendas; est = mes estimado.
+# Las piezas que nunca salieron (no venían en la mesa o la impresión, falta de paño, no ingresadas en la ficha) NO son
+# reproceso: sus metros están sumados a prod y sus pedidos no cuentan en ev/pr (ver NO_SALIERON_MES).
 MESES = {
-    '2026-05': dict(prod=1889.90, rep=133.00, antes=11.95, ev=25, pr=50),
-    '2026-06': dict(prod=1863.85, rep=148.95, antes=9.05, ev=55, pr=157),
-    '2026-07': dict(prod=1901.00, rep=245.00, antes=13.23, ev=48, pr=286, est=True),
-    '2026-08': dict(prod=1722.03, rep=278.87, antes=10.24, ev=57, pr=198),
-    '2026-09': dict(prod=2097.76, rep=127.13, antes=5.91, ev=51, pr=354),
-    '2026-10': dict(prod=2195.03, rep=94.72, antes=10.13, ev=28, pr=171),
-    '2026-11': dict(prod=2182.46, rep=253.61, antes=94.81, ev=28, pr=325),
+    '2026-05': dict(prod=1898.35, rep=124.55, antes=3.50, ev=20, pr=43),
+    '2026-06': dict(prod=1870.40, rep=142.40, antes=2.50, ev=51, pr=132),
+    '2026-07': dict(prod=1911.85, rep=234.15, antes=3.18, ev=44, pr=235, est=True),
+    '2026-08': dict(prod=1734.53, rep=266.37, antes=0.00, ev=49, pr=172),
+    '2026-09': dict(prod=2100.73, rep=124.16, antes=2.94, ev=46, pr=338),
+    '2026-10': dict(prod=2204.76, rep=84.99, antes=2.96, ev=22, pr=68),
+    '2026-11': dict(prod=2190.72, rep=245.35, antes=92.06, ev=22, pr=303),
+}
+# piezas que nunca salieron (no son reproceso): (pedidos del chat, filas del ploteo, metros). Julio: metros estimados.
+NO_SALIERON_MES = {
+    '2026-05': (5, 7, 8.45), '2026-06': (4, 9, 6.55), '2026-07': (4, None, 10.85), '2026-08': (8, 12, 12.50),
+    '2026-09': (5, 4, 2.97), '2026-10': (6, 9, 9.73), '2026-11': (6, 10, 8.26),
 }
 
-CATEGORIAS = ['Mesa/Papel', 'Sublimación', 'Pendiente', 'Faltó imp.', 'Corte', 'Confección', 'Diseño/Ficha']
-# pedidos del chat por causa (orden de CATEGORIAS)
+CATEGORIAS = ['Mesa/Papel', 'Sublimación', 'Pendiente', 'Corte', 'Confección', 'Diseño/Ficha']
+# pedidos del chat por causa (orden de CATEGORIAS). "Pendiente" = pieza ya sublimada que se perdió o dañó en taller.
 CAUSAS_MES = {
-    '2026-08': [15, 12, 12, 5, 4, 4, 5],
-    '2026-09': [10, 12, 7, 2, 7, 6, 7],
-    '2026-10': [3, 7, 9, 2, 6, 1, 0],
-    '2026-11': [3, 5, 10, 4, 1, 1, 4],
+    '2026-08': [13, 12, 11, 4, 4, 5],
+    '2026-09': [7, 12, 7, 7, 6, 7],
+    '2026-10': [2, 7, 6, 6, 1, 0],
+    '2026-11': [3, 5, 9, 1, 1, 3],
 }
 # meses sin desglose mensual completo, sólo agregado (mayo–julio)
-CAUSAS_AGREGADAS = {('2026-05', '2026-07'): [55, 36, 11, 6, 9, 7, 4]}
+CAUSAS_AGREGADAS = {('2026-05', '2026-07'): [48, 36, 11, 9, 7, 4]}
 
 # hoja de ruta: meta % y metros por mes
 METAS = {'2026-09': (11, 235), '2026-10': (8, 165), '2026-11': (6, 121), '2026-12': (5, 100)}
@@ -41,17 +48,17 @@ ETAPA_CHAT = {'2026-10': (24, 28), '2026-11': (28, 28)}
 COSTO_M_COMPLETO, COSTO_M_ANTES = 6000, 2400   # $6.000/m = tela 40% + mesa/ploteo 40% + sublimación 20%
 
 # ------------------------------------------------------------------ Control de Ploteo (salida de analisis_ploteo.py)
-# reimpresiones por causa: ([filas], [metros]) en el orden de CATEGORIAS + 'Sin motivo'
+# reimpresiones por causa, sin piezas que nunca salieron: ([filas], [metros]) en el orden de CATEGORIAS + 'Sin motivo'
 # (la causa sale del motivo registrado; si no hay motivo, del área responsable)
 CATEGORIAS_PLOTEO = CATEGORIAS + ['Sin motivo']
 REIMPRESIONES_MES = {
-    '2026-08': ([20, 16, 3, 11, 4, 6, 13, 3], [130.5, 16.9, 3.8, 10.6, 20.9, 4.6, 81.4, 10.1]),
-    '2026-09': ([12, 9, 3, 3, 8, 11, 7, 5], [64.0, 9.2, 2.4, 2.6, 16.4, 20.3, 9.3, 2.8]),
-    '2026-10': ([12, 6, 2, 4, 7, 5, 2, 2], [25.3, 30.6, 5.6, 7.4, 11.9, 2.5, 6.4, 5.0]),
-    '2026-11': ([14, 6, 0, 7, 6, 9, 7, 18], [48.7, 12.4, 0, 6.2, 4.9, 3.9, 151.3, 26.1]),
+    '2026-08': ([19, 16, 4, 4, 6, 12, 3], [129.2, 16.9, 4.0, 20.9, 4.6, 80.7, 10.1]),
+    '2026-09': ([11, 9, 3, 8, 11, 7, 5], [63.6, 9.2, 2.4, 16.4, 20.3, 9.3, 2.8]),
+    '2026-10': ([10, 6, 1, 7, 3, 2, 2], [23.7, 30.6, 5.4, 11.9, 2.1, 6.4, 5.0]),
+    '2026-11': ([14, 6, 0, 6, 8, 6, 17], [48.7, 12.4, 0, 4.9, 3.7, 150.5, 25.1]),
 }
 # eventos de reproceso del mes (un evento = mismo proyecto, mismo día y mismo motivo en el Control de Ploteo)
-EVENTOS_N = {'2026-11': 66}
+EVENTOS_N = {'2026-11': 56}
 # los más grandes: (proyecto, fecha, metros, metros frenados antes de sublimar, origen, qué pasó)
 EVENTOS_TOP = {
     '2026-11': [
@@ -64,14 +71,9 @@ EVENTOS_TOP = {
         ('Slam', '30-11', 8.3, 0, 'Armado de mesa', 'Error de diseño al armar la mesa.'),
     ],
 }
-# pedidos "Pendiente" del chat con ETAPA antes de sublimar: piezas que no salieron en la mesa (nunca se imprimieron).
-# No son reproceso: se suman a "Faltó imp." en el grupo NO_SALIERON. Los "Pendiente" después de sublimar se perdieron
-# o dañaron en taller y sí son reproceso.
-PEND_ANTES_MES = {'2026-09': 0, '2026-10': 3, '2026-11': 1}
 # grupos para leer recurrencia (unen las categorías del chat y del ploteo)
 GRUPOS = [('Perdidas o dañadas en taller', ['Pendiente', 'Confección']), ('Sublimación', ['Sublimación']),
           ('Armado de mesa / papel', ['Mesa/Papel']), ('Corte', ['Corte']), ('Diseño, archivo, molde o ficha', ['Diseño/Ficha'])]
-NO_SALIERON = ('No salieron: nunca se imprimieron', ['Faltó imp.'])
 
 
 # ------------------------------------------------------------------ cálculos
@@ -131,23 +133,18 @@ def costo_evento(e):
     return e[3] * COSTO_M_ANTES + (e[2] - e[3]) * COSTO_M_COMPLETO
 
 
-def pedidos_grupo(k, cs):
-    v = sum(CAUSAS_MES[k][CATEGORIAS.index(c)] for c in cs)
-    if 'Pendiente' in cs:
-        v -= PEND_ANTES_MES.get(k, 0)
-    if 'Faltó imp.' in cs:
-        v += PEND_ANTES_MES.get(k, 0)
-    return v
-
-
 def recurrencia(keys):
     """Grupos de reproceso: (nombre, pedidos del chat por mes, reimpresiones en ploteo, metros en ploteo), de mayor a menor
-    en pedidos; y aparte la fila NO_SALIERON (piezas que nunca se imprimieron: no son reproceso)."""
-    def fila(nom, cs):
+    en pedidos; y aparte las piezas que nunca salieron (no son reproceso)."""
+    out = []
+    for nom, cs in GRUPOS:
+        ped = [sum(CAUSAS_MES[k][CATEGORIAS.index(c)] for c in cs) for k in keys]
         n = sum(REIMPRESIONES_MES[k][0][CATEGORIAS_PLOTEO.index(c)] for k in keys for c in cs)
         m = sum(REIMPRESIONES_MES[k][1][CATEGORIAS_PLOTEO.index(c)] for k in keys for c in cs)
-        return (nom, [pedidos_grupo(k, cs) for k in keys], n, m)
-    return sorted((fila(*g) for g in GRUPOS), key=lambda f: -sum(f[1])), fila(*NO_SALIERON)
+        out.append((nom, ped, n, m))
+    ns = ('No salieron: nunca se imprimieron', [NO_SALIERON_MES[k][0] for k in keys],
+          sum(NO_SALIERON_MES[k][1] or 0 for k in keys), sum(NO_SALIERON_MES[k][2] for k in keys))
+    return sorted(out, key=lambda f: -sum(f[1])), ns
 
 
 def semaforo(p):

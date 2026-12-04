@@ -30,29 +30,29 @@ HIST = [_row(k) for k in sorted(D.MESES) if k < CUR]
 ACT = _row(CUR)
 RUTA = [(D.corto(k), mp, mm, round(D.pct(k), 1) if (k in D.MESES and k < CUR) else None) for k, (mp, mm) in sorted(D.METAS.items())]
 CORTOS = [D.corto(k) for k in sorted(D.MESES)] + [D.corto(D.shift(CUR, i)) for i in range(1, 4)]
-NOMBRES_CAUSA = ['Armado de mesa / papel', 'Sublimación', 'Pendientes en taller', 'Faltó impresión', 'Corte', 'Confección', 'Diseño / ficha']
+NOMBRES_CAUSA = ['Armado de mesa / papel', 'Sublimación', 'Perdidas o dañadas en taller', 'Corte', 'Confección', 'Diseño / ficha']
 
 # ================================================================== TEXTOS DEL MES (revisar cada mes)
 PATRON_TOP = 'Los 5 nacieron antes de imprimir o cortar: en la confirmación del pedido, el archivo, el molde o el armado de mesa.'
 RECURRENTES = [  # (color, título, texto) — nuestra lectura de las causas recurrentes (últimos 3 meses)
     ('E74C3C', 'LA QUE MÁS SE REPITE', 'Piezas ya sublimadas que se perdieron o dañaron en taller: 30 pedidos en 3 meses (13 → 7 → 10).'),
-    ('ED6C23', 'LA QUE MÁS METROS SUMÓ', 'Diseño, archivo, molde o ficha: 167 m en 3 meses (9 → 6 → 151 m). Casi todo en noviembre: 108 m son un solo pedido.'),
-    ('ED6C23', 'LA MÁS CONSTANTE', 'Armado de mesa / papel: 138 m en 3 meses (64 → 25 → 49 m) y 38 reimpresiones. Aparece todos los meses.'),
+    ('ED6C23', 'LA QUE MÁS METROS SUMÓ', 'Diseño, archivo, molde o ficha: 166 m en 3 meses (9 → 6 → 150 m). Casi todo en noviembre: 108 m son un solo pedido.'),
+    ('ED6C23', 'LA MÁS CONSTANTE', 'Armado de mesa / papel: 136 m en 3 meses (64 → 24 → 49 m) y 35 reimpresiones. Aparece todos los meses.'),
     ('27AE60', 'VA BAJANDO', 'Sublimación: 12 → 7 → 5 pedidos. Sigue apareciendo, pero cada mes menos.')]
 FRASE_RESULTADO = 'De cada 100 metros, cerca de 10 fueron para repetir. En octubre eran 4 y en septiembre, 6.'
 MENSAJE_MEJORA = ['¡FELICITACIONES, EQUIPO!', 'De 13,9% a 4,1% en dos meses: ya estamos bajo la meta de diciembre.', 'Este logro es de todos.']
 MENSAJE_MES = ['ESTE MES NOS COSTÓ, Y ESTÁ BIEN DECIRLO.', 'Un caso grande pesó mucho: miremos juntos las causas.',
                'Confiamos en este equipo.']   # None = mensaje automático según el resultado
-DESAFIO = 'PRÓXIMO DESAFÍO: DICIEMBRE ≤5%   ·   EN OCTUBRE LO LOGRAMOS (4,1%)'
+DESAFIO = 'PRÓXIMO DESAFÍO: DICIEMBRE ≤5%   ·   EN OCTUBRE LO LOGRAMOS (3,7%)'
 PUNTOS_TRABAJO = [  # (título, párrafos, dato que lo respalda) — puntos de mejora del mes
     ('REVISAR SEGÚN LA ETAPA',
      ['Reforzamos la revisión de cada proyecto según la etapa en la que está.',
       'Si evitamos que un pendiente pase a la etapa siguiente, evitamos el reproceso.'],
-     'Piezas perdidas o dañadas en taller, ya sublimadas: la causa n.º 1 de noviembre (10 de 28 pedidos).'),
+     'Piezas perdidas o dañadas en taller, ya sublimadas: la causa n.º 1 de noviembre (10 de 22 pedidos).'),
     ('DISEÑO: CRITERIOS COMUNES',
      ['Aunamos criterios: todo el equipo de diseño trabaja con los criterios de toda el área.',
       'No hay criterios que solo algunos conozcan.'],
-     'Diseño / ficha volvió (0 → 4 pedidos), y archivos o moldes incorrectos sumaron 55 m en noviembre.')]
+     'Diseño / ficha volvió (0 → 3 pedidos), y archivos o moldes incorrectos sumaron 55 m en noviembre.')]
 # ================================================================== ACUERDOS DEL EQUIPO (cambiar solo si cambian)
 HORA_LLEGADA = '9:00'
 COLACION = ['13:00 a 14:00', '14:00 a 15:00']       # dos turnos
@@ -286,7 +286,7 @@ WLP = [k for k in W12 if k in D.MESES]       # largo plazo: desde el inicio del 
 tb(sl, 0.45, 2.70, 5.6, 0.22, 'LARGO PLAZO — ' + ('ÚLTIMOS 12 MESES' if len(WLP) == 12 else f'DESDE {D.nombre(WLP[0])} (INICIO DEL REGISTRO)'),
    size=8.5, color=GREY, bold=True)
 chart12(sl, 0.30, 2.86, 5.8, 2.15, WLP)
-tb(sl, 0.45, 5.02, 5.6, 0.2, '% de reproceso = metros repetidos ÷ (producción + repetidos)   ·   * Julio estimado', size=7.5, color=GREY, italic=True)
+tb(sl, 0.45, 5.02, 5.6, 0.2, '% de reproceso = metros repetidos ÷ (producción + repetidos). No incluye piezas que nunca salieron.   ·   * Julio estimado', size=7.5, color=GREY, italic=True)
 X = 6.35
 tb(sl, X, 1.12, 3.25, 0.25, 'CORTO PLAZO — ÚLTIMOS 3 MESES', size=10, bold=True, color=ORANGE)
 tiles = [('% DE REPROCESO', [D.pct(k) for k in W3], pct, t_act),

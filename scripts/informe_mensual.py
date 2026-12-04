@@ -36,22 +36,22 @@ NOTA12 = (f'* 12 meses = {D.corto(W12[0]).lower()}-{str(D.ym(W12[0])[0])[2:]} a 
 F, FP, CLP = D.fmt_num, D.fmt_pct, D.fmt_clp
 
 # ================================================================== TEXTOS DEL MES (revisar cada mes; '' o None = no se muestra)
-LECTURA_MES = ('Los pedidos no subieron (28, igual que octubre): subieron los metros. Un solo pedido, Grupo Dragón (200 camisetas que pasaron '
-               'a producción sin el OK del cliente), suma 108 de los 254 m. Sin él, noviembre habría quedado en 6,2%.')
-NOTA_ETAPA_MES = ('Ojo: 92 de esos 95 m son de Grupo Dragón (170 de 200 camisetas se frenaron antes de sublimar; '
+LECTURA_MES = ('Los pedidos no subieron (22, igual que octubre): subieron los metros. Un solo pedido, Grupo Dragón (200 camisetas que pasaron '
+               'a producción sin el OK del cliente), suma 108 de los 245 m. Sin él, noviembre habría quedado en 5,9%, bajo la meta del mes (≤6%).')
+NOTA_ETAPA_MES = ('Ojo: esos 92 m son de Grupo Dragón (170 de 200 camisetas se frenaron antes de sublimar; '
                   'sus metros se reparten en esa proporción).')
 PLAN = [  # (color, n°, etiqueta, título, detalle)
     (RED_F, '01', 'URGENTE', 'Ningún pedido a producción sin OK del cliente',
-     'Grupo Dragón pasó a producción sin aprobación (área Ventas en el Control de Ploteo): 108 m, el 43% del reproceso de noviembre.'),
+     'Grupo Dragón pasó a producción sin aprobación (área Ventas en el Control de Ploteo): 108 m, el 44% del reproceso de noviembre.'),
     (ORANGE, '02', 'PRIORITARIO', 'Revisar archivo y molde antes de la mesa',
      'Archivo o molde incorrecto en noviembre: Blavitgul 21 m, THX Agility 19 m y Hockey Pumas 13 m. Criterios de diseño comunes para todo el área.'),
     (ORANGE, '03', 'PRIORITARIO', 'Piezas perdidas o dañadas en taller: n.º 1 en pedidos',
-     'Ya sublimadas: 10 de 28 pedidos de noviembre (13 → 7 → 10 en 3 meses). Revisar cada proyecto según su etapa antes de pasarlo a la siguiente.'),
+     'Ya sublimadas: 10 de 22 pedidos de noviembre (13 → 7 → 10 en 3 meses). Revisar cada proyecto según su etapa antes de pasarlo a la siguiente.'),
     (BLUE, '04', 'IMPORTANTE', 'Columna "Etapa detectada" en el Control de Ploteo', None),   # None = texto automático (uso de ETAPA)
     (GREEN_F, '05', 'PENDIENTE', 'Completar julio en ploteo e ingresar ventas',
      'Julio sigue estimado (registro incompleto). Con la venta mensual en el Maestro se activa el % de pérdida sobre venta.')]
 PATRON_TOP = 'Los 5 nacieron antes de imprimir o cortar: en la confirmación del pedido, el archivo, el molde o el armado de mesa.'
-CIERRE = ['NOVIEMBRE SUBIÓ A 10,4%.', 'UN SOLO PEDIDO EXPLICA', '108 DE LOS 254 m: SIN ÉL,', 'HABRÍA SIDO 6,2%.']   # [] = cierre automático
+CIERRE = ['NOVIEMBRE SUBIÓ A 10,1%.', 'UN SOLO PEDIDO EXPLICA', '108 DE LOS 245 m: SIN ÉL,', 'HABRÍA SIDO 5,9%.']   # [] = cierre automático
 # ==================================================================
 
 
@@ -250,7 +250,8 @@ if LECTURA_MES:
     tb(sl, 0.18, yy + 0.36, 9.6, 0.42, [[('Lectura del mes:  ', {'bold': True, 'color': ORANGE}), (LECTURA_MES, {})]], size=8.5, color=WHITE)
 tb(sl, 0.18, 5.02 if LECTURA_MES else 4.86, 9.6, 0.50, [NOTA12 + ' Julio extrapolado (registro de ploteo incompleto).',
                                '** Costo = metros de reproceso del Control de Ploteo × $6.000/m si la pieza ya se había sublimado, o × $2.400/m si se frenó antes '
-                               '(sólo mesa + ploteo). La etapa sale de la línea ETAPA del chat; sin dato se asume completo. Detalle en la slide 3.'],
+                               '(sólo mesa + ploteo). La etapa sale de la línea ETAPA del chat; sin dato se asume completo. Detalle en la slide 3. '
+                               'Las piezas que nunca salieron no son reproceso: sus metros se cuentan como producción.'],
    size=7, italic=True, color=GREY)
 
 # ================================================================== 3. COSTO POR ETAPA
@@ -435,9 +436,9 @@ top_cur = sorted(zip(D.CAUSAS_MES[CUR], D.CATEGORIAS), reverse=True)[:3]
 tb(sl, 0.18, 4.96, 9.6, 0.55, [f'Naranja = mayor del período   |   ▲▼ = {NOM.lower()} vs {NOM_PREV.lower()}   |   {NOM.capitalize()}: '
    + ', '.join(f'{c} {v}' for v, c in top_cur) + '  —  Verificado vs chat WA',
    f'** Metros reimpresos en 3 meses según el Control de Ploteo (por motivo; sin motivo, por área). El total incluye {F(sin_mot)} m sin motivo registrado.',
-   f'Pendiente: {sum(D.CAUSAS_MES[k][2] for k in W3) - sum(D.PEND_ANTES_MES.get(k, 0) for k in W3)} de {sum(D.CAUSAS_MES[k][2] for k in W3)} en 3 meses '
-   'eran piezas ya sublimadas que se perdieron o dañaron en taller (reproceso); el resto y Faltó imp. son piezas que nunca salieron en la mesa '
-   '(no son reproceso: criterio por confirmar en el % oficial).'],
+   f'Pendiente = pieza ya sublimada que se perdió o dañó en taller. Las piezas que nunca salieron (no venían en la mesa o la impresión, falta de paño, '
+   f'no ingresadas en la ficha) no son reproceso: {sum(D.NO_SALIERON_MES[k][0] for k in W3)} pedidos y {F(sum(D.NO_SALIERON_MES[k][2] for k in W3), 1)} m '
+   'en 3 meses quedan fuera de estas cifras.'],
    size=7, italic=True, color=GREY)
 
 # ================================================================== 7. LOS EVENTOS MÁS GRANDES DEL MES
