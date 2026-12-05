@@ -19,7 +19,8 @@ RAIZ = DIR.parent
 REC = RAIZ / "_recursos"
 IMG = DIR / "img" / "con_logos"
 HTML = DIR / "propuesta.html"
-PDF = DIR / "Propuesta_UC_2027.pdf"
+PDF = DIR / "Propuesta_UC_2027.pdf"  # con modelo de trabajo (python3 generar_propuesta.py --completa)
+PDF_CATALOGO = DIR / "Catalogo_UC_2027.pdf"  # solo la colección, sin detalle comercial (por defecto)
 
 FECHA = "Santiago, diciembre de 2026"
 CONTACTO = "sduarte@playmaker.cl, +56 9 3928 3323, www.playmaker.cl"
@@ -227,6 +228,10 @@ PROXIMOS = [
     ("Propuesta económica y preventas", "Con las prendas acordadas, presentamos los valores y abrimos las preventas."),
 ]
 
+TXT_COMERCIAL = (" Esta propuesta no incluye valores: primero acordamos las prendas de cada selección y luego "
+                 "presentamos la propuesta económica.</p><p>Junto con el diseño, proponemos una forma de trabajo con "
+                 "calidad controlada, plazos definidos y preventa en línea para cada selección.")
+
 CSS = """
 @font-face { font-family: Poppins; src: url('{rec}/fonts/Poppins-Regular.ttf'); font-weight: 400; }
 @font-face { font-family: Poppins; src: url('{rec}/fonts/Poppins-SemiBold.ttf'); font-weight: 600; }
@@ -394,7 +399,7 @@ def cab(izq, der):
     return f'<div class="cab"><span>{izq}</span><span class="der">{der}</span></div>'
 
 
-def construir():
+def construir(completa=False):
     d = Doc()
     secciones = list(dict.fromkeys(s for s, *_ in FICHAS))
     codigos = {f[1]: f"UC-{i:02d}" for i, f in enumerate(FICHAS, 1)}
@@ -405,7 +410,7 @@ def construir():
     d.pagina(f"""
       <div class="txt">
         <img class="logo" src="{(REC / 'playmaker_logo_blanco.png').as_uri()}">
-        <div class="etq tipo">Propuesta de indumentaria deportiva</div>
+        <div class="etq tipo">{'Propuesta de indumentaria deportiva' if completa else 'Catálogo de indumentaria deportiva'}</div>
         <h1>Pontificia Universidad<br>Católica de Chile</h1>
         <div class="sub">Selecciones deportivas, temporada 2027</div>
         <div class="barra">{barra}</div>
@@ -429,6 +434,8 @@ def construir():
             ("Producción", "Fabricación en planta propia en Santiago, con control directo de diseño, "
                            "sublimación, corte y confección."),
             ("Compra", "Preventa en línea por selección, con plazos de entrega definidos desde el inicio.")]
+    if not completa:
+        crit = crit[:-1]
     filas = "".join(f'<div class="fila"><b>{a}</b><span>{e(b)}</span></div>' for a, b in crit)
     d.pagina(f"""{cab('Sección 01', 'Alcance de la propuesta')}
       <h1>Sobre esta propuesta</h1>
@@ -438,11 +445,7 @@ def construir():
           Pontificia Universidad Católica de Chile, temporada 2027. El documento reúne {len(FICHAS)} diseños para
           {len(secciones) - 1} disciplinas y la línea de presentación y abrigo, desarrollados sobre la identidad
           visual de la universidad: azul, blanco y amarillo, con el auspicio de Santander.</p>
-          <p>Cada diseño se presenta en su ficha, con vista frontal, espalda y detalles. Esta propuesta no
-          incluye valores: primero acordamos las prendas de cada selección y luego presentamos la propuesta
-          económica.</p>
-          <p>Junto con el diseño, proponemos una forma de trabajo con calidad controlada, plazos definidos
-          y preventa en línea para cada selección.</p>
+          <p>Cada diseño se presenta en su ficha, con vista frontal, espalda y detalles.{TXT_COMERCIAL if completa else ""}</p>
           <div class="etq" style="margin-top:7mm">Paleta UC</div>
           <div class="paleta">{paleta}</div>
         </div>
@@ -472,7 +475,7 @@ def construir():
     d.pagina(f"""{cab('Sección 02', 'Índice de la colección')}
       <h1>Colección UC 2027</h1>
       <div class="bajada">{len(FICHAS)} diseños en {len(secciones)} líneas. Cada uno tiene su ficha en las
-      páginas siguientes; el modelo de trabajo parte en la página {pag_modelo:02d}.</div>
+      páginas siguientes{f"; el modelo de trabajo parte en la página {pag_modelo:02d}" if completa else ""}.</div>
       <div class="cols">{grupos}</div>""")
 
     # 4. fichas, en el orden del índice
@@ -490,6 +493,26 @@ def construir():
                 <div class="render"><img src="{ruta.as_uri()}"></div>
                 <div class="specs"><div class="tallas"><span class="etq">Tallas</span><span>XS a 4XL</span></div>{sp}</div>
               </div>""")
+
+    if not completa:  # cierre del catálogo, sin detalle comercial
+        sig = [("Revisión de la colección", "La universidad revisa las fichas y define qué prendas tendrá cada selección."),
+               ("Ajustes de diseño", "Ajustamos colores, aplicaciones y ubicación de escudos y auspiciadores."),
+               ("Muestras físicas", "Entregamos muestras de tela y color para aprobar antes de producir.")]
+        prox = "".join(f'<div class="prox"><div class="n">{i:02d}</div><div><h3>{a}</h3><p>{e(b)}</p></div></div>'
+                       for i, (a, b) in enumerate(sig, 1))
+        d.pagina(f"""{cab('Siguientes pasos', 'Colección UC 2027')}
+          <h1>De la colección a la cancha</h1>
+          <div class="cierre">
+            <div>{prox}</div>
+            <div class="contacto">
+              <div class="lema">Hecho en Chile para las selecciones UC</div>
+              <div class="raya"></div>
+              <div class="nom">Sean Duarte</div>
+              <div class="dat">CEO, Playmaker SpA<br>{e(CONTACTO)}</div>
+              <img src="{(REC / 'playmaker_logo_horizontal_blanco.png').as_uri()}">
+            </div>
+          </div>""", clase="navy")
+        return guardar(d, pag_ficha)
 
     # 5. modelo de trabajo
     d.pagina(f"""<div class="sep" style="height:180mm">
@@ -557,13 +580,20 @@ def construir():
         </div>
       </div>""", clase="navy")
 
+    return guardar(d, pag_ficha)
+
+
+def guardar(d, pag_ficha):
     css = CSS.replace("{rec}", REC.as_uri())
-    HTML.write_text(f'<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Propuesta UC 2027</title>'
+    HTML.write_text(f'<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Colección UC 2027</title>'
                     f'<style>{css}</style></head><body>{"".join(d.paginas)}</body></html>', encoding="utf-8")
     return len(d.paginas), pag_ficha
 
 
 if __name__ == "__main__":
-    n, _ = construir()
-    subprocess.run(["bash", str(RAIZ / "html_a_pdf.sh"), str(HTML), str(PDF)], check=True)
-    print(f"OK  {PDF.name}: {n} páginas")
+    import sys
+    completa = "--completa" in sys.argv
+    salida = PDF if completa else PDF_CATALOGO
+    n, _ = construir(completa)
+    subprocess.run(["bash", str(RAIZ / "html_a_pdf.sh"), str(HTML), str(salida)], check=True)
+    print(f"OK  {salida.name}: {n} páginas")
