@@ -390,8 +390,9 @@ def main(cfg_path, solo=None, revision=None):
     for rel, ops in cfg["renders"].items():
         if solo and solo not in rel:
             continue
-        salida = d / cfg["salida"] / Path(rel).name
-        rev = Path(revision) / Path(rel).name if revision else None
+        nombre = Path(rel).stem + ".jpg"  # la salida siempre se guarda en JPEG (aunque el render sea .webp o .png)
+        salida = d / cfg["salida"] / nombre
+        rev = Path(revision) / nombre if revision else None
         errores = procesar(d / rel, ops, logos, salida, rev)
         fallas += len(errores)
         print(f"{'OK ' if not errores else 'REV'} {salida.relative_to(d)}  ({len(ops) - len(errores)}/{len(ops)} cambios)")
