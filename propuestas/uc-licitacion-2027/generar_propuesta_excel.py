@@ -853,8 +853,7 @@ ev.conditional_formatting.add(f"D{EV_RES}", FormulaRule(formula=[f'$H${EV_TOT}<$
 celda(ev, f"B{r + 1}", "El precio pesa 30%: cada 1% de diferencia de canasta vale unos 0,3 puntos. Solo cuentan el precio "
                        "neto y el descuento incondicional; canje y patrocinio no suman (sección 9).", f_nota,
       alinear=nota, borde=False)
-celda(ev, f"B{r + 2}", "Los seis pesos de las bases suman 95%, no 100%: el puntaje máximo es 95 hasta que la UC lo aclare "
-                       "(pregunta 34).", f_nota, alinear=nota, borde=False)
+celda(ev, f"B{r + 2}", "Los seis pesos de las bases suman 95%, no 100%: el puntaje máximo es 95.", f_nota, alinear=nota, borde=False)
 anchos(ev, "BCDEFGHIJ", (52, 8, 16, 16, 12, 12, 12, 12, 70))
 
 # ---------------------------------------------------------------- SIMULACIÓN NEGOCIO (uso interno)
