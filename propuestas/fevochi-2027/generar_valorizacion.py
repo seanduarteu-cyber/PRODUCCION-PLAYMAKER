@@ -33,7 +33,10 @@ from openpyxl.drawing.image import Image as XLImage
 from openpyxl.formatting.rule import CellIsRule
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.worksheet.datavalidation import DataValidation
+from openpyxl.utils import get_column_letter, range_boundaries
 from openpyxl.worksheet.hyperlink import Hyperlink
+from openpyxl.worksheet.page import PageMargins
+from openpyxl.worksheet.pagebreak import Break, RowBreak
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from vba_proyecto import agregar_vba  # noqa: E402
@@ -133,6 +136,70 @@ def lista(xs):
 
 def texto(v):
     return " ".join(str(v or "").split())
+
+
+def paginar(ws, ultima_fila, ultima_col):
+    """Impresión (y PDF) en A4 horizontal sin cortar tablas: cada bloque de filas (una tabla con su título, separada
+    de la siguiente por filas vacías) va completo en una página; si no cabe en lo que queda, pasa entero a la
+    siguiente. La escala es fija por hoja (Excel ignora los saltos manuales con "ajustar a"): la mayor que deja
+    caber el ancho y el bloque más alto, algo menor (sin bajar de 75%) si así la hoja usa menos páginas. Las celdas
+    que el usuario agrega fuera de las tablas quedan fuera del área de impresión."""
+    ws.page_setup.orientation, ws.page_setup.paperSize = "landscape", ws.PAPERSIZE_A4
+    ws.page_margins = PageMargins(left=0.4, right=0.4, top=0.5, bottom=0.5, header=0.3, footer=0.3)
+    ws.print_options.horizontalCentered = True
+    ws.sheet_properties.pageSetUpPr.fitToPage = False
+    ws.row_breaks = RowBreak()
+    if ws.print_area:
+        caja_imp = range_boundaries(ws.print_area[0].split("!")[-1].replace("$", "") if isinstance(ws.print_area, list)
+                                    else ws.print_area.split("!")[-1].replace("$", ""))
+        ultima_col, ultima_fila = caja_imp[2], caja_imp[3]
+    else:
+        ws.print_area = f"A1:{get_column_letter(ultima_col)}{ultima_fila}"
+    llenas = [r for r in range(1, ultima_fila + 1) if any(ws.cell(r, c).value is not None for c in range(1, ultima_col + 1))]
+    if not llenas:
+        return
+    bloques = []
+    for r in llenas:  # filas seguidas con contenido forman un bloque
+        if bloques and r == bloques[-1][1] + 1:
+            bloques[-1][1] = r
+        else:
+            bloques.append([r, r])
+    juntos = []
+    for b in bloques:  # notas sueltas (1 o 2 filas) van con la tabla de arriba
+        if juntos and b[1] - b[0] < 2:
+            juntos[-1][1] = b[1]
+        else:
+            juntos.append(b)
+    if len(juntos) > 1 and juntos[0][1] - juntos[0][0] < 4:  # el título de la hoja va con la primera tabla
+        juntos[1][0] = 1
+        juntos.pop(0)
+    juntos[0][0] = 1
+    alto = lambda a, b: sum(ws.row_dimensions[r].height or 15 for r in range(a, b + 1))  # puntos
+    ancho = sum(((ws.column_dimensions[get_column_letter(c)].width or 8.43) * 7 + 5) * 0.75 for c in range(1, ultima_col + 1))
+    util_ancho, util_alto = (841.9 - 0.8 * 72) * 0.97, (595.3 - 1.0 * 72) * 0.93  # A4 horizontal, con holgura
+
+    def paginas(escala):  # saltos: fila tras la cual empieza página nueva
+        saltos, usado = [], 0
+        for k, (a, b) in enumerate(juntos):
+            h = alto(a, b) * escala
+            hueco = alto(juntos[k - 1][1] + 1, a - 1) * escala if k else 0
+            if k and usado + hueco + h > util_alto:
+                saltos.append(a - 1)
+                usado = h
+            else:
+                usado += hueco + h
+        return saltos
+
+    escala = min(1.0, util_ancho / ancho, util_alto / max(alto(a, b) for a, b in juntos))
+    escala = int(escala * 100) / 100
+    base = len(paginas(escala))
+    for menor in [escala - k / 100 for k in range(1, 13)]:  # hasta 12 puntos menos (nunca bajo 75%), si ahorra páginas
+        if menor >= 0.75 and len(paginas(menor)) < base:
+            escala = round(menor, 2)
+            break
+    ws.page_setup.scale = int(escala * 100)
+    for fila in paginas(escala):
+        ws.row_breaks.append(Break(id=fila))
 
 
 def leer_proyeccion():
@@ -756,7 +823,9 @@ def main():
         sn.column_dimensions[col].width = ancho
     sn.freeze_panes = "C9"
 
-    # celdas que el usuario agregó fuera de las tablas (abajo o a la derecha de lo generado): se conservan
+    # celdas que el usuario agregó fuera de las tablas (abajo o a la derecha de lo generado): se conservan, pero
+    # quedan fuera del área de impresión (no salen en el PDF de la federación)
+    generado = {ws.title: (ws.max_row, ws.max_column) for ws in wb.worksheets}
     if previo:
         for hoja, celdas_ in previo["extras"].items():
             if hoja not in wb.sheetnames:
@@ -770,10 +839,7 @@ def main():
 
     for ws in wb.worksheets:
         ws.sheet_view.showGridLines = False
-        ws.page_setup.orientation = "landscape" if ws.title != "PRECIOS" else "portrait"
-        ws.page_setup.paperSize = ws.PAPERSIZE_A4
-        ws.sheet_properties.pageSetUpPr.fitToPage = True
-        ws.page_setup.fitToWidth, ws.page_setup.fitToHeight = 1, 0
+        paginar(ws, *generado[ws.title])
     se.freeze_panes = "B5"
     for k, ws in enumerate(wb.worksheets, start=1):  # nombres VBA de las hojas (como los asigna Excel)
         ws.sheet_properties.codeName = f"Sheet{k}"
