@@ -4,7 +4,7 @@
 - Maquetas de camisetas y buzo con los colores de la selección (rojo, azul y blanco),
   a partir de los dibujos de moldes del catálogo, con el escudo en el pecho (respaldo si
   faltan los diseños).
-- Fondo rojo con la cordillera, la gráfica de la indumentaria de juego propuesta.
+- Fondos rojo y azul noche con la cordillera, la gráfica de la indumentaria de juego propuesta.
 - Diseños de juego propuestos (img/disenos_originales/*.webp, png o jpg): fondo transparente,
   recortados a su contenido, la vista frontal por separado y una versión con sombra
   para las láminas rojas (img/disenos/).
@@ -73,11 +73,17 @@ def con_escudo(prenda, escudo, cx, cy, ancho):
     return p
 
 
-def fondo_cordillera(ancho=2667, alto=1500):
-    """Fondo rojo con cerros en capas, como la gráfica de las camisetas propuestas."""
+FONDOS = {
+    # rojo: cierre; azul noche: portada y propuesta gráfica, para que las camisetas rojas contrasten.
+    "fondo_cordillera.jpg": ((215, 25, 42), [((236, 88, 62), 70, 0.50), ((178, 18, 32), 110, 0.60), ((150, 12, 26), 120, 0.74), ((196, 20, 36), 150, 0.86)], (90, 6, 14)),
+    "fondo_cordillera_azul.jpg": ((18, 24, 69), [((44, 64, 150), 80, 0.50), ((28, 40, 108), 120, 0.60), ((12, 16, 53), 140, 0.74), ((34, 50, 125), 150, 0.86)], (6, 8, 30)),
+}
+
+
+def fondo_cordillera(nombre, fondo, capas, oscuro, ancho=2667, alto=1500):
+    """Fondo con cerros en capas, como la gráfica de las camisetas propuestas."""
     random.seed(7)
-    base = Image.new("RGBA", (ancho, alto), (215, 25, 42, 255))
-    capas = [((236, 88, 62), 70, 0.50), ((178, 18, 32), 110, 0.60), ((150, 12, 26), 120, 0.74), ((196, 20, 36), 150, 0.86)]
+    base = Image.new("RGBA", (ancho, alto), fondo + (255,))
     for color, alfa, nivel in capas:
         capa = Image.new("RGBA", (ancho, alto), (0, 0, 0, 0))
         d = ImageDraw.Draw(capa)
@@ -91,10 +97,10 @@ def fondo_cordillera(ancho=2667, alto=1500):
         base.alpha_composite(capa)
     # oscurece hacia la derecha para dar profundidad
     grad = Image.linear_gradient("L").rotate(90).resize((ancho, alto))
-    sombra = Image.new("RGBA", (ancho, alto), (90, 6, 14, 255))
+    sombra = Image.new("RGBA", (ancho, alto), oscuro + (255,))
     sombra.putalpha(grad.point(lambda v: int(v * 0.35)))
     base.alpha_composite(sombra)
-    base.convert("RGB").save(IMG / "fondo_cordillera.jpg", quality=92)
+    base.convert("RGB").save(IMG / nombre, quality=92)
 
 
 def recortar(a):
@@ -159,7 +165,7 @@ def preparar_disenos():
             vista = frente(limpio)
             vista.save(destino / (f.stem + "_frente.png"))
             con_sombra(vista).save(destino / (f.stem + "_frente_sombra.png"))
-        if f.stem == "playa_top_frente":
+        if f.stem in ("playa_top_frente", "playa_top_espalda"):
             con_sombra(limpio).save(destino / (f.stem + "_sombra.png"))
 
 
@@ -172,7 +178,8 @@ def main():
         p.save(IMG / f"maqueta_camiseta_{nombre}.png")
     p = con_escudo(colorear(chaqueta, AZUL, ROJO), escudo, 0.66, 0.30, 0.10)
     p.save(IMG / "maqueta_buzo_azul.png")
-    fondo_cordillera()
+    for nombre, (fondo, capas, oscuro) in FONDOS.items():
+        fondo_cordillera(nombre, fondo, capas, oscuro)
     preparar_disenos()
 
 
