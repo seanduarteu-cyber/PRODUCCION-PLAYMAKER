@@ -195,8 +195,8 @@ async function main() {
   {
     const s = pres.addSlide({ masterName: "ROJO", sectionTitle: "Apertura" });
     if (HAY_DISENOS) {
-      await encajar(s, dis("sinMangas", "_frente"), 6.95, 1.25, 3.4, 4.6, "Camiseta sin mangas");
-      await encajar(s, dis("mangaCorta", "_frente"), 8.75, 1.55, 4.3, 5.1, "Camiseta manga corta");
+      await encajar(s, dis("sinMangas", "_frente_sombra"), 6.85, 1.1, 3.7, 4.95, "Camiseta sin mangas");
+      await encajar(s, dis("mangaCorta", "_frente_sombra"), 8.6, 1.45, 4.6, 5.45, "Camiseta manga corta");
     } else {
       maquetas(s, 7.05, 1.2, 1);
     }
@@ -332,8 +332,8 @@ async function main() {
   {
     const s = pres.addSlide({ masterName: "ROJO", sectionTitle: "Propuesta gráfica" });
     if (HAY_DISENOS) {
-      await encajar(s, dis("topFrente"), 6.6, 1.6, 3.0, 4.3, "Top de playa");
-      await encajar(s, dis("musculosa", "_frente"), 9.1, 1.0, 3.7, 5.4, "Musculosa de playa");
+      await encajar(s, dis("topFrente", "_sombra"), 6.85, 1.55, 3.1, 4.5, "Top de playa");
+      await encajar(s, dis("musculosa", "_frente_sombra"), 9.2, 0.85, 3.95, 5.75, "Musculosa de playa");
     } else {
       maquetas(s, 7.05, 1.2, 1);
     }
@@ -346,7 +346,7 @@ async function main() {
 
   // ================================================================ 8-9. propuesta gráfica: piso y playa
   const tarjetasDiseno = async (s, items, anchos) => {
-    const gap = 0.25, y = 1.9, h = 3.55;
+    const gap = 0.25, y = 1.85, h = 3.3;
     let x = MX;
     for (let i = 0; i < items.length; i++) {
       const [k, t, d] = items[i], w = anchos[i];
@@ -366,8 +366,8 @@ async function main() {
         ["sinMangas", "Femenina de piso", "Camiseta sin mangas, cuello V y diagonal azul sobre el hombro."],
         ["calza", "Calza de juego", "Roja con paneles laterales azules y número en la pierna."],
       ], [a * 0.37, a * 0.37, a * 0.26]);
-      texto(s, "Frente y espalda con nombre y número. El diseño final se ajusta con la Federación antes de producir.", { x: MX, y: 6.3, w: CW, h: 0.35, fontSize: 12, italic: true, color: C.accent3 });
-      s.addNotes("Primera propuesta de juego para las selecciones de piso. La gráfica es la misma en todas las prendas: base roja, la cordillera en el pecho, la bandera con CHI y detalles azules. Las versiones alternativas, azul y blanca, se desarrollan con la misma gráfica.");
+      texto(s, "Estas son las muestras que traemos hoy. Frente y espalda con nombre y número; el diseño final se ajusta con la Federación antes de producir.", { x: MX, y: 6.4, w: CW, h: 0.35, fontSize: 12, italic: true, color: C.accent3 });
+      s.addNotes("Primera propuesta de juego para las selecciones de piso. La gráfica es la misma en todas las prendas: base roja, la cordillera en el pecho, la bandera con CHI y detalles azules. Son las muestras físicas que llevamos a la reunión: pasarlas de mano en mano mientras se muestra la lámina.");
     }
     {
       const s = nueva("CLARO", "Propuesta gráfica", "PRIMERA PROPUESTA GRÁFICA", "Vóleibol playa: la misma identidad en la arena");
@@ -377,7 +377,7 @@ async function main() {
         ["topFrente", "Femenina de vóleibol playa", "Top deportivo con número y bandera al frente."],
         ["topEspalda", "Espalda del top", "Espalda olímpica con la cordillera y la marca."],
       ], [a * 0.44, a * 0.28, a * 0.28]);
-      texto(s, "Rojo, azul y blanco, la cordillera y la bandera: la identidad de Chile en cada prenda.", { x: MX, y: 6.3, w: CW, h: 0.35, fontSize: 12, italic: true, color: C.accent3 });
+      texto(s, "La misma gráfica de piso llevada a la arena: el rojo, la cordillera y la bandera de Chile en cada prenda.", { x: MX, y: 6.4, w: CW, h: 0.35, fontSize: 12, italic: true, color: C.accent3 });
       s.addNotes("Primera propuesta para vóleibol playa. El short masculino y el bikini femenino siguen la misma gráfica y se terminan de definir con la Federación.");
     }
   } else {

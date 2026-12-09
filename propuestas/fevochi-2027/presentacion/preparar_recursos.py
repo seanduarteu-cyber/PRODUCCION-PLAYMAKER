@@ -5,8 +5,9 @@
   a partir de los dibujos de moldes del catálogo, con el escudo en el pecho (respaldo si
   faltan los diseños).
 - Fondo rojo con la cordillera, la gráfica de la indumentaria de juego propuesta.
-- Diseños de juego propuestos (img/disenos_originales/*.png): fondo transparente,
-  recortados a su contenido, y la vista frontal por separado (img/disenos/).
+- Diseños de juego propuestos (img/disenos_originales/*.webp, png o jpg): fondo transparente,
+  recortados a su contenido, la vista frontal por separado y una versión con sombra
+  para las láminas rojas (img/disenos/).
 
 Uso: python3 preparar_recursos.py
 """
@@ -14,7 +15,7 @@ import random
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage
 
 IMG = Path(__file__).resolve().parent / "img"
@@ -96,15 +97,54 @@ def fondo_cordillera(ancho=2667, alto=1500):
     base.convert("RGB").save(IMG / "fondo_cordillera.jpg", quality=92)
 
 
+def recortar(a):
+    out = Image.fromarray(a)
+    caja = out.getchannel("A").getbbox()
+    return out.crop(caja) if caja else out
+
+
 def sin_fondo(im):
     a = np.array(im.convert("RGBA"))
-    claro = a[:, :, :3].min(axis=2) > 238
-    lab, _ = ndimage.label(claro)
-    borde = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
-    a[np.isin(lab, list(borde)), 3] = 0
-    out = Image.fromarray(a)
-    caja = out.getbbox()
-    return out.crop(caja) if caja else out
+    if (a[:, :, 3] < 250).mean() < 0.05:
+        # Sin transparencia: el fondo claro conectado al borde pasa a transparente.
+        claro = a[:, :, :3].min(axis=2) > 238
+        lab, _ = ndimage.label(claro)
+        borde = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+        a[np.isin(lab, list(borde)), 3] = 0
+    # Se respeta la transparencia y se borran las manchas sueltas del render.
+    opaco = a[:, :, 3] > 20
+    lab, n = ndimage.label(opaco)
+    if n:
+        tam = ndimage.sum(opaco, lab, range(1, n + 1))
+        quedan = np.isin(lab, [i + 1 for i, t in enumerate(tam) if t >= 0.02 * tam.max()])
+        a[~ndimage.binary_dilation(quedan, iterations=3), 3] = 0
+    return recortar(a)
+
+
+def frente(im):
+    """Vista de la izquierda (frente) de un render con frente y espalda lado a lado."""
+    a = np.array(im)
+    opaco = a[:, :, 3] > 20
+    lab, n = ndimage.label(opaco)
+    tam = ndimage.sum(opaco, lab, range(1, n + 1))
+    piezas = [i + 1 for i, t in enumerate(tam) if t >= 0.2 * tam.max()]
+    izq = min(piezas, key=lambda i: np.nonzero(lab == i)[1].min())
+    a[~ndimage.binary_dilation(lab == izq, iterations=3), 3] = 0
+    return recortar(a)
+
+
+def con_sombra(im, radio=26, dx=16, dy=24, opacidad=0.5):
+    """Sombra suave para que las prendas rojas se separen del fondo rojo."""
+    pad = radio * 3
+    lienzo = Image.new("RGBA", (im.width + 2 * pad, im.height + 2 * pad), (0, 0, 0, 0))
+    alfa = Image.new("L", lienzo.size, 0)
+    alfa.paste(im.getchannel("A"), (pad + dx, pad + dy))
+    alfa = alfa.filter(ImageFilter.GaussianBlur(radio)).point(lambda v: int(v * opacidad))
+    sombra = Image.new("RGBA", lienzo.size, (12, 16, 53, 0))
+    sombra.putalpha(alfa)
+    lienzo.alpha_composite(sombra)
+    lienzo.alpha_composite(im, (pad, pad))
+    return recortar(np.array(lienzo))
 
 
 def preparar_disenos():
@@ -112,11 +152,15 @@ def preparar_disenos():
     if not origen.exists():
         return
     destino.mkdir(exist_ok=True)
-    for f in sorted(origen.glob("*.png")) + sorted(origen.glob("*.jpg")):
-        im = Image.open(f).convert("RGBA")
-        sin_fondo(im).save(destino / (f.stem + ".png"))
+    for f in sorted(p for p in origen.iterdir() if p.suffix.lower() in (".png", ".jpg", ".webp")):
+        limpio = sin_fondo(Image.open(f).convert("RGBA"))
+        limpio.save(destino / (f.stem + ".png"))
         if f.stem in ("piso_camiseta_manga_corta", "piso_camiseta_sin_mangas", "playa_musculosa", "piso_calza"):
-            sin_fondo(im.crop((0, 0, im.width // 2, im.height))).save(destino / (f.stem + "_frente.png"))
+            vista = frente(limpio)
+            vista.save(destino / (f.stem + "_frente.png"))
+            con_sombra(vista).save(destino / (f.stem + "_frente_sombra.png"))
+        if f.stem == "playa_top_frente":
+            con_sombra(limpio).save(destino / (f.stem + "_sombra.png"))
 
 
 def main():
