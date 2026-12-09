@@ -20,6 +20,7 @@ const React = require("react");
 const ReactDOMServer = require("react-dom/server");
 const sharp = require("sharp");
 const fa = require("react-icons/fa6");
+const md = require("react-icons/md");
 
 const DIR = __dirname;
 const IMG = path.join(DIR, "img");
@@ -118,7 +119,7 @@ async function main() {
     camiseta: fa.FaShirt, tecnico: fa.FaClipboardUser, capas: fa.FaLayerGroup, camara: fa.FaCamera,
     cordillera: fa.FaMountain, grupo: fa.FaPeopleGroup, mano: fa.FaHandshake, mision: fa.FaBullseye, vision: fa.FaEye,
     megafono: fa.FaBullhorn, regla: fa.FaPenRuler, fuego: fa.FaFire, check: fa.FaClipboardCheck, camion: fa.FaTruckFast,
-    mapa: fa.FaMapLocationDot, bandera: fa.FaFlag,
+    mapa: fa.FaMapLocationDot, bandera: fa.FaFlag, calendario: fa.FaCalendarCheck, rugby: md.MdSportsRugby,
   };
   for (const [k, comp] of Object.entries(usar)) ICON[k] = await icono(comp, HEX.blanco);
   const marcaOscura = await balon(HEX.blanco, 0.07, 1000, { left: 0, top: 500, width: 500, height: 500 });
@@ -216,34 +217,69 @@ async function main() {
     s.addNotes("Abrir con la idea central: Playmaker quiere vestir a Chile en cada cancha, con una colección propia de la selección, creada para este momento y fabricada en Chile. Propuesta de trabajo, no una alianza vigente.");
   }
 
-  // ================================================================ 2. misión y visión
+  // ================================================================ 2. quiénes somos: misión y visión
   pres.addSection({ title: "Quiénes somos" });
   {
     const s = nueva("CLARO", "Quiénes somos", "QUIÉNES SOMOS", "Una marca chilena hecha para el deporte");
     const bloques = [
-      [C.accent2, ICON.mision, "Misión", "Diseñar y fabricar en Chile indumentaria deportiva con identidad, pensada para el deporte que cada equipo juega, y acompañarlo desde el primer diseño hasta la última entrega."],
-      [C.accent1, ICON.vision, "Visión", "Ser la marca chilena que viste al deporte nacional: en cada rama, en cada región y en cada selección que represente a Chile."],
+      [C.accent2, ICON.mision, "Misión", "Diseñar y fabricar indumentaria deportiva con dedicación en cada detalle, con la calidad del producto y la experiencia del cliente al centro, y entregas en los plazos acordados.",
+        [[ICON.check, "Calidad en cada prenda"], [ICON.mano, "Atención cercana"], [ICON.calendario, "Entregas a tiempo"]]],
+      [C.accent1, ICON.vision, "Visión", "Ser la marca chilena cercana a todas las ramas y disciplinas deportivas, vestir a nuestras selecciones nacionales y llegar a cada rincón de Chile.",
+        [[ICON.capas, "Todas las disciplinas"], [ICON.bandera, "Nuestras selecciones"], [ICON.mapa, "Cada rincón de Chile"]]],
     ];
     const bw = (CW - 0.3) / 2;
-    bloques.forEach(([col, ic, t, d], i) => {
-      const x = MX + i * (bw + 0.3);
-      tarjeta(s, x, 1.9, bw, 2.75, C.background2, t);
-      circulo(s, x + 0.35, 2.2, 0.75, col, ic, "Ícono " + t);
-      texto(s, t.toUpperCase(), { x: x + 1.3, y: 2.2, w: bw - 1.6, h: 0.75, fontSize: 20, bold: true, charSpacing: 3, color: col, valign: "middle" });
-      texto(s, d, { x: x + 0.35, y: 3.15, w: bw - 0.7, h: 1.4, fontSize: 18, color: C.text1 });
+    bloques.forEach(([col, ic, t, d, pilares], i) => {
+      const x = MX + i * (bw + 0.3), y = 1.85;
+      tarjeta(s, x, y, bw, 3.75, C.background2, t);
+      circulo(s, x + 0.35, y + 0.3, 0.75, col, ic, "Ícono " + t);
+      texto(s, t.toUpperCase(), { x: x + 1.3, y: y + 0.3, w: bw - 1.6, h: 0.75, fontSize: 20, bold: true, charSpacing: 3, color: col, valign: "middle" });
+      texto(s, d, { x: x + 0.35, y: y + 1.2, w: bw - 0.7, h: 1.4, fontSize: 17, color: C.text1 });
+      const pw = (bw - 0.7) / 3;
+      pilares.forEach(([pic, pt], k) => {
+        const px = x + 0.35 + k * pw;
+        circulo(s, px, y + 2.83, 0.5, col, pic, "Ícono " + pt);
+        texto(s, pt, { x: px + 0.6, y: y + 2.78, w: pw - 0.7, h: 0.6, fontSize: 13, bold: true, color: C.text1, valign: "middle" });
+      });
     });
-    const cifras = [["2014", "año de fundación"], ["+100", "instituciones vestidas"], ["104", "moldes en catálogo"], ["8", "líneas deportivas"]];
-    const cw = CW / 4;
-    cifras.forEach(([n, t], i) => {
-      const x = MX + i * cw;
-      texto(s, n, { x, y: 4.95, w: cw - 0.2, h: 0.85, fontFace: THEME.headFontFace, fontSize: 44, bold: true, italic: true, color: C.accent1, valign: "bottom" });
-      texto(s, t, { x, y: 5.85, w: cw - 0.2, h: 0.4, fontSize: 15, color: C.accent3 });
-    });
-    texto(s, "Un club, una familia.", { x: MX, y: 6.3, w: 6, h: 0.4, fontSize: 16, bold: true, italic: true, color: C.accent2 });
-    s.addNotes("Misión y visión redactadas para esta presentación: confirmar o reemplazar por las oficiales de Playmaker. Fundación 2014 según el perfil corporativo; más de 100 instituciones según playmaker.cl; 104 moldes y 8 líneas del catálogo vigente.");
+    texto(s, "2014", { x: MX, y: 5.78, w: 1.75, h: 0.8, fontFace: THEME.headFontFace, fontSize: 44, bold: true, italic: true, color: C.accent1, valign: "middle" });
+    texto(s, "Año en que nace Playmaker", { x: MX + 1.85, y: 5.78, w: 3.6, h: 0.8, fontSize: 16, color: C.accent3, valign: "middle" });
+    texto(s, "Un club, una familia.", { x: W - MX - 4.0, y: 5.78, w: 4.0, h: 0.8, fontSize: 18, bold: true, italic: true, color: C.accent2, align: "right", valign: "middle" });
+    s.addNotes("Misión: trabajo hecho con dedicación, enfocado en la calidad del producto, en la atención y la experiencia del cliente, y en entregar en los plazos acordados. Visión: una marca chilena cercana a todas las ramas y disciplinas, que llegue a vestir a nuestras selecciones y esté presente en cada rincón de Chile. Playmaker nace en 2014.");
   }
 
-  // ================================================================ 3. el desafío
+  // ================================================================ 3. trayectoria
+  {
+    const s = nueva("CLARO", "Quiénes somos", "NUESTRA TRAYECTORIA", "Vestimos a clubes de primer nivel");
+    texto(s, "Somos una marca multidisciplinaria, con alta presencia en ligas profesionales.", { x: MX, y: 1.8, w: CW, h: 0.45, fontSize: 18, color: C.accent3 });
+    const clubes = [
+      ["colo_colo.png", "CSD Colo-Colo", "Todas sus ramas deportivas entre 2022 y 2024, con básquetbol en primera división."],
+      ["universidad_catolica.png", "Universidad Católica", "Hockey, rugby en el Top 10, básquetbol en primera y sus escuelas formativas por tres años."],
+      ["boston_college.jpg", "Boston College", "Vóleibol por varias temporadas, con todas sus series formativas."],
+      ["stade_francais.png", "Stade Français", "Rugby en la Primera Nacional Top 10."],
+      [null, "Old Mackayans", "Rugby en la Primera Nacional Top 10."],
+      ["leones_quilpue.png", "Leones de Quilpué", "Básquetbol en primera división."],
+      ["rangers_talca.png", "Rangers de Talca", "Fútbol profesional."],
+      ["deportes_colina.png", "Deportes Colina", "Fútbol profesional."],
+    ];
+    const gap = 0.25, cw = (CW - 3 * gap) / 4, ch = 2.08, img = 0.82;
+    for (let i = 0; i < clubes.length; i++) {
+      const [f, t, d] = clubes[i];
+      const x = MX + (i % 4) * (cw + gap), y = 2.38 + Math.floor(i / 4) * (ch + 0.2);
+      tarjeta(s, x, y, cw, ch, C.background2, "Club " + t);
+      if (f && f.endsWith(".jpg")) {
+        s.addImage({ path: path.join(IMG, "clubes", f), x: x + 0.22, y: y + 0.2, w: img, h: img, sizing: { type: "cover", w: img, h: img }, rounding: true, objectName: "Foto " + t });
+      } else if (f) {
+        await encajar(s, path.join(IMG, "clubes", f), x + 0.22, y + 0.2, img, img, "Escudo " + t, "middle");
+      } else {
+        circulo(s, x + 0.22, y + 0.2, img, C.accent1, ICON.rugby, "Ícono " + t);
+      }
+      texto(s, t, { x: x + 0.22 + img + 0.18, y: y + 0.2, w: cw - img - 0.6, h: img, fontSize: 15, bold: true, color: C.text1, valign: "middle" });
+      texto(s, d, { x: x + 0.22, y: y + 1.12, w: cw - 0.44, h: 0.9, fontSize: 13, color: C.accent3 });
+    }
+    s.addNotes("Clientes publicados en playmaker.cl. Colo-Colo: todas sus ramas deportivas entre 2022 y 2024. Universidad Católica: hockey, rugby y básquetbol, y todas sus escuelas formativas por tres años consecutivos. Boston College: vóleibol por varias temporadas, con todas sus series formativas. Rugby en la Primera Nacional Top 10: Universidad Católica, Stade Français y Old Mackayans. Básquetbol en primera división: Colo-Colo, Universidad Católica y Leones de Quilpué. Fútbol profesional: Rangers de Talca y Deportes Colina. Falta el escudo de Old Mackayans.");
+  }
+
+  // ================================================================ 4. el desafío
   pres.addSection({ title: "El desafío" });
   {
     const s = nueva("OSCURO", "El desafío", "EL DESAFÍO DE LA FEDERACIÓN", "Una selección que aún no viste su identidad");
@@ -265,65 +301,28 @@ async function main() {
     s.addNotes("Plantear el problema desde la identidad, no desde el precio. Validar con la Federación cómo viven hoy este tema: qué usan las selecciones, quién las viste y qué les gustaría proyectar.");
   }
 
-  // ================================================================ 4. experiencia en vóleibol y caso Copa Boston
-  pres.addSection({ title: "Experiencia y solución" });
-  {
-    const s = nueva("CLARO", "Experiencia y solución", "NUESTRA EXPERIENCIA EN VÓLEIBOL", "Ya conocemos la cancha");
-    const fotos = [
-      ["foto_vina_del_mar.png", "Asociación de Vóleibol Viña del Mar", "Indumentaria en cancha para sus equipos."],
-      ["foto_boston_college.png", "Boston College", "Alianza en series menores."],
-      ["foto_rex_voley.png", "CD Rex Vóley", "Colección de juego y entrenamiento."],
-    ];
-    const izq = 7.3, fw = (izq - 2 * 0.25) / 3;
-    fotos.forEach(([f, t, d], i) => {
-      const x = MX + i * (fw + 0.25);
-      s.addImage({ path: path.join(IMG, f), x, y: 1.95, w: fw, h: 2.9, sizing: { type: "cover", w: fw, h: 2.9 }, objectName: "Foto " + t });
-      texto(s, t, { x, y: 4.97, w: fw, h: 0.6, fontSize: 14, bold: true, color: C.text1 });
-      texto(s, d, { x, y: 5.6, w: fw, h: 0.55, fontSize: 12, color: C.accent3 });
-    });
-    texto(s, "También tenemos alianzas con instituciones como Club Manquehue y Stade Français Rugby.", { x: MX, y: 6.25, w: izq, h: 0.4, fontSize: 13, italic: true, color: C.accent1 });
-    const cx = MX + izq + 0.35, cw = W - MX - cx;
-    tarjeta(s, cx, 1.95, cw, 4.7, C.text2, "Caso Copa Boston");
-    texto(s, "CASO COPA BOSTON 2026", { x: cx + 0.3, y: 2.2, w: cw - 0.6, h: 0.3, fontSize: 12, bold: true, charSpacing: 2, color: C.accent5 });
-    texto(s, "Creamos identidad, no solo camisetas", { x: cx + 0.3, y: 2.52, w: cw - 0.6, h: 0.75, fontFace: THEME.headFontFace, fontSize: 20, bold: true, italic: true, color: C.background1 });
-    const tw = (cw - 0.6 - 2 * 0.12) / 3;
-    [["copa_boston_camiseta.jpg", "Camiseta Copa Boston"], ["copa_boston_cancha.jpg", "Copa Boston en cancha"], ["copa_boston_redes.jpg", "Copa Boston en redes"]].forEach(([f, n], i) => {
-      const x = cx + 0.3 + i * (tw + 0.12);
-      s.addImage({ path: path.join(IMG, f), x, y: 3.38, w: tw, h: 1.45, sizing: { type: "cover", w: tw, h: 1.45 }, objectName: n });
-    });
-    [[ICON.camiseta, "Camiseta exclusiva del torneo"], [ICON.megafono, "Presencia en terreno, con stand"], [ICON.camara, "Contenido para redes"]].forEach(([ic, t], i) => {
-      const y = 5.02 + i * 0.52;
-      circulo(s, cx + 0.3, y, 0.4, C.accent2, ic, "Ícono " + t);
-      texto(s, t, { x: cx + 0.85, y, w: cw - 1.15, h: 0.4, fontSize: 14, color: C.background1, valign: "middle" });
-    });
-    s.addNotes("Foto de la Asociación de Vóleibol Viña del Mar aportada por Playmaker. Boston College y CD Rex Vóley: imágenes y alianzas publicadas en playmaker.cl. Club Manquehue y Stade Français Rugby son alianzas institucionales, no clientes de vóleibol. Copa Boston 2026: diseñamos la camiseta del torneo, tuvimos stand y atención en terreno y contamos el torneo en redes; es el mismo enfoque que proponemos para la selección. Las activaciones futuras quedan sujetas a coordinación, autorización y derechos de imagen.");
-  }
-
   // ================================================================ 5. cómo lo resolvemos
+  pres.addSection({ title: "Solución" });
   {
-    const s = nueva("CLARO", "Experiencia y solución", "CÓMO LO RESOLVEMOS", "Una identidad para toda la selección");
+    const s = nueva("CLARO", "Solución", "CÓMO LO RESOLVEMOS", "Una identidad para toda la selección");
     const sol = [
       [ICON.cordillera, C.accent2, "Una línea gráfica propia", "La cordillera, la bandera y los colores de Chile en cada prenda."],
       [ICON.grupo, C.accent1, "Todas las selecciones", "Piso y playa, adultos y menores: el mismo diseño, adaptado a cada molde y calce."],
-      [ICON.tecnico, C.accent1, "El cuerpo técnico, parte del equipo", "Buzo, poleras y shorts con la misma identidad que sus jugadores."],
-      [ICON.mano, C.accent2, "Un solo partner", "Diseño, muestras, producción y reposición con una sola contraparte."],
+      [ICON.tecnico, C.accent2, "El cuerpo técnico, parte del equipo", "Buzo, poleras y shorts con la misma identidad que sus jugadores."],
     ];
-    const cw = (CW - 3 * 0.25) / 4;
+    const gap = 0.3, cw = (CW - 2 * gap) / 3;
     sol.forEach(([ic, col, t, d], i) => {
-      const x = MX + i * (cw + 0.25), y = 1.9;
-      tarjeta(s, x, y, cw, 3.25, C.background2, "Solución " + t);
-      circulo(s, x + 0.3, y + 0.32, 0.75, col, ic, "Ícono " + t);
-      texto(s, t, { x: x + 0.3, y: y + 1.27, w: cw - 0.6, h: 0.75, fontSize: 17, bold: true, color: C.text1 });
-      texto(s, d, { x: x + 0.3, y: y + 2.02, w: cw - 0.6, h: 1.1, fontSize: 14, color: C.accent3 });
+      const x = MX + i * (cw + gap), y = 1.9;
+      tarjeta(s, x, y, cw, 3.2, C.background2, "Solución " + t);
+      circulo(s, x + 0.35, y + 0.35, 0.8, col, ic, "Ícono " + t);
+      texto(s, t, { x: x + 0.35, y: y + 1.35, w: cw - 0.7, h: 0.66, fontSize: 19, bold: true, color: C.text1 });
+      texto(s, d, { x: x + 0.35, y: y + 2.1, w: cw - 0.7, h: 0.95, fontSize: 16, color: C.accent3 });
     });
-    const comp = [["100%", "de los diseños con muestra física aprobada por la Federación antes de producir"], ["30", "días hábiles como máximo, desde la aprobación de tallas hasta la entrega"], ["5 a 15", "días hábiles para reposiciones, según la cantidad de prendas"]];
-    const kw = CW / 3;
-    comp.forEach(([n, t], i) => {
-      const x = MX + i * kw;
-      texto(s, n, { x, y: 5.4, w: 1.75, h: 0.75, fontFace: THEME.headFontFace, fontSize: 32, bold: true, italic: true, color: C.accent2, valign: "middle" });
-      texto(s, t, { x: x + 1.8, y: 5.4, w: kw - 2.0, h: 0.75, fontSize: 13, color: C.text1, valign: "middle" });
-    });
-    s.addNotes("Cada solución responde a uno de los cuatro desafíos. Plazos de referencia de Playmaker: 30 días hábiles de producción y reposiciones de 5 días hasta 10 prendas, 10 días entre 11 y 20 y 15 días sobre 20; confirmar según temporada y carga de producción.");
+    tarjeta(s, MX, 5.38, CW, 1.25, C.text2, "Muestras aprobadas");
+    circulo(s, MX + 0.35, 5.63, 0.75, C.accent2, ICON.check, "Ícono muestras");
+    texto(s, "100%", { x: MX + 1.35, y: 5.48, w: 2.0, h: 1.05, fontFace: THEME.headFontFace, fontSize: 40, bold: true, italic: true, color: C.background1, valign: "middle" });
+    texto(s, "de los diseños con muestra física aprobada por la Federación antes de producir.", { x: MX + 3.4, y: 5.48, w: CW - 3.7, h: 1.05, fontSize: 18, color: C.background1, valign: "middle" });
+    s.addNotes("Cada solución responde a los desafíos de la lámina anterior. Antes de producir, cada diseño tiene su muestra física aprobada por la Federación; es lo que veremos en la lámina siguiente.");
   }
 
   // ================================================================ 6. primera propuesta gráfica
@@ -358,10 +357,10 @@ async function main() {
   // ================================================================ 7. el equipo y la presencia nacional
   pres.addSection({ title: "El equipo" });
   {
-    const s = nueva("OSCURO", "El equipo", "EL EQUIPO DETRÁS DE CADA PRENDA", "Hechas en Chile, presentes en todo Chile");
-    texto(s, "Somos una empresa chilena de fabricación: diseñamos, cortamos, imprimimos, sublimamos y estampamos en nuestro taller de Santiago, y despachamos a todo Chile.", { x: MX, y: 1.8, w: CW, h: 0.7, fontSize: 16, color: C.accent4 });
+    const s = nueva("OSCURO", "El equipo", "EL EQUIPO DETRÁS DE CADA PRENDA", "Fabricación chilena, presente en todo el territorio nacional");
+    texto(s, "En Playmaker diseñamos, cortamos, imprimimos, sublimamos, confeccionamos y estampamos tus prendas.", { x: MX, y: 2.2, w: CW, h: 0.4, fontSize: 16, color: C.accent4 });
     const pasos = ["Diseño", "Corte", "Impresión", "Sublimación", "Confección", "Estampado", "Entrega"];
-    const paso = CW / pasos.length, d = 0.62, yc = 2.7;
+    const paso = CW / pasos.length, d = 0.6, yc = 2.86;
     s.addShape(pres.shapes.LINE, { x: MX + paso / 2, y: yc + d / 2, w: paso * (pasos.length - 1), h: 0, line: { color: HEX.celeste, width: 1.25 }, objectName: "Línea del proceso" });
     pasos.forEach((p, i) => {
       const cx = MX + paso * i + paso / 2;
@@ -369,22 +368,22 @@ async function main() {
       texto(s, p, { x: cx - paso / 2, y: yc + d + 0.08, w: paso, h: 0.36, align: "center", fontSize: 14, bold: true, color: C.background1 });
     });
     const izq = 7.3;
-    texto(s, "MOLDES PROPIOS POR LÍNEA DEPORTIVA", { x: MX, y: 4.08, w: izq, h: 0.3, fontSize: 12, bold: true, charSpacing: 2, color: C.accent5 });
+    texto(s, "MOLDES PROPIOS POR LÍNEA DEPORTIVA", { x: MX, y: 4.2, w: izq, h: 0.3, fontSize: 12, bold: true, charSpacing: 2, color: C.accent5 });
     const lineas = [["Fútbol", 36], ["Básquetbol", 26], ["Rugby", 15], ["Hockey", 7], ["Entrenamiento", 7], ["Vóleibol", 6], ["Multideporte", 4], ["Running", 3]];
-    const tw = (izq - 3 * 0.15) / 4, th = 1.0;
+    const tw = (izq - 3 * 0.15) / 4, th = 0.95;
     lineas.forEach(([t, n], i) => {
-      const x = MX + (i % 4) * (tw + 0.15), y = 4.5 + Math.floor(i / 4) * (th + 0.15);
+      const x = MX + (i % 4) * (tw + 0.15), y = 4.57 + Math.floor(i / 4) * (th + 0.13);
       const vol = t === "Vóleibol";
       tarjeta(s, x, y, tw, th, vol ? C.accent2 : C.background1, "Línea " + t, vol ? 0 : 90);
-      texto(s, String(n), { x: x + 0.18, y: y + 0.08, w: tw - 0.36, h: 0.5, fontFace: THEME.headFontFace, fontSize: 24, bold: true, italic: true, color: vol ? C.background1 : C.accent4, valign: "middle" });
-      texto(s, t, { x: x + 0.18, y: y + 0.58, w: tw - 0.36, h: 0.32, fontSize: 13, bold: true, color: C.background1 });
+      texto(s, String(n), { x: x + 0.18, y: y + 0.06, w: tw - 0.36, h: 0.48, fontFace: THEME.headFontFace, fontSize: 24, bold: true, italic: true, color: vol ? C.background1 : C.accent4, valign: "middle" });
+      texto(s, t, { x: x + 0.18, y: y + 0.55, w: tw - 0.36, h: 0.32, fontSize: 13, bold: true, color: C.background1 });
     });
     const dx = MX + izq + 0.35, dw = W - MX - dx;
-    tarjeta(s, dx, 4.08, dw, 2.57, C.accent1, "Presencia");
-    circulo(s, dx + 0.3, 4.38, 0.62, C.accent2, ICON.mapa, "Ícono presencia");
-    texto(s, "+100", { x: dx + 1.1, y: 4.33, w: dw - 1.3, h: 0.72, fontFace: THEME.headFontFace, fontSize: 36, bold: true, italic: true, color: C.background1, valign: "middle" });
-    texto(s, "clubes, colegios, asociaciones y equipos vestidos en distintas ramas, con despacho a todo Chile.", { x: dx + 0.3, y: 5.25, w: dw - 0.6, h: 1.2, fontSize: 15, color: C.background1 });
-    s.addNotes("Corte, impresión, sublimación y estampado se hacen en nuestro taller; la confección la hacen talleres que coordinamos. Diseño y moldería propios para cada deporte y calce, revisión de calidad en cada etapa con metas mensuales de reprocesos, una sola contraparte y fechas comprometidas. Los moldes por línea salen del catálogo vigente (104 en total).");
+    tarjeta(s, dx, 4.2, dw, 2.4, C.accent1, "Presencia");
+    circulo(s, dx + 0.3, 4.5, 0.62, C.accent2, ICON.mapa, "Ícono presencia");
+    texto(s, "+100", { x: dx + 1.1, y: 4.45, w: dw - 1.3, h: 0.72, fontFace: THEME.headFontFace, fontSize: 36, bold: true, italic: true, color: C.background1, valign: "middle" });
+    texto(s, "clubes, colegios, asociaciones y equipos vestidos en distintas ramas, con despacho a todo Chile.", { x: dx + 0.3, y: 5.35, w: dw - 0.6, h: 1.2, fontSize: 15, color: C.background1 });
+    s.addNotes("Diseño y moldería propios para cada deporte y calce, revisión de calidad en cada etapa con metas mensuales de reprocesos, una sola contraparte y fechas comprometidas. Los moldes por línea salen del catálogo vigente (104 en total).");
   }
 
   // ================================================================ 8. canje
@@ -443,25 +442,17 @@ async function main() {
   // ================================================================ 10. cierre
   {
     const s = pres.addSlide({ masterName: "ROJO", sectionTitle: "Propuesta 2027-2028" });
-    texto(s, "PRÓXIMOS PASOS", { x: MX + 0.1, y: 0.75, w: 6.0, h: 0.36, fontSize: 14, bold: true, charSpacing: 3, color: C.background1 });
-    texto(s, "Juguemos juntos por Chile", { x: MX + 0.1, y: 1.2, w: 7.0, h: 1.75, fontFace: THEME.headFontFace, fontSize: 50, bold: true, italic: true, color: C.background1 });
-    const pasos = [
-      "Validar cantidades, colores y calendario 2027-2028 de cada selección.",
-      "Ajustar la propuesta gráfica con la Federación y aprobar las muestras.",
-      "Firmar el acuerdo y producir para el primer torneo de 2027.",
-    ];
-    pasos.forEach((t, i) => {
-      const y = 3.3 + i * 0.92;
-      numero(s, MX + 0.1, y, 0.62, C.background1, i + 1, "Próximo paso " + (i + 1), C.accent2);
-      texto(s, t, { x: MX + 0.95, y, w: 6.0, h: 0.62, fontSize: 17, color: C.background1, valign: "middle" });
-    });
-    s.addImage({ path: ESCUDO, x: 8.95, y: 1.35, w: 2.75, h: 2.75 * ESC_R, objectName: "Escudo FEVOCHI" });
-    s.addImage({ path: LOGO_B, x: 9.18, y: 4.15, w: 2.3, h: 0.6, objectName: "Logo Playmaker" });
+    const eh = 1.75, ew = eh / ESC_R, lw = 3.0, lh = lw * 0.26, sep = 0.55;
+    const x0 = (W - (lw + 2 * sep + ew)) / 2;
+    s.addImage({ path: LOGO_B, x: x0, y: 1.25 + (eh - lh) / 2, w: lw, h: lh, objectName: "Logo Playmaker" });
+    s.addShape(pres.shapes.LINE, { x: x0 + lw + sep, y: 1.25, w: 0, h: eh, line: { color: HEX.blanco, width: 1.25 }, objectName: "Separador logos" });
+    s.addImage({ path: ESCUDO, x: x0 + lw + 2 * sep, y: 1.25, w: ew, h: eh, objectName: "Escudo FEVOCHI" });
+    texto(s, "Juguemos juntos por Chile", { x: MX, y: 3.55, w: CW, h: 1.2, fontFace: THEME.headFontFace, fontSize: 60, bold: true, italic: true, color: C.background1, align: "center", valign: "middle" });
     texto(s, [
-      { text: "Sean Duarte, CEO Playmaker", options: { bold: true, breakLine: true } },
+      { text: "Sean Duarte, CEO Playmaker", options: { bold: true, fontSize: 17, breakLine: true } },
       { text: "+56 9 3928 3323  |  sduarte@playmaker.cl  |  playmaker.cl" },
-    ], { x: MX + 0.1, y: 6.35, w: 8.0, h: 0.75, fontSize: 13, color: C.background1 });
-    s.addNotes("Cerrar pidiendo el siguiente paso concreto: una reunión de trabajo para validar cantidades, colores y calendario de cada selección, compatible con los convenios vigentes de la Federación.");
+    ], { x: MX, y: 5.55, w: CW, h: 0.85, fontSize: 15, color: C.background1, align: "center" });
+    s.addNotes("Cerrar pidiendo el siguiente paso concreto: validar cantidades, colores y calendario 2027-2028 de cada selección, ajustar la propuesta gráfica y aprobar las muestras, para firmar y producir para el primer torneo de 2027.");
   }
 
   await pres.writeFile({ fileName: SALIDA });
