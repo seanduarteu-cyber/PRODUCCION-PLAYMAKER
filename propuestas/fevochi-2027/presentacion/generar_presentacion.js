@@ -24,7 +24,11 @@ const md = require("react-icons/md");
 
 const DIR = __dirname;
 const IMG = path.join(DIR, "img");
-const SALIDA = path.join(DIR, "..", "Presentacion_Comercial_FEVOCHI_2027.pptx");
+// ENVIO=1 genera la versión para enviar por correo: sin notas del orador, en la carpeta envio/.
+const ENVIO = process.env.ENVIO === "1";
+const SALIDA = ENVIO
+  ? path.join(DIR, "..", "envio", "Playmaker_FEVOCHI_Presentacion_2027-2028.pptx")
+  : path.join(DIR, "..", "Presentacion_Comercial_FEVOCHI_2027.pptx");
 const SKILL = process.env.PPTX_SKILL || "/root/.claude/skills/synced/bc307280-4611-44d6-aa94-f2bad7ad32ae_766667a6-21fa-41c9-a3ab-adb5c42c724e/pptx";
 const { applyTheme } = require(path.join(SKILL, "scripts", "apply_theme.js"));
 
@@ -106,6 +110,11 @@ async function balon(color, opacidad, px, recorte) {
 
 async function main() {
   const pres = new pptxgen();
+  if (ENVIO) {
+    fs.mkdirSync(path.dirname(SALIDA), { recursive: true });
+    const agregar = pres.addSlide.bind(pres);
+    pres.addSlide = (o) => { const s = agregar(o); s.addNotes = () => s; return s; };
+  }
   pres.layout = "LAYOUT_WIDE"; // 13,333 x 7,5 pulgadas
   pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
   pres.author = "Playmaker SpA";

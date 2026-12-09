@@ -149,7 +149,7 @@ def main():
     paginas.append(f"""<section class="page portada">
   <div class="logos"><img class="pm" src="../_recursos/playmaker_logo_horizontal_blanco.png" alt="Playmaker"><i></i>
     <img class="fev" src="logo_fevochi.png" alt="Federación de Vóleibol de Chile"></div>
-  <div class="kicker">PROPUESTA DE INDUMENTARIA 2027</div>
+  <div class="kicker">PROPUESTA DE INDUMENTARIA 2027-2028</div>
   <h1>Selecciones Nacionales<br>de Vóleibol</h1>
   <p class="sub">Valorización del convenio con la Federación de Vóleibol de Chile: selecciones de piso y playa, masculinas y femeninas, y sus cuerpos técnicos</p>
   <div class="regla"></div>
@@ -169,7 +169,7 @@ def main():
     paginas.append(f"""<section class="page">
   {cab("RESUMEN DEL CONVENIO")}
   <h1>Valorización del convenio</h1>
-  <p class="intro">Playmaker propone vestir a las selecciones nacionales de vóleibol en 2027 con un modelo mixto: los equipos adultos de las cuatro selecciones reciben su indumentaria en canje, y las categorías menores y los cuerpos técnicos la compran a precio federación, con un descuento de {desc_txt} sobre el precio general. Las cantidades corresponden a la proyección de la federación.</p>
+  <p class="intro">Playmaker propone vestir a las selecciones nacionales de vóleibol en las temporadas 2027 y 2028 con un modelo mixto: los equipos adultos de las cuatro selecciones reciben su indumentaria en canje, y las categorías menores y los cuerpos técnicos la compran a precio federación, con un descuento de {desc_txt} sobre el precio general. Las cantidades corresponden a la proyección de la federación y los valores indicados son por temporada.</p>
   <div class="cifras">
     <div><small>PRENDAS</small><b>{num(unidades)}</b><span>en 4 selecciones y 3 cuerpos técnicos</span></div>
     <div><small>VALOR DEL CANJE</small><b>{pesos(canje)}</b><span>equipos adultos, a precio general</span></div>
@@ -200,7 +200,7 @@ def main():
   <p class="intro">Cada prenda tiene un precio general y un precio federación, que es el que paga la federación por las categorías menores y los cuerpos técnicos. Las prendas de los equipos adultos van en canje y se valorizan a precio general.</p>
   <table class="tabla val"><tr><th>PRENDA</th><th class="n">PRECIO GENERAL</th><th class="n">DESCUENTO</th><th class="n">PRECIO FEDERACIÓN</th><th class="n">UNIDADES</th><th class="n">VALOR CANJE</th><th class="n">VALOR FEDERACIÓN</th></tr>{"".join(filas)}</table>
   <p class="leyenda">Precios unitarios en pesos chilenos con IVA incluido.</p>
-  <div class="nota-caja"><b>CONDICIONES DE LA PROPUESTA</b>El canje cubre el 100% de las prendas indicadas para los equipos adultos de las selecciones de piso y playa, masculinas y femeninas. Las categorías menores y los cuerpos técnicos se facturan a precio federación. Las cantidades, colores y diseños se confirman con la federación antes de producir, y el valor final se ajusta a las cantidades confirmadas.</div>
+  <div class="nota-caja"><b>CONDICIONES DE LA PROPUESTA</b>El convenio es por dos temporadas, 2027 y 2028, y los valores indicados corresponden a cada temporada. El canje cubre el 100% de las prendas indicadas para los equipos adultos de las selecciones de piso y playa, masculinas y femeninas. Las categorías menores y los cuerpos técnicos se facturan a precio federación. Las cantidades, colores y diseños se confirman con la federación antes de producir, y el valor final se ajusta a las cantidades confirmadas.</div>
   {pie(3)}
 </section>""")
 
@@ -262,7 +262,7 @@ def main():
     css = (DIR / "estilo_valorizacion.css").read_text(encoding="utf-8")
     HTML.write_text(f"""<!doctype html>
 <!-- Generado por generar_pdf.py desde la planilla de valorización: no editar a mano. -->
-<html lang="es"><head><meta charset="utf-8"><title>Valorización convenio FEVOCHI 2027</title>
+<html lang="es"><head><meta charset="utf-8"><title>Valorización convenio FEVOCHI 2027-2028</title>
 <style>
 {css}</style></head><body>
 {chr(10).join(paginas)}
