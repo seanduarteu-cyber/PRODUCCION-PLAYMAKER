@@ -45,28 +45,29 @@ const THEME = {
 
 // Cifras de la valorización FEVOCHI 2027 (Propuesta_Valorizacion_FEVOCHI_2027.pdf), con IVA.
 const V = {
-  prendas: 3114, personas: 310, canje: 25122800, federacion: 49028680, federacionNeto: 41200571, descuento: 0.15,
+  prendas: 3114, personas: 310, canje: 22848800, federacion: 44928380, federacionNeto: 37754941, descuento: 0.15,
+  publicoCompras: 53412800, // lo que se compra (series menores y cuerpos técnicos), a precio público
   canjeFilas: [ // selección adulta, jugadores, prendas, valor a precio público
-    ["Masculina de piso", 25, 325, 8117500],
-    ["Femenina de piso", 25, 325, 8492500],
-    ["Masculina de vóleibol playa", 12, 156, 4040400],
-    ["Femenina de vóleibol playa", 12, 156, 4472400],
+    ["Masculina de piso", 25, 325, 7742500],
+    ["Femenina de piso", 25, 325, 7817500],
+    ["Masculina de vóleibol playa", 12, 156, 3644400],
+    ["Femenina de vóleibol playa", 12, 156, 3644400],
   ],
   compraFilas: [ // grupo, categorías, personas, prendas, valor a precio federación
-    ["Masculina de piso", "U15, U17, U19 y U21", 80, 720, 15918800],
-    ["Femenina de piso", "U15, U17, U19 y U21", 80, 720, 16598800],
-    ["Masculina de vóleibol playa", "Menores y juveniles", 24, 216, 4938840],
-    ["Femenina de vóleibol playa", "Menores y juveniles", 24, 216, 5428440],
-    ["Cuerpos técnicos", "Piso y playa", 28, 280, 6143800],
+    ["Masculina de piso", "U15, U17, U19 y U21", 80, 720, 15087600],
+    ["Femenina de piso", "U15, U17, U19 y U21", 80, 720, 15223600],
+    ["Masculina de vóleibol playa", "Menores y juveniles", 24, 216, 4444680],
+    ["Femenina de vóleibol playa", "Menores y juveniles", 24, 216, 4444680],
+    ["Cuerpos técnicos", "Piso y playa", 28, 280, 5727820],
   ],
-  precios: [ // prenda, precio público
-    ["Camiseta de juego piso", 28900], ["Short de juego piso", 16900], ["Calza de juego piso", 21900],
-    ["Camiseta de juego playa", 25900], ["Short de juego playa", 23900], ["Bikini de juego playa", 35900],
-    ["Buzo completo (polerón y pantalón)", 52900], ["Polera de entrenamiento", 19900], ["Polera de presentación", 24900],
-    ["Short de presentación", 23900], ["Short o calza de presentación", 22900],
+  precios: [ // prenda, precio público, descuento federación
+    ["Camiseta de juego piso", 24900, 0.15], ["Short de juego piso", 17900, 0.15], ["Calza de juego piso", 18900, 0.15],
+    ["Camiseta de juego playa", 21900, 0.15], ["Short de juego playa", 18900, 0.15], ["Top de juego playa", 23900, 0.15],
+    ["Bikini de juego playa", 16900, 0.15], ["Buzo completo (polerón y pantalón)", 52900, 0.15],
+    ["Polera de entrenamiento", 18900, 0.2], ["Polera de presentación", 23900, 0.15],
+    ["Short de presentación", 20900, 0.15], ["Short o calza de presentación", 20900, 0.15],
   ],
 };
-V.publicoCompras = Math.round(V.federacion / (1 - V.descuento));
 V.beneficio = V.canje + (V.publicoCompras - V.federacion);
 const suma = (filas, i) => filas.reduce((a, f) => a + f[i], 0);
 if (suma(V.canjeFilas, 3) !== V.canje || suma(V.compraFilas, 4) !== V.federacion ||
@@ -457,7 +458,7 @@ async function main() {
   {
     const s = nueva("CLARO", "Propuesta 2027", "PROPUESTA 2027: CANJE", "Los equipos adultos, vestidos en canje");
     texto(s, "CADA JUGADOR Y JUGADORA ADULTA RECIBE", { x: MX, y: 1.9, w: 4.6, h: 0.3, fontSize: 12, bold: true, charSpacing: 2, color: C.accent2 });
-    const kit = [[3, "camisetas de juego"], [3, "shorts, calzas o bikinis de juego"], [1, "buzo completo"], [3, "poleras de entrenamiento"], [3, "poleras de presentación"]];
+    const kit = [[3, "camisetas o tops de juego"], [3, "shorts, calzas o bikinis de juego"], [1, "buzo completo"], [3, "poleras de entrenamiento"], [3, "poleras de presentación"]];
     kit.forEach(([n, t], i) => {
       const y = 2.35 + i * 0.62;
       numero(s, MX, y, 0.48, C.accent1, n, "Kit adulto " + t, null, 15);
@@ -477,9 +478,9 @@ async function main() {
 
   // ================================================================ 13. series menores y cuerpos técnicos
   {
-    const s = nueva("CLARO", "Propuesta 2027", "PROPUESTA 2027: SERIES MENORES Y CUERPOS TÉCNICOS", "A precio federación, con 15% de descuento");
+    const s = nueva("CLARO", "Propuesta 2027", "PROPUESTA 2027: SERIES MENORES Y CUERPOS TÉCNICOS", "A precio federación, desde 15% de descuento");
     const kits = [
-      ["Cada deportista de series menores", "9 prendas", "2 camisetas y 2 shorts, calzas o bikinis de juego, 1 buzo completo, 2 poleras de entrenamiento y 2 de presentación."],
+      ["Cada deportista de series menores", "9 prendas", "2 camisetas o tops y 2 shorts, calzas o bikinis de juego, 1 buzo completo, 2 poleras de entrenamiento y 2 de presentación."],
       ["Cada integrante del cuerpo técnico", "10 prendas", "1 buzo completo, 3 poleras de presentación, 3 poleras de entrenamiento y 3 shorts o calzas de presentación."],
     ];
     kits.forEach(([t, n, d], i) => {
@@ -502,7 +503,7 @@ async function main() {
       ["Total", miles(suma(V.compraFilas, 2)), miles(suma(V.compraFilas, 3)), pesos(V.federacion)].map(tt),
     ], { x: 5.45, y: 1.9, w: W - MX - 5.45, colW: [3.05, 1.15, 1.05, 2.03], rowH: [0.42, 0.6, 0.6, 0.6, 0.6, 0.6, 0.45], fontSize: 14, fontFace: THEME.bodyFontFace, border: { type: "solid", pt: 0.75, color: "D5DAE8" }, valign: "middle", margin: [0.03, 0.12, 0.03, 0.12], objectName: "Tabla series menores y cuerpos técnicos" });
     texto(s, "Valores con IVA incluido (" + pesos(V.federacionNeto) + " neto). En total, el convenio viste a " + V.personas + " deportistas y técnicos con " + miles(V.prendas) + " prendas, y Playmaker aporta " + millones(V.beneficio) + " entre canje y descuento.", { x: MX, y: 6.15, w: CW, h: 0.55, fontSize: 13, italic: true, color: C.accent3 });
-    s.addNotes("Las series menores y los cuerpos técnicos se facturan a precio federación: 15% de descuento sobre el precio público general. Precio por prenda en el anexo. Cantidades, colores y diseños se confirman con la Federación antes de producir y el valor final se ajusta a lo confirmado.");
+    s.addNotes("Las series menores y los cuerpos técnicos se facturan a precio federación: 15% de descuento sobre el precio público general, y 20% en la polera de entrenamiento. Precio por prenda en el anexo. Cantidades, colores y diseños se confirman con la Federación antes de producir y el valor final se ajusta a lo confirmado.");
   }
 
   // ================================================================ 14. cierre
@@ -533,9 +534,9 @@ async function main() {
   pres.addSection({ title: "Anexo" });
   {
     const s = nueva("CLARO", "Anexo", "ANEXO", "Precios por prenda");
-    const filas = V.precios.map(([p, v]) => [p, pesos(v), Math.round(V.descuento * 100) + "%", pesos(Math.round(v * (1 - V.descuento)))]);
+    const filas = V.precios.map(([p, v, d]) => [p, pesos(v), Math.round(d * 100) + "%", pesos(Math.round(v * (1 - d)))]);
     tabla(s, ["Prenda", "Precio público", "Descuento", "Precio federación"], filas, null,
-      { x: MX, y: 1.85, w: CW, colW: [5.53, 2.2, 2.2, 2.2], rowH: 0.37, fontSize: 13, objectName: "Tabla de precios" });
+      { x: MX, y: 1.85, w: CW, colW: [5.53, 2.2, 2.2, 2.2], rowH: 0.34, fontSize: 13, objectName: "Tabla de precios" });
     texto(s, "Precios unitarios en pesos chilenos con IVA incluido. El canje se valoriza a precio público; las series menores y los cuerpos técnicos pagan precio federación.", { x: MX, y: 6.4, w: CW, h: 0.4, fontSize: 12, italic: true, color: C.accent3 });
     s.addNotes("Lámina de respaldo para preguntas. Detalle por categoría en Propuesta_Valorizacion_FEVOCHI_2027.pdf.");
   }

@@ -74,16 +74,20 @@ IVA = 0.19
 # prendas con precio propio, por grupo (el nombre es la llave entre hojas: no cambiarlo en una sola parte)
 PRENDAS = [
     ("LÍNEA DE JUEGO PISO", ["Camiseta de juego piso", "Short de juego piso", "Calza de juego piso"]),
-    ("LÍNEA DE JUEGO PLAYA", ["Camiseta de juego playa", "Short de juego playa", "Bikini de juego playa"]),
+    ("LÍNEA DE JUEGO PLAYA", ["Camiseta de juego playa", "Short de juego playa", "Top de juego playa",
+                              "Bikini de juego playa"]),
     ("ENTRENAMIENTO Y PRESENTACIÓN", ["Buzo completo (polerón y pantalón)", "Polera de entrenamiento",
                                       "Polera de presentación", "Short de presentación",
                                       "Short o calza de presentación"]),
 ]
 # columna de la proyección del cliente -> prenda, según el encabezado y el tipo de selección
-def prenda_de(encabezado, playa):
+# (en la selección femenina de playa, la camiseta de juego es el top)
+def prenda_de(encabezado, playa, femenina=False):
     e = encabezado.upper()
-    if "CAMISETA" in e:
-        return "Camiseta de juego playa" if playa else "Camiseta de juego piso"
+    if "CAMISETA" in e or "TOP" in e.split():
+        if playa:
+            return "Top de juego playa" if femenina else "Camiseta de juego playa"
+        return "Camiseta de juego piso"
     if "CALZA" in e and "SHORT" in e:
         return "Short o calza de presentación"
     if "CALZA" in e:
@@ -141,7 +145,7 @@ def leer_proyeccion():
         if b.upper().startswith("SELECCIÓN"):
             playa = "PLAYA" in b.upper()
             cab = [texto(ws.cell(r + 1, c).value) for c in range(4, 9)]
-            prendas = [prenda_de(h, playa) for h in cab]
+            prendas = [prenda_de(h, playa, "FEMENINA" in b.upper()) for h in cab]
             cats, f = [], r + 2
             while f <= ws.max_row and ws.cell(f, 2).value:
                 items = [(p, *unidades_y_colores(ws.cell(f, 4 + k).value)) for k, p in enumerate(prendas)]
@@ -266,7 +270,7 @@ def main():
     pr = wb.active
     pr.title = "PRECIOS"
     logo(pr, "logo_fevochi.png")
-    encabezado(pr, "PRECIOS POR PRENDA", "Celdas amarillas: precio público general (con IVA) y descuento. El precio "
+    encabezado(pr, "PRECIOS POR PRENDA", "Celdas amarillas: precio general (con IVA) y descuento. El precio "
                                          "federación se calcula solo y se aplica a todas las categorías.")
     celda(pr, "B4", "IVA", f_tot, alinear=izq)
     celda(pr, "C4", previo["iva"] if previo and previo["iva"] is not None else IVA, f_input, "0%", r_input)
@@ -274,7 +278,7 @@ def main():
     celda(pr, "C5", previo["descuento"] if previo and previo["descuento"] is not None else 0, f_input, "0%", r_input)
     celda(pr, "D5", "Se aplica a las prendas que no tienen un descuento propio en la columna DESCUENTO.", f_nota,
           alinear=Alignment(vertical="center"), borde=False)
-    cabecera(pr, 7, 2, ["PRENDA", "PRECIO PÚBLICO GENERAL (CON IVA)", "DESCUENTO FEDERACIÓN",
+    cabecera(pr, 7, 2, ["PRENDA", "PRECIO GENERAL (CON IVA)", "DESCUENTO FEDERACIÓN",
                         "PRECIO FEDERACIÓN (CON IVA)", "PRECIO FEDERACIÓN NETO", "OBSERVACIONES"], alto=36)
     fila_precio = {}
     r = 8

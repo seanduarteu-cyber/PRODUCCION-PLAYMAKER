@@ -19,7 +19,7 @@ DIR = Path(__file__).parent
 PLANILLA = DIR / "Valorizacion_Ropa_Selecciones_FEVOCHI_2027.xlsm"
 HTML = DIR / "valorizacion_fevochi.html"
 PDF = DIR / "Propuesta_Valorizacion_FEVOCHI_2027.pdf"
-FECHA = "Santiago, 23 de noviembre de 2026"
+FECHA = "Santiago, 9 de diciembre de 2026"
 RECALC = Path("/root/.claude/skills/synced/bc307280-4611-44d6-aa94-f2bad7ad32ae_766667a6-21fa-41c9-a3ab-adb5c42c724e/"
               "xlsx/scripts/recalc.py")
 
@@ -139,7 +139,7 @@ def main():
     precios, resumen, total, por_prenda, se, ct = leer(libro())
     unidades, canje, federacion, neto, iva = total[3], total[4], total[5], total[6], total[7]
     descuentos = {round(p["descuento"], 4) for p in precios if p["publico"]}
-    desc_txt = pct(descuentos.pop()) if len(descuentos) == 1 else "variable"
+    desc_txt = pct(min(descuentos)) if len(descuentos) == 1 else f"{pct(min(descuentos))} a {pct(max(descuentos))}"
     publico_pagado = sum(p["publico"] * x["unidades"] for p in precios for x in por_prenda if x["prenda"] == p["prenda"]) \
         - sum(x["canje"] for x in por_prenda)
     beneficio = canje + max(publico_pagado - federacion, 0)
@@ -169,7 +169,7 @@ def main():
     paginas.append(f"""<section class="page">
   {cab("RESUMEN DEL CONVENIO")}
   <h1>Valorización del convenio</h1>
-  <p class="intro">Playmaker propone vestir a las selecciones nacionales de vóleibol en 2027 con un modelo mixto: los equipos adultos de las cuatro selecciones reciben su indumentaria en canje, y las categorías menores y los cuerpos técnicos la compran a precio federación, con un {desc_txt} de descuento sobre el precio público general. Las cantidades corresponden a la proyección de la federación.</p>
+  <p class="intro">Playmaker propone vestir a las selecciones nacionales de vóleibol en 2027 con un modelo mixto: los equipos adultos de las cuatro selecciones reciben su indumentaria en canje, y las categorías menores y los cuerpos técnicos la compran a precio federación, con un descuento de {desc_txt} sobre el precio público general. Las cantidades corresponden a la proyección de la federación.</p>
   <div class="cifras">
     <div><small>PRENDAS</small><b>{num(unidades)}</b><span>en 4 selecciones y 3 cuerpos técnicos</span></div>
     <div><small>VALOR DEL CANJE</small><b>{pesos(canje)}</b><span>equipos adultos, a precio público general</span></div>
