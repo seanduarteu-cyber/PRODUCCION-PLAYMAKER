@@ -6,15 +6,15 @@ Uso:
 Lee Proyeccion_Ropa_Selecciones_FEVOCHI_2027_original.xlsx (hojas SELECCIONES ROPA 2027 y CUERPO TÉCNICO 2027:
 jugadores por categoría y prendas por jugador, con colores escritos junto a la cantidad, p. ej. "2 roja-azul")
 y crea Valorizacion_Ropa_Selecciones_FEVOCHI_2027.xlsm (con macros):
-  - RESUMEN: por selección y categoría, valor total del canje (a precio público general) y valor a precio
+  - RESUMEN: por selección y categoría, valor total del canje (a precio general) y valor a precio
     federación de lo que se paga (con neto e IVA), y lo mismo por prenda.
   - SELECCIONES ROPA 2027 y CUERPO TÉCNICO 2027: una fila por categoría y prenda: unidades por jugador, total de
-    unidades, precio público (valoriza el canje), precio federación, canje (SÍ: 100% de descuento en esa prenda; viene
+    unidades, precio general (valoriza el canje), precio federación, canje (SÍ: 100% de descuento en esa prenda; viene
     marcado en los equipos adultos de todas las selecciones) y valor a pagar.
-  - PRECIOS: por prenda, precio público general, descuento y precio federación (todos con IVA). El descuento
+  - PRECIOS: por prenda, precio general, descuento y precio federación (todos con IVA). El descuento
     general se aplica a las prendas sin descuento propio.
   - RESUMEN NEGOCIO (uso interno): por selección y cuerpo técnico, venta neta, costo de lo vendido y margen, canje
-    (a precio público y a costo) y margen total del negocio, con un supuesto de otros costos (% de la venta) y el
+    (a precio general y a costo) y margen total del negocio, con un supuesto de otros costos (% de la venta) y el
     punto de equilibrio. No va en el PDF de la federación.
   - COSTOS (uso interno): costo unitario y código de inventario por prenda, costo del canje y de lo vendido, venta
     neta y resultado del convenio. No va en el PDF de la federación.
@@ -183,7 +183,7 @@ def leer_previo():
                 previo["costos"][texto(co.cell(r, 2).value)] = (co.cell(r, 3).value, co.cell(r, 4).value)
     pr = wb["PRECIOS"]
     for r in range(8, pr.max_row + 1):
-        if pr.cell(r, 2).value:  # público, descuento propio, observaciones
+        if pr.cell(r, 2).value:  # precio general, descuento propio, observaciones
             previo["precios"][texto(pr.cell(r, 2).value)] = (pr.cell(r, 3).value, pr.cell(r, 4).value,
                                                              pr.cell(r, 7).value)
     previo["iva"], previo["descuento"] = pr["C4"].value, pr["C5"].value
@@ -310,7 +310,7 @@ def main():
     dvp.add("C5")
     dvp.add(f"D8:D{ultima_precio}")
 
-    def precio_de(prenda, col="E"):  # E: precio federación; C: precio público
+    def precio_de(prenda, col="E"):  # E: precio federación; C: precio general
         return (f"N(INDEX(PRECIOS!${col}$8:${col}${ultima_precio},"
                 f"MATCH(\"{prenda}\",PRECIOS!$B$8:$B${ultima_precio},0)))")
 
@@ -319,7 +319,7 @@ def main():
     logo(se, "logo_fevochi.png")
     encabezado(se, "SELECCIONES 2027: ROPA VALORIZADA POR CATEGORÍA",
                "Celdas amarillas: jugadores, unidades por jugador y canje (editables). CANJE SÍ = 100% de descuento en esa "
-               "prenda. El precio público solo valoriza el canje.")
+               "prenda. El precio general solo valoriza el canje.")
     dv_canje = DataValidation(type="list", formula1='"SÍ,NO"', allow_blank=True, errorTitle="Canje",
                               error="Elige SÍ (canje, 100% de descuento) o NO.")
     r = 5
@@ -330,7 +330,7 @@ def main():
         r += 1
         cabecera(se, r, 2, ["CATEGORÍA", "CANTIDAD DE JUGADORES" if "MASCULINA" in titulo else "CANTIDAD DE JUGADORAS",
                             "PRENDA", "COLORES", "UNIDADES POR JUGADOR" if "MASCULINA" in titulo else
-                            "UNIDADES POR JUGADORA", "TOTAL UNIDADES", "PRECIO PÚBLICO",
+                            "UNIDADES POR JUGADORA", "TOTAL UNIDADES", "PRECIO GENERAL",
                             "PRECIO FEDERACIÓN", "CANJE", "VALOR A PAGAR"])
         r += 1
         filas_cat = []
@@ -387,7 +387,7 @@ def main():
     logo(ct, "logo_fevochi_2.png")
     encabezado(ct, "CUERPOS TÉCNICOS 2027: ROPA VALORIZADA",
                "Celdas amarillas: personas, cantidad por técnico y canje (editables). CANJE SÍ = 100% de descuento en esa "
-               "prenda. El precio público solo valoriza el canje.")
+               "prenda. El precio general solo valoriza el canje.")
     dv_canje_ct = DataValidation(type="list", formula1='"SÍ,NO"', allow_blank=True, errorTitle="Canje",
                                  error="Elige SÍ (canje, 100% de descuento) o NO.")
     r = 5
@@ -397,7 +397,7 @@ def main():
         ct.row_dimensions[r].height = 20
         r += 1
         cabecera(ct, r, 2, ["INDUMENTARIA COMPETENCIAS", "PERSONAS", "CANTIDAD POR TÉCNICO", "TOTAL UNIDADES",
-                            "PRECIO PÚBLICO", "PRECIO FEDERACIÓN", "CANJE", "VALOR A PAGAR"])
+                            "PRECIO GENERAL", "PRECIO FEDERACIÓN", "CANJE", "VALOR A PAGAR"])
         r += 1
         f0 = r
         for k, (prenda, unid) in enumerate(items):
@@ -436,9 +436,9 @@ def main():
     rs = wb.create_sheet("RESUMEN", 0)
     logo(rs, "logo_fevochi.png")
     encabezado(rs, "VALORIZACIÓN ROPA SELECCIONES FEVOCHI 2027",
-               "Valores con IVA. El canje (100% de descuento) se valoriza a precio público general; el resto, a precio "
+               "Valores con IVA. El canje (100% de descuento) se valoriza a precio general; el resto, a precio "
                "federación.")
-    cabecera(rs, 5, 2, ["SELECCIÓN", "CATEGORÍA", "JUGADORES O PERSONAS", "TOTAL UNIDADES", "VALOR TOTAL DEL CANJE (PRECIO PÚBLICO)",
+    cabecera(rs, 5, 2, ["SELECCIÓN", "CATEGORÍA", "JUGADORES O PERSONAS", "TOTAL UNIDADES", "VALOR TOTAL DEL CANJE (PRECIO GENERAL)",
                         "VALOR PRECIO FEDERACIÓN", "NETO", "IVA"], alto=36)
     S, T = "'SELECCIONES ROPA 2027'", "'CUERPO TÉCNICO 2027'"
     r = 6
@@ -486,8 +486,8 @@ def main():
     r += 4
     celda(rs, f"B{r}", "VALOR POR PRENDA", f_sec, alinear=Alignment(vertical="center"), borde=False)
     r += 1
-    cabecera(rs, r, 2, ["PRENDA", None, "PRECIO PÚBLICO", "DESCUENTO", "PRECIO FEDERACIÓN",
-                        "TOTAL UNIDADES", "VALOR TOTAL DEL CANJE (PRECIO PÚBLICO)", "VALOR PRECIO FEDERACIÓN"], alto=36)
+    cabecera(rs, r, 2, ["PRENDA", None, "PRECIO GENERAL", "DESCUENTO", "PRECIO FEDERACIÓN",
+                        "TOTAL UNIDADES", "VALOR TOTAL DEL CANJE (PRECIO GENERAL)", "VALOR PRECIO FEDERACIÓN"], alto=36)
     rs.merge_cells(f"B{r}:C{r}")
     r += 1
     p0 = r
@@ -581,7 +581,7 @@ def main():
     celda(co, f"B{r}", "RESULTADO DEL CONVENIO", f_sec, alinear=Alignment(vertical="center"), borde=False)
     r += 1
     resultado = [
-        ("Valor del canje para la federación (precio público, con IVA)", f"=RESUMEN!F{total_general}", f_norm),
+        ("Valor del canje para la federación (precio general, con IVA)", f"=RESUMEN!F{total_general}", f_norm),
         ("Costo real del canje para Playmaker (neto)", f"=H{tc}", f_norm),
         ("Venta a la federación (neto, sin IVA)", f"=K{tc}", f_norm),
         ("Costo de lo vendido (neto)", f"=I{tc}", f_norm),
@@ -613,7 +613,7 @@ def main():
     sn.sheet_properties.tabColor = "C00000"
     logo(sn, "logo_fevochi.png")
     encabezado(sn, "RESUMEN DEL NEGOCIO FEVOCHI 2027: VENTA NETA, COSTOS Y MARGEN TOTAL (USO INTERNO, NO VA EN EL PDF)",
-               "Todo neto, sin IVA, salvo el canje a precio público. Se actualiza solo con lo cargado en las demás hojas "
+               "Todo neto, sin IVA, salvo el canje a precio general. Se actualiza solo con lo cargado en las demás hojas "
                "(precios, jugadores, unidades, canje y costos unitarios de la hoja COSTOS).")
     PCT = '0.0%;-0.0%;"-"'
     otros_txt = "Otros costos del negocio (% de la venta neta: despacho, comisiones, etc.)"
@@ -631,12 +631,12 @@ def main():
               relleno=PatternFill("solid", fgColor=fondo))
         sn.merge_cells(f"{g0}7:{g1}7")
     cabecera(sn, 8, 2, ["LÍNEA", "UNIDADES VENDIDAS", "VENTA NETA", "COSTO DE LO VENDIDO", "MARGEN DE LA VENTA",
-                        "MARGEN % DE LA VENTA", "UNIDADES EN CANJE", "CANJE A PRECIO PÚBLICO (CON IVA)",
+                        "MARGEN % DE LA VENTA", "UNIDADES EN CANJE", "CANJE A PRECIO GENERAL (CON IVA)",
                         "COSTO DEL CANJE", "MARGEN TOTAL", "MARGEN TOTAL % SOBRE VENTA"], alto=40)
     costo_n, costo_d = f"COSTOS!$B${c0}:$B${tc - 1}", f"COSTOS!$D${c0}:$D${tc - 1}"
 
     def suma(hoja, rangos, expr):
-        """SUMPRODUCT de expr (con {p} prenda, {u} unidades, {h} precio público, {c} canje) sobre cada rango."""
+        """SUMPRODUCT de expr (con {p} prenda, {u} unidades, {h} precio general, {c} canje) sobre cada rango."""
         partes = []
         for a, b, cp, cu, ch, cc in rangos:
             rg = {k: f"{hoja}!{col}{a}:{col}{b}" for k, col in (("p", cp), ("u", cu), ("h", ch), ("c", cc))}
@@ -720,7 +720,7 @@ def main():
         ("Otros costos del negocio", f"=E{otros}", True, f_norm),
         ("MARGEN TOTAL DEL NEGOCIO", f"=K{tn}", True, f_gran),
         (None, None, None, None),
-        ("Canje entregado a la federación, a precio público (con IVA)", f"=I{tn}", False, f_norm),
+        ("Canje entregado a la federación, a precio general (con IVA)", f"=I{tn}", False, f_norm),
         ("Costo total a producir (canje y venta)", f"={ev}+J{tn}", False, f_norm),
         ("Unidades a producir (canje y venta)", f"=C{tn}+H{tn}", False, f_norm),
         ("Venta neta necesaria para cubrir el canje y los otros costos (punto de equilibrio, con el margen % actual "

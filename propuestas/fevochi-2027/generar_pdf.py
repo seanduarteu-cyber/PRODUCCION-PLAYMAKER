@@ -169,16 +169,16 @@ def main():
     paginas.append(f"""<section class="page">
   {cab("RESUMEN DEL CONVENIO")}
   <h1>Valorización del convenio</h1>
-  <p class="intro">Playmaker propone vestir a las selecciones nacionales de vóleibol en 2027 con un modelo mixto: los equipos adultos de las cuatro selecciones reciben su indumentaria en canje, y las categorías menores y los cuerpos técnicos la compran a precio federación, con un descuento de {desc_txt} sobre el precio público general. Las cantidades corresponden a la proyección de la federación.</p>
+  <p class="intro">Playmaker propone vestir a las selecciones nacionales de vóleibol en 2027 con un modelo mixto: los equipos adultos de las cuatro selecciones reciben su indumentaria en canje, y las categorías menores y los cuerpos técnicos la compran a precio federación, con un descuento de {desc_txt} sobre el precio general. Las cantidades corresponden a la proyección de la federación.</p>
   <div class="cifras">
     <div><small>PRENDAS</small><b>{num(unidades)}</b><span>en 4 selecciones y 3 cuerpos técnicos</span></div>
-    <div><small>VALOR DEL CANJE</small><b>{pesos(canje)}</b><span>equipos adultos, a precio público general</span></div>
+    <div><small>VALOR DEL CANJE</small><b>{pesos(canje)}</b><span>equipos adultos, a precio general</span></div>
     <div><small>COMPRA FEDERACIÓN</small><b>{pesos(federacion)}</b><span>a precio federación, IVA incluido</span></div>
     <div><small>BENEFICIO TOTAL</small><b>{pesos(beneficio)}</b><span>canje más descuento sobre las compras</span></div>
   </div>
   <h2>VALOR POR SELECCIÓN Y CATEGORÍA</h2>
   <table class="tabla val res"><tr><th>SELECCIÓN</th><th>CATEGORÍA</th><th class="n">JUGADORES</th><th class="n">UNIDADES</th><th class="n">VALOR CANJE</th><th class="n">VALOR FEDERACIÓN</th></tr>{"".join(filas)}</table>
-  <p class="leyenda">Valores en pesos chilenos con IVA incluido. El valor del canje se calcula a precio público general. La compra a precio federación suma {pesos(neto)} neto más {pesos(iva)} de IVA.</p>
+  <p class="leyenda">Valores en pesos chilenos con IVA incluido. El valor del canje se calcula a precio general. La compra a precio federación suma {pesos(neto)} neto más {pesos(iva)} de IVA.</p>
   {pie(2)}
 </section>""")
 
@@ -197,8 +197,8 @@ def main():
     paginas.append(f"""<section class="page">
   {cab("PRECIOS Y VALOR POR PRENDA")}
   <h1>Precios por prenda</h1>
-  <p class="intro">Cada prenda tiene un precio público general y un precio federación, que es el que paga la federación por las categorías menores y los cuerpos técnicos. Las prendas de los equipos adultos van en canje y se valorizan a precio público general.</p>
-  <table class="tabla val"><tr><th>PRENDA</th><th class="n">PRECIO PÚBLICO</th><th class="n">DESCUENTO</th><th class="n">PRECIO FEDERACIÓN</th><th class="n">UNIDADES</th><th class="n">VALOR CANJE</th><th class="n">VALOR FEDERACIÓN</th></tr>{"".join(filas)}</table>
+  <p class="intro">Cada prenda tiene un precio general y un precio federación, que es el que paga la federación por las categorías menores y los cuerpos técnicos. Las prendas de los equipos adultos van en canje y se valorizan a precio general.</p>
+  <table class="tabla val"><tr><th>PRENDA</th><th class="n">PRECIO GENERAL</th><th class="n">DESCUENTO</th><th class="n">PRECIO FEDERACIÓN</th><th class="n">UNIDADES</th><th class="n">VALOR CANJE</th><th class="n">VALOR FEDERACIÓN</th></tr>{"".join(filas)}</table>
   <p class="leyenda">Precios unitarios en pesos chilenos con IVA incluido.</p>
   <div class="nota-caja"><b>CONDICIONES DE LA PROPUESTA</b>El canje cubre el 100% de las prendas indicadas para los equipos adultos de las selecciones de piso y playa, masculinas y femeninas. Las categorías menores y los cuerpos técnicos se facturan a precio federación. Las cantidades, colores y diseños se confirman con la federación antes de producir, y el valor final se ajusta a las cantidades confirmadas.</div>
   {pie(3)}
@@ -214,7 +214,7 @@ def main():
   {cab("DETALLE POR SELECCIÓN")}
   <h1>{titulo.replace("SELECCIÓN", "Selección").replace("MASCULINA", "masculina").replace("FEMENINA", "femenina").replace("PISO", "de piso")}</h1>
   {tabla_detalle(cats, persona)}
-  <p class="leyenda">En las categorías en canje el precio unitario es el precio público general; en las demás, el precio federación. Valores con IVA incluido.</p>
+  <p class="leyenda">En las categorías en canje el precio unitario es el precio general; en las demás, el precio federación. Valores con IVA incluido.</p>
   {pie(n)}
 </section>""")
         n += 1
@@ -225,7 +225,7 @@ def main():
   {cab("DETALLE POR SELECCIÓN")}
   <h1>Selección {nombre} de vóleibol playa</h1>
   {tabla_detalle(cats, persona)}
-  <p class="leyenda">En las categorías en canje el precio unitario es el precio público general; en las demás, el precio federación. Valores con IVA incluido.</p>
+  <p class="leyenda">En las categorías en canje el precio unitario es el precio general; en las demás, el precio federación. Valores con IVA incluido.</p>
   {pie(n)}
 </section>""")
         n += 1
