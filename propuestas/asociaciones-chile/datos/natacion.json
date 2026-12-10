@@ -1,0 +1,281 @@
+[
+ {
+  "nombre": "ASOCIACION DE NATACION ARICA",
+  "direccion": "Edmundo Pérez 121",
+  "comuna": "Arica",
+  "region": "ARICA Y PARINACOTA",
+  "presidente": "German Correa",
+  "correo": "ramapoloacuaticoarica@gmail.com",
+  "telefono": "992070368"
+ },
+ {
+  "nombre": "ASOCIACION DEPORTIVA LOCAL PUERTA DEL SOL",
+  "direccion": "Washigton Muñoz Donoso 7726",
+  "comuna": "Antofagasta",
+  "region": "ANTOFAGASTA",
+  "presidente": "Juan Gonzalez",
+  "correo": "anps.afta@gmail.com",
+  "telefono": "5691392262"
+ },
+ {
+  "nombre": "ASOCIACION DE DEPORTES ACUATICOS DE COQUIMBO",
+  "direccion": "Regimiento buin 915",
+  "comuna": "Coquimbo",
+  "region": "COQUIMBO",
+  "presidente": "Arnaldo Cortes",
+  "correo": "natacioncoquimbo@gmail.com",
+  "telefono": "988976676"
+ },
+ {
+  "nombre": "ASOCIACION DEPORTIVA REGIONAL DEP. ACUATICOS KIPNUS",
+  "direccion": "Av. Estados Unidos 1342",
+  "comuna": "Cerro Navia",
+  "region": "METROPOLITANA",
+  "presidente": "Brigida Oñate",
+  "correo": "contactokipnus@gmail.com",
+  "telefono": "56958979074"
+ },
+ {
+  "nombre": "ASOCIACION AGUAS CLARAS",
+  "direccion": "Los Acantos 1150 Dpto. 301",
+  "comuna": "Vitacura",
+  "region": "METROPOLITANA",
+  "presidente": "Mario Pacheco",
+  "correo": "areda.aguasclaras@gmail.com",
+  "telefono": "56979589903"
+ },
+ {
+  "nombre": "ASOCIACION DEPORTIVA VITACURA",
+  "direccion": "Bicentenario 4063, depto. 141E",
+  "comuna": "Vitacura",
+  "region": "METROPOLITANA",
+  "presidente": "Francisca Navarrete",
+  "correo": "asociacionvitacura@gmail.com",
+  "telefono": "56 9 9519 6536"
+ },
+ {
+  "nombre": "ASOCIACION CHILENA MASTER DE NATACION",
+  "direccion": "EL TATIO 1086",
+  "comuna": "Las Condes",
+  "region": "METROPOLITANA",
+  "presidente": "Giorgio Zoppi",
+  "correo": "info@achmn.cl",
+  "telefono": "56984488218"
+ },
+ {
+  "nombre": "ASOCIACION REGIONAL DE NATACION SANTIAGO UNIDO",
+  "direccion": "Lo Blanco 550",
+  "comuna": "El Bosque",
+  "region": "METROPOLITANA",
+  "presidente": "Patricia Gonzalez",
+  "correo": "natacionstgounido@gmail.com",
+  "telefono": "962637985"
+ },
+ {
+  "nombre": "Asociacion H2O POLO NATACION",
+  "direccion": "Avenida Grecia 2001",
+  "comuna": "Ñuñoa",
+  "region": "METROPOLITANA",
+  "presidente": "Ester Morales",
+  "correo": "directiva.asociacion@gmail.com",
+  "telefono": "988190675"
+ },
+ {
+  "nombre": "ASOCIACION DEPORTIVA REGIONAL MASS",
+  "direccion": "Fatima 312",
+  "comuna": "Maipu",
+  "region": "METROPOLITANA",
+  "presidente": "Maria Veronica Orellana",
+  "correo": "asociacion.mass@gmail.com",
+  "telefono": "569 9163 0504"
+ },
+ {
+  "nombre": "ASOCIACION REGIONAL DE DEPORTES ACUATICOS VALPARAISO",
+  "direccion": "Waddington 414 B 2 Dpto. 33",
+  "comuna": "Valparaiso",
+  "region": "VALPARAISO",
+  "presidente": "Fresia Martinez",
+  "correo": "asoc.reg.dep.acuaticosvalpo@gmail.com",
+  "telefono": "56973385278"
+ },
+ {
+  "nombre": "ASOCIACION DEPORTIVA REGIONAL ACUASEXTA",
+  "direccion": "Camiña 557 Villa Vista Hermosa",
+  "comuna": "Rengo",
+  "region": "O'HIGGINS",
+  "presidente": "Carolina Gomez",
+  "correo": "acuasexta@gmail.com",
+  "telefono": "56 9 9609 8593"
+ },
+ {
+  "nombre": "ASOCIACIÓN DE NATACIÓN DE TALCA",
+  "direccion": "1 oriente 1366",
+  "comuna": "Talca",
+  "region": "MAULE",
+  "presidente": "Romina Medina",
+  "correo": "asociaciondenataciondetalca@gmail.com",
+  "telefono": "993437916"
+ },
+ {
+  "nombre": "ASOCIACIÓN DEPORTIVA REGIONAL ACUÁTICA NAWELCO",
+  "direccion": "LOS CORALES 02060",
+  "comuna": "Temuco",
+  "region": "ARAUCANIA",
+  "presidente": "Claudio Canales",
+  "correo": "asociacionregionalnawelco@gmail.com",
+  "telefono": "998701742"
+ },
+ {
+  "nombre": "ASOCIACION DEPORTIVA REGIONAL TRI ARAUCANIA",
+  "direccion": "HOLANDESA 460 DEPTO 1105",
+  "comuna": "Temuco",
+  "region": "ARAUCANIA",
+  "presidente": "Osvaldo Vasquez",
+  "correo": "triaraucania@gmail.com",
+  "telefono": "942646449"
+ },
+ {
+  "nombre": "ASOCIACION REGIONAL DE NATACION VALDIVIA",
+  "direccion": "PAICAVI 3040",
+  "comuna": "Valdivia",
+  "region": "LOS RIOS",
+  "presidente": "Victor Medina",
+  "correo": "natacionregiondelosrios@gmail.com",
+  "telefono": "56967066620"
+ },
+ {
+  "nombre": "ASOCIACION DEPORTIVA REGIONAL de NATACION LOS LAGOS",
+  "direccion": "Esmeralda 247 A",
+  "comuna": "Castro",
+  "region": "LOS LAGOS",
+  "presidente": "Adriana Bolvaran",
+  "correo": "asociacionnatacionloslagos@gmail.com",
+  "telefono": "996893238"
+ },
+ {
+  "nombre": "ASOCIACION de NATACION PUNTA ARENAS",
+  "direccion": "Santiago Diaz 1167",
+  "comuna": "Punta Arenas",
+  "region": "MAGALLANES",
+  "presidente": "Claudia Molkembuhr",
+  "correo": "natacionmagallanes.asociacion@gmail.com",
+  "telefono": "968470215"
+ },
+ {
+  "nombre": "ASOCIACION DEPORTIVA DE NATACION REGION DE AYSEN",
+  "direccion": "alcalde armando hernandez 186 casa 8",
+  "comuna": "Aysen",
+  "region": "AYSEN",
+  "presidente": "Beatriz Pardo",
+  "correo": "anatacionregiondeaysen@gmail.com",
+  "telefono": "973780548"
+ },
+ {
+  "nombre": "ASOCIACION LOCAL PATAGONIA COYHAIQUE",
+  "direccion": "",
+  "comuna": "Coyhaique",
+  "region": "AYSEN",
+  "presidente": "Camila Golppi",
+  "correo": "asociacionpatagoniacoyhaique@gmail.com",
+  "telefono": "9 9871 1406"
+ },
+ {
+  "nombre": "ASOCIACIÓN DEPORTIVA LOCAL DE NATACIÓN MAWUNKO LOS RÍOS",
+  "direccion": "TTE MERINO LAGO PANGUIPULLI 2830",
+  "comuna": "Valdivia",
+  "region": "LOS RIOS",
+  "presidente": "Juana Luzmira Gomez",
+  "correo": "asociacionmawunkovaldivia@gmail.com",
+  "telefono": "56983532858"
+ },
+ {
+  "nombre": "ASOCIACION DEPORTIVA REGIONAL SUR PONIENTE",
+  "direccion": "avenida la marina 2500",
+  "comuna": "P.a.c.",
+  "region": "METROPOLITANA",
+  "presidente": "Elsa Canales",
+  "correo": "asocsurponiente2022@gmail.com",
+  "telefono": "569 6509 2123"
+ },
+ {
+  "nombre": "ASOCIACION REGIONAL DE NATACION DEL MAULE",
+  "direccion": "29 sur 29 poniente, S/N Lote 1.",
+  "comuna": "Talca",
+  "region": "MAULE",
+  "presidente": "Christian Herrera",
+  "correo": "asociacionregionaldelmaule@gmail.com",
+  "telefono": "995795262"
+ },
+ {
+  "nombre": "ASOCIACION de NATACION del LIBERTADOR BERNARDO O`HIGGINS",
+  "direccion": "Las Petunias 619 Villa Los Abedules",
+  "comuna": "Rengo",
+  "region": "O´HIGGINS",
+  "presidente": "Jose Luis Jara",
+  "correo": "jose.jara.ingenieria@gmail.com",
+  "telefono": "56963026776"
+ },
+ {
+  "nombre": "ASOCIACION de NATACION y AGUAS ABIERTAS ATACAMA",
+  "direccion": "Palavicino Porcile 1072",
+  "comuna": "Copiapo",
+  "region": "ATACAMA",
+  "presidente": "Carlos Villarroel",
+  "correo": "asociacionnatacionatacama@gmail.com",
+  "telefono": "56 9 99175113"
+ },
+ {
+  "nombre": "ASOCIACION de NATACION VILLA ALEMANA",
+  "direccion": "Calle Segunda 475 C-5",
+  "comuna": "Villa Alemana",
+  "region": "VALPARAISO",
+  "presidente": "Rodrigo Henriquez",
+  "correo": "asociacionnatacionvillaalemana@gmail.com",
+  "telefono": "56997768514"
+ },
+ {
+  "nombre": "ASOCIACION DEPORTIVA REGIONAL de NATACION BIO BIO",
+  "direccion": "Av. La Roda 400 Hualpen-Concepcion",
+  "comuna": "Concepcion",
+  "region": "BIO - BIO",
+  "presidente": "Rodrigo Enriquez",
+  "correo": "asociacionnatacionbiobio@gmail.com",
+  "telefono": "56974953930"
+ },
+ {
+  "nombre": "ASOCIACION de DEPORTES ACUATICOS VILLA ALEMANA",
+  "direccion": "Calle Parroquia 356",
+  "comuna": "Villa Alemana",
+  "region": "VALPARAISO",
+  "presidente": "Lugardith Carroza",
+  "correo": "adava.natacion@gmail.com",
+  "telefono": "56 9 97817889"
+ },
+ {
+  "nombre": "ASOCIACION AQUA LSK",
+  "direccion": "Brown Norte 868",
+  "comuna": "Ñuñoa",
+  "region": "METROPOLITANA",
+  "presidente": "Juan Pablo Lopez",
+  "correo": "asociacionaqualsk@gmail.com",
+  "telefono": "56 950 150 954"
+ },
+ {
+  "nombre": "ASOCIACION DEPORTIVA REGIONAL de NATACION LOS RIOS",
+  "direccion": "Vicente Caballero 345",
+  "comuna": "Niebla - Valdivia",
+  "region": "LOS RIOS",
+  "presidente": "Romina Gallardo",
+  "correo": "asocdeportivanatacionlosrios@gmail.com",
+  "telefono": "56992382878"
+ },
+ {
+  "nombre": "ASOCIACION DE DEPORTES ACUATICOS DE COLINA",
+  "direccion": "Avda. Colina 760 - Colina",
+  "comuna": "Colina",
+  "region": "METROPOLITANA",
+  "presidente": "Liliana Pauvif",
+  "correo": "adac.directorio@gmail.com",
+  "telefono": "569 86625498"
+ }
+]
