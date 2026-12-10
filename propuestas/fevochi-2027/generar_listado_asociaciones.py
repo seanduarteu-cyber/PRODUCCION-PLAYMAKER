@@ -23,7 +23,7 @@ PDF = "Listado FEVOCHI 2021"
 ASOCIACIONES = [
     ("Arica", "Arica y Parinacota", "Asociación de Voleibol Arica", "Daniel Silva Ortiz", ["930781524", "941406316"],
      ["asociaciondevoleibolarica@outlook.cl", "daniel.silva@outlook.cl"], WEB,
-     "La página web escribe el correo como asociaciondevoliebolarica@outlook.cl."),
+     "La página web escribe el primer correo con un error de tipeo (voliebol en vez de voleibol)."),
     ("Iquique", "Tarapacá", "Asociación de Voleibol de Iquique", "Carlos Segovia", ["944567535"],
      ["carlossegoviaiqq0@gmail.com", "luispatricio39@gmail.com"], WEB,
      "En 2021 el contacto era Luis Carvajal Veliz."),
