@@ -63,6 +63,27 @@ FICHAS = [
       ("Espalda", "Número azul sobre la franja."),
       ("Short", "Azul con doble franja lateral blanca."),
       ("Aplicaciones", "Santander en rojo e isotipo Playmaker al pecho.")]),
+    ("Balonmano", "25_balonmano_local", "Balonmano, camiseta local",
+     "Camiseta reforzada azul con detalles amarillos y short blanco, hombres y mujeres",
+     [("Cuerpo", "Azul UC con trama diagonal sublimada, cuello en V con ribete amarillo y costados blancos."),
+      ("Construcción", "Calce ajustado y costuras reforzadas en hombros y sisas, para resistir agarres."),
+      ("Número", "Al frente y en la espalda, como exige el reglamento de balonmano."),
+      ("Short", "Blanco con franja lateral azul, sigla UC e isotipo Playmaker."),
+      ("Aplicaciones", "Sigla UC e isotipo Playmaker al pecho, Santander al centro.")]),
+    ("Balonmano", "26_balonmano_visita", "Balonmano, camiseta visita",
+     "Camiseta reforzada blanca con franja azul y short azul, hombres y mujeres",
+     [("Cuerpo", "Blanco con franja azul al pecho, cuello en V azul y costados azules."),
+      ("Construcción", "Calce ajustado y costuras reforzadas en hombros y sisas, para resistir agarres."),
+      ("Número", "Azul, al frente y en la espalda."),
+      ("Short", "Azul con franja lateral amarilla."),
+      ("Aplicaciones", "Santander en rojo e isotipo Playmaker al pecho.")]),
+    ("Balonmano", "27_balonmano_arquero", "Balonmano, arquero",
+     "Polera manga larga y pantalón largo, en dos colores distintos a los del equipo",
+     [("Colores", "Versión amarilla y versión gris grafito, para no coincidir con el equipo ni con el rival."),
+      ("Polera", "Manga larga con puño elasticado."),
+      ("Pantalón", "Largo, con cintura elasticada y cordón."),
+      ("Espalda", "Número en azul."),
+      ("Aplicaciones", "Sigla UC, Santander e isotipo Playmaker al pecho.")]),
     ("Hockey césped", "06_hockey_mujeres_azul", "Hockey césped mujeres, versión azul",
      "Polera sin mangas, falda con short interior y medias azules",
      [("Cuerpo", "Franja blanca al pecho y paneles laterales microperforados con vivo amarillo."),
@@ -401,8 +422,12 @@ def cab(izq, der):
 
 def construir(completa=False):
     d = Doc()
-    secciones = list(dict.fromkeys(s for s, *_ in FICHAS))
-    codigos = {f[1]: f"UC-{i:02d}" for i, f in enumerate(FICHAS, 1)}
+    fichas = [f for f in FICHAS if (IMG / f"{f[1]}.jpg").exists()]
+    faltan = [f[1] for f in FICHAS if f not in fichas]
+    if faltan:
+        print("Sin render todavía, quedan fuera:", ", ".join(faltan))
+    secciones = list(dict.fromkeys(s for s, *_ in fichas))
+    codigos = {f[1]: f"UC-{i:02d}" for i, f in enumerate(fichas, 1)}
 
     # 1. portada
     foto = (DIR / "img" / "portada.jpg").as_uri()  # panel de detalle del render 01 (x 1090 a 1536)
@@ -430,7 +455,7 @@ def construir(completa=False):
                           "isotipo Playmaker en todas las prendas."),
             ("Impresión", "Sublimación total en las prendas de juego: el diseño no se despega, no se agrieta "
                           "ni pierde color con el uso o el lavado."),
-            ("Tallaje", "Curva completa de XS a 4XL, con moldes de hombre y de mujer según la prenda."),
+            ("Tallaje", "Curva completa de XXS a XXXXL, con moldes de hombre y de mujer según la prenda."),
             ("Producción", "Fabricación en planta propia en Santiago, con control directo de diseño, "
                            "sublimación, corte y confección."),
             ("Compra", "Preventa en línea por selección, con plazos de entrega definidos desde el inicio.")]
@@ -442,7 +467,7 @@ def construir(completa=False):
       <div class="dos">
         <div>
           <p>Playmaker presenta la propuesta gráfica de indumentaria para las selecciones deportivas de la
-          Pontificia Universidad Católica de Chile, temporada 2027. El documento reúne {len(FICHAS)} diseños para
+          Pontificia Universidad Católica de Chile, temporada 2027. El documento reúne {len(fichas)} diseños para
           {len(secciones) - 1} disciplinas y la línea de presentación y abrigo, desarrollados sobre la identidad
           visual de la universidad: azul, blanco y amarillo, con el auspicio de Santander.</p>
           <p>Cada diseño se presenta en su ficha, con vista frontal, espalda y detalles.{TXT_COMERCIAL if completa else ""}</p>
@@ -463,7 +488,7 @@ def construir(completa=False):
     pag = 4  # portada, sobre la propuesta y catálogo; luego las fichas
     for s in secciones:
         items = ""
-        for sec, img, tit, *_ in FICHAS:
+        for sec, img, tit, *_ in fichas:
             if sec != s:
                 continue
             pag_ficha[img] = pag
@@ -474,13 +499,13 @@ def construir(completa=False):
     pag_modelo = pag
     d.pagina(f"""{cab('Sección 02', 'Índice de la colección')}
       <h1>Colección UC 2027</h1>
-      <div class="bajada">{len(FICHAS)} diseños en {len(secciones)} líneas. Cada uno tiene su ficha en las
+      <div class="bajada">{len(fichas)} diseños en {len(secciones)} líneas. Cada uno tiene su ficha en las
       páginas siguientes{f"; el modelo de trabajo parte en la página {pag_modelo:02d}" if completa else ""}.</div>
       <div class="cols">{grupos}</div>""")
 
     # 4. fichas, en el orden del índice
     for s in secciones:
-        for sec, img, tit, baj, specs in (f for f in FICHAS if f[0] == s):
+        for sec, img, tit, baj, specs in (f for f in fichas if f[0] == s):
             ruta = IMG / f"{img}.jpg"
             w, h = Image.open(ruta).size
             orient = "h" if w >= h else "v"
@@ -491,7 +516,7 @@ def construir(completa=False):
               <div class="bajada">{e(baj)}</div>
               <div class="ficha {orient}">
                 <div class="render"><img src="{ruta.as_uri()}"></div>
-                <div class="specs"><div class="tallas"><span class="etq">Tallas</span><span>XS a 4XL</span></div>{sp}</div>
+                <div class="specs"><div class="tallas"><span class="etq">Tallas</span><span>XXS a XXXXL</span></div>{sp}</div>
               </div>""")
 
     if not completa:  # cierre del catálogo, sin detalle comercial
