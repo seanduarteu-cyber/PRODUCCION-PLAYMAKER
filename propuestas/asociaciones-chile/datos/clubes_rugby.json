@@ -1,0 +1,112 @@
+{
+ "_fuente": "rugbychile.cl/clubes/listado-de-clubes (listados por región, sin contactos). Se omiten los colegios.",
+ "Arica y Parinacota": [
+  ["Amigos del Rugby Arica RC", "Arica", "", "Asociación de Rugby de Arica"],
+  ["Búfalo's Arica", "Arica", "También con rama femenina.", "Asociación de Rugby de Arica"],
+  ["Junior's Old Boys (JOBS)", "Arica", "También con rama femenina.", "Asociación de Rugby de Arica"],
+  ["Llaretas RC", "Arica", "También con rama femenina.", "Asociación de Rugby de Arica"],
+  ["Old Red (Arica)", "Arica", "", "Asociación de Rugby de Arica"],
+  ["Universidad de Tarapacá de Arica", "Arica", "Sin personalidad jurídica; no reconocido por la asociación.", ""]
+ ],
+ "Antofagasta": [
+  ["Old Lions RC", "Antofagasta", ""], ["Águilas RC", "Antofagasta", ""], ["Antapacay", "Antofagasta", ""],
+  ["Instituto Chileno Norteamericano", "Antofagasta", ""], ["Garumas Rugby Femenino", "Antofagasta", ""],
+  ["AIS Rugby", "Antofagasta", ""], ["A.B.S. Rugby", "Antofagasta", ""],
+  ["Universidad Católica del Norte", "Antofagasta", ""], ["Universidad de Antofagasta", "Antofagasta", ""],
+  ["Lagartos RC", "Antofagasta", ""], ["Vikingos RC", "Antofagasta", ""], ["Cuervos RC", "Antofagasta", ""],
+  ["Caballeros Chañares RC", "", ""], ["Pitbulls RC", "", ""]
+ ],
+ "Atacama": [
+  ["Jaguares RC", "Diego de Almagro", ""], ["Unión Rugby Copiapó", "Copiapó", ""]
+ ],
+ "Coquimbo": [
+  ["San Bartolomé", "La Serena", ""], ["Seminario Conciliar", "La Serena", ""], ["Carneros RC", "La Serena", ""],
+  ["Changos", "La Serena", ""], ["Grecos RC", "La Serena", ""], ["Universidad de La Serena", "La Serena", ""],
+  ["Universidad Católica del Norte", "Coquimbo", ""], ["Universidad Santo Tomás", "La Serena", ""],
+  ["Universidad Pedro de Valdivia", "La Serena", ""], ["INACAP La Serena", "La Serena", ""], ["Goliath RC", "Ovalle", ""]
+ ],
+ "Valparaíso": [
+  ["San Felipe Rugby Club", "San Felipe", ""], ["Viña Rugby Club", "Viña del Mar", ""],
+  ["Old Mackayans RFC", "Viña del Mar", ""], ["Universidad Técnica Federico Santa María Rugby", "Valparaíso", ""],
+  ["Tercer Tiempo", "Quilpué", ""], ["Sporting RC", "Viña del Mar", ""], ["Toros RC", "Quillota", ""],
+  ["Old Navy RC", "Viña del Mar", ""], ["Villa Alemana Rugby Club (VARC)", "Villa Alemana", ""],
+  ["Tritones Duoc RC", "Viña del Mar", ""], ["Halcones RC", "Los Andes", ""], ["Obreros RC", "San Esteban", ""],
+  ["INACAP Valparaíso", "Valparaíso", ""], ["Sede USM José Miguel Carrera RC", "Viña del Mar", ""],
+  ["Old Sede RC", "Viña del Mar", ""], ["Old Lions RC", "Viña del Mar", ""], ["Costa del Sol RC", "Viña del Mar (Reñaca)", ""],
+  ["Deportiva del Valle RC", "Limache", ""], ["Casablanca RC", "Casablanca", ""],
+  ["Pontificia Universidad Católica de Valparaíso", "Valparaíso", ""],
+  ["Universidad Adolfo Ibáñez Rugby", "Viña del Mar", ""], ["Universidad de Viña del Mar Rugby", "Viña del Mar", ""],
+  ["Universidad Santo Tomás Rugby", "Viña del Mar", ""], ["Universidad de Valparaíso Rugby", "Valparaíso", ""],
+  ["Universidad de Playa Ancha Rugby", "Valparaíso", ""], ["Old Sharks RC", "Valparaíso", ""],
+  ["Universidad Andrés Bello Rugby", "Viña del Mar", ""], ["Rugby Club de la Costa", "San Antonio", ""],
+  ["Tralkanes Rugby Club", "Llay Llay", ""], ["Zorros", "Hijuelas", ""]
+ ],
+ "Metropolitana": [
+  ["Arica Rugby Club (ARC)", "Santiago", "Rugbistas ariqueños residentes en Santiago."], ["Gauchos RC", "Santiago", ""],
+  ["Santa María Rugby Club", "Santiago", "Ex alumnos de la Universidad Federico Santa María."],
+  ["Newland Old Boys (NOBS)", "Santiago", ""], ["Club de Rugby Francisco Bilbao", "Santiago", ""],
+  ["Old Lions Rugby Club", "Las Condes", "Ex alumnos de Trewhela's School."], ["Antumapu", "Santiago", ""],
+  ["Alywen Rugby", "Puente Alto", "Protectora de la Infancia."], ["Maccabi Rugby", "Santiago", ""],
+  ["Cóndores de Manquehue", "Santiago", ""], ["Prince of Wales Country Club", "Santiago", ""],
+  ["Dunalastair Old Boys", "Santiago", ""], ["Craighouse Old Boys", "Santiago", ""], ["UTEM", "Santiago", ""],
+  ["Old Grangonian Club", "Santiago", ""], ["The Grange School Old Boys", "Santiago", ""],
+  ["Stade Français", "Santiago", ""], ["Alumni RC", "Santiago", ""],
+  ["Diablos (Ingeniería Universidad de Chile)", "Santiago", ""], ["Old Georgian's", "Santiago", ""],
+  ["Universidad Central", "Santiago", ""], ["Universidad Santo Tomás Rugby Club", "Santiago", ""],
+  ["Universidad Católica", "Santiago", ""], ["Old Reds", "Santiago", ""], ["Universidad Diego Portales", "Santiago", ""],
+  ["Universidad de Las Américas", "Santiago", ""], ["Trapiales Rugby Club", "Santiago", ""], ["Old Green RC", "Santiago", ""],
+  ["URMA Unión de Rugby del Maipo", "Paine y Buin", ""], ["Pucará Rugby Club", "San Bernardo", ""],
+  ["Universidad de Chile", "Santiago", ""], ["Jabalí Rugby Club", "Santiago", ""], ["Bilbao Rugby", "Santiago", ""],
+  ["CRIN Club de Rugby Instituto Nacional", "Santiago", "Juvenil."], ["Feynahuel RC", "Santiago", ""],
+  ["Toros de Colina RC", "Colina", ""], ["Matatoa RC", "Santiago", ""], ["Rugby USACH", "Estación Central", ""],
+  ["Old Locks (Wenlock)", "Santiago", ""], ["Lacares RC", "Santiago", ""], ["Oldham Rugby Club", "Santiago", ""],
+  ["Monte Tabor Rugby Club", "Santiago", ""], ["Club de Rugby Cachañas", "Santiago", ""],
+  ["Escuela Militar (Águilas)", "Santiago", ""], ["Escuela de Aviación (Buitres RC)", "Santiago", ""]
+ ],
+ "O'Higgins": [
+  ["Polo Sporting Club", "Machalí", ""], ["Maristas Rancagua Rugby Club", "Rancagua", "", "", "www.maristasrugbyclub.cl"],
+  ["Rugby ELIC", "San Fernando", "Ex Liceo de Hombres."], ["Potros San Fernando RC", "San Fernando", ""],
+  ["Lagartos", "Rengo", ""], ["New Nulls Rugby Club", "Rancagua", ""]
+ ],
+ "Maule": [
+  ["Club de Rugby Weichafe de Linares", "Linares", ""], ["Club de Rugby Universidad de Talca", "Talca", ""],
+  ["Club Deportivo Universidad Católica del Maule", "Talca", ""], ["Club de Rugby Old Gergel", "", ""],
+  ["Club de Rugby Old Thunders", "", ""], ["Club de Rugby Curicó", "Curicó", ""],
+  ["Club de Rugby Osos de Talca", "Talca", ""], ["Club de Rugby Albatros-Lobos de Constitución", "Constitución", ""],
+  ["Club de Rugby Los Espinos de Cauquenes", "Cauquenes", ""], ["Broncos de la Universidad Autónoma", "Talca", ""],
+  ["Club de Rugby Caimanes de Licantén", "Licantén", ""], ["Instituto Profesional La Araucana sede Curicó", "Curicó", ""],
+  ["INACAP sede Talca", "Talca", ""], ["Club de Rugby Escorpiones de Alupenhue", "", ""],
+  ["Club de Rugby Pangui (Pumas) de San Clemente", "San Clemente", ""]
+ ],
+ "Ñuble": [
+  ["Tornados", "San Carlos", ""], ["CR Pangue", "Chillán", ""], ["Águilas", "Chillán", ""], ["Canguros", "Chillán", ""],
+  ["Palkun", "Chillán", ""], ["INACAP Chillán", "Chillán", ""], ["Kawell RC", "Bulnes", ""]
+ ],
+ "Biobío": [
+  ["Universidad de Concepción", "Concepción", ""], ["Universidad del Biobío (Los Toros)", "Concepción", ""],
+  ["Universidad San Sebastián", "Concepción", ""], ["Los Troncos", "Concepción", ""], ["Rugby Pitbull's", "Concepción", ""],
+  ["Old Johns", "Concepción", ""], ["Potros Rugby Hualqui", "Hualqui", ""], ["Old Saxons", "Concepción", ""],
+  ["Mineros RC", "Lota", ""], ["Tiburones", "Talcahuano", ""], ["INACAP Concepción", "Concepción", ""],
+  ["Los Robles", "Lebu", ""], ["Callaquén", "Los Ángeles", ""], ["Crula", "Los Ángeles", ""], ["Ankaman RC", "Mulchén", ""]
+ ],
+ "La Araucanía": [
+  ["Temuco Rugby Club", "Temuco", ""], ["Rucamanque RC", "Temuco", ""], ["Trewa Weichafe", "Temuco", ""],
+  ["Universidad de La Frontera", "Temuco", ""], ["Calafate Rugby Club", "Temuco", ""], ["Newechen UC Temuco", "Temuco", ""],
+  ["Toros INACAP", "Temuco", ""], ["Cóndor Rugby Club", "Temuco", ""], ["Ketrafe Rugby Club", "Labranza", ""],
+  ["Kuraka Rugby Club", "Curacautín", ""]
+ ],
+ "Los Ríos": [
+  ["Robles Rugby Club", "Valdivia", ""], ["Galeones Rugby", "Valdivia", ""], ["UACh (Universidad Austral de Chile)", "Valdivia", ""],
+  ["Weichafe", "Paillaco", ""], ["Potros Rugby Club", "Río Bueno", ""], ["Rinos Rugby Club", "Los Lagos", ""]
+ ],
+ "Los Lagos": [
+  ["Unión Rugby Osorno (URO)", "Osorno", "Reúne a los antiguos clubes Baguales y Búfalos."]
+ ],
+ "Aysén": [
+  ["Coyhaique RC", "Coyhaique", ""], ["Quelequen RC", "Coyhaique", ""], ["Dragoncitos RC", "Coyhaique", ""]
+ ],
+ "Magallanes": [
+  ["Shenu Rugby Club", "Punta Arenas", ""], ["Universidad de Magallanes", "Punta Arenas", ""],
+  ["Albatros INACAP", "Punta Arenas", ""]
+ ]
+}
