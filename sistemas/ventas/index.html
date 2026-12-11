@@ -1471,6 +1471,9 @@ const DEFAULT_VENDEDORES = ["Javiera D'Orival","Sean Duarte","Silvia Urbina","An
 // Vendedores que salieron de Playmaker: se ocultan del login y de nuevos
 // pedidos, pero sus ventas históricas se conservan intactas.
 const VENDEDORES_RETIRADOS = ["Alvaro Mart\u00ednez","Florencia Boicet"];
+// Vendedores con usuario Playmaker: los usuarios activos de Planificación con el perfil «Vendedor (Ventas)». Así un
+// vendedor nuevo aparece solo en todos los computadores (antes había que agregarlo a mano en cada navegador).
+var VENDEDORES_PLAN = (function(){ try{ const l = JSON.parse(localStorage.getItem("pmk_vendedores_plan") || "[]"); return Array.isArray(l) ? l.filter(x => typeof x === "string" && x.trim()) : []; }catch(e){ return []; } })();
 const DEFAULT_DISENADORES = ["Jos\u00e9 Galdames","Gonz\u00e1lo"];
 
 // Compara nombres ignorando mayúsculas, tildes y espacios de más
@@ -1479,7 +1482,7 @@ function normNombre(s){
     .normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ");
 }
 
-function getVendedores(){
+function getVendedores(soloLocales){
   let lista=[];
   try{
     const saved=localStorage.getItem("pmk_vendedores");
@@ -1492,6 +1495,9 @@ function getVendedores(){
   // La lista base siempre está presente: vive en cada navegador, así que
   // una copia desactualizada dejaba gente sin poder entrar al sistema.
   DEFAULT_VENDEDORES.forEach(v=>{
+    if(!lista.some(x=>normNombre(x)===normNombre(v)))lista.push(v);
+  });
+  if(!soloLocales)VENDEDORES_PLAN.forEach(v=>{
     if(!lista.some(x=>normNombre(x)===normNombre(v)))lista.push(v);
   });
   // Vendedores retirados: se filtran siempre, aunque un navegador los
@@ -1534,13 +1540,15 @@ function renderGestorLista(tipo){
   const esGer = (sessionStorage.getItem("pmk_rol")||"vendedor")==="gerencia";
   // Solo los vendedores (no gerencia) usan clave por tabla
   const usaClave = (nombre)=> tipo==="vend" && !esGerencia(nombre);
+  // vendedor que solo viene de Planificación (no está en la lista de este navegador ni en la base)
+  const desdePlan = (nombre)=> tipo==="vend" && VENDEDORES_PLAN.some(v=>normNombre(v)===normNombre(nombre)) && !getVendedores(true).some(v=>normNombre(v)===normNombre(nombre));
   document.getElementById(bodyId).innerHTML=`
     <div style="margin-bottom:12px">
       ${list.map((item,i)=>`
         <div style="display:flex;align-items:center;gap:8px;padding:8px;border-bottom:1px solid #F3F4F6">
-          <span style="flex:1;font-size:13px">${item}</span>
-          ${(tipo==="vend" && esGer && usaClave(item)) ? `<button class="btn btn-ghost btn-sm" onclick="resetearClave('${item.replace(/'/g,"\\'")}')" title="Restablecer clave a 1234">🔑 Resetear</button>` : ""}
-          <button class="btn btn-danger btn-sm" onclick="eliminarPersona('${tipo}',${i})">&#215;</button>
+          <span style="flex:1;font-size:13px">${item}${desdePlan(item) ? ' <span class="tag" title="Tiene el perfil «Vendedor (Ventas)» en Planificación">Usuario Playmaker</span>' : ""}</span>
+          ${(tipo==="vend" && esGer && usaClave(item) && !desdePlan(item)) ? `<button class="btn btn-ghost btn-sm" onclick="resetearClave('${item.replace(/'/g,"\\'")}')" title="Restablecer clave a 1234">🔑 Resetear</button>` : ""}
+          ${desdePlan(item) ? `<span style="font-size:11px;color:#9CA3AF" title="Para quitarlo, quítale el perfil «Vendedor (Ventas)» en Planificación › Usuarios">en Planificación</span>` : `<button class="btn btn-danger btn-sm" onclick="eliminarPersona('${tipo}',${i})">&#215;</button>`}
         </div>`).join("")}
     </div>
     <div style="display:flex;gap:8px;margin-bottom:16px">
@@ -1596,17 +1604,18 @@ function agregarPersona(tipo){
   if(!val)return;
   const list=tipo==="vend"?getVendedores():getDisenadores();
   if(list.some(x=>x.toLowerCase()===val.toLowerCase())){alert("Ya existe en la lista");return;}
-  list.push(val);
-  if(tipo==="vend")saveVendedores(list);else saveDisenadores(list);
+  if(tipo==="vend"){const loc=getVendedores(true);loc.push(val);saveVendedores(loc);}
+  else{list.push(val);saveDisenadores(list);}
   input.value="";
   renderGestorLista(tipo);
   showToast((tipo==="vend"?"Vendedor":"Dise\u00f1ador")+" agregado");
 }
 function eliminarPersona(tipo,idx){
   const list=tipo==="vend"?getVendedores():getDisenadores();
-  if(!confirm("\u00bfEliminar \""+list[idx]+"\"?"))return;
-  list.splice(idx,1);
-  if(tipo==="vend")saveVendedores(list);else saveDisenadores(list);
+  const nombre=list[idx];
+  if(!confirm("\u00bfEliminar \""+nombre+"\"?"))return;
+  if(tipo==="vend")saveVendedores(getVendedores(true).filter(x=>normNombre(x)!==normNombre(nombre)));
+  else{list.splice(idx,1);saveDisenadores(list);}
   renderGestorLista(tipo);
 }
 
@@ -2295,7 +2304,7 @@ async function sbRpc(fn, args){
 function poblarLoginUsuarios(){
   const sel = document.getElementById("login-user");
   if(!sel) return;
-  const vends = getVendedores();
+  const vends = getVendedores(true);
   sel.innerHTML = '<option value="">\u2014 seleccionar \u2014</option>';
   vends.forEach(v => {
     const o = document.createElement("option");
@@ -4079,8 +4088,27 @@ async function guardarProveedor(){
 }
 
 function init(){
+  cargarVendedoresPlan();
   // Load from Supabase (real-time database)
   cargarDesdeSupabase();
+}
+async function cargarVendedoresPlan(){
+  const pedir = sel => fetch(PROD_SUPABASE_URL + "/rest/v1/plan_usuarios?select=" + sel + "&activo=eq.true&order=nombre.asc",
+    { headers: { apikey: PROD_SUPABASE_KEY, Authorization: "Bearer " + PROD_SUPABASE_KEY } })
+    .then(r => { if(!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+  let us;
+  try{ us = await pedir("nombre,rol,roles"); }
+  catch(e){ try{ us = await pedir("nombre,rol"); }catch(e2){ console.warn("Vendedores de Planificación no disponibles:", e2.message); return; } }
+  if(!Array.isArray(us)) return;
+  const perfiles = u => Array.isArray(u.roles) && u.roles.length ? u.roles : (u.rol ? [u.rol] : []);
+  VENDEDORES_PLAN = us.filter(u => perfiles(u).includes("ventas")).map(u => String(u.nombre || "").trim()).filter(Boolean);
+  try{ localStorage.setItem("pmk_vendedores_plan", JSON.stringify(VENDEDORES_PLAN)); }catch(e){}
+  poblarSelectVendedor(); poblarLoginUsuarios();
+  // quien entró como vendedor queda elegido en «Nuevo pedido» (antes su nombre no estaba en la lista)
+  const sel = document.getElementById("f-vendedor"), u = sessionStorage.getItem("pmk_user");
+  if(sel && !sel.value && u){ const v = getVendedores().find(x => normNombre(x) === normNombre(u)); if(v) sel.value = v; }
+  const vp = document.getElementById("view-prospeccion");
+  if(vp && vp.classList.contains("active")) crmPintar();
 }
 
 async function cargarDesdeSupabase(){

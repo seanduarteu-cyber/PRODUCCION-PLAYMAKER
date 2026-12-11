@@ -30,7 +30,10 @@ QUÉ PERMITE CADA PERFIL (se definen en Planificación › Usuarios)
 - La barra de arriba muestra solo los sistemas del perfil (al taller no se le muestra).
 
 ANTES DE SUBIR — revisa en Planificación › Usuarios
-- Cada vendedor debe tener usuario en Planificación con el perfil «Vendedor (Ventas)».
+- Cada vendedor debe tener usuario en Planificación con el perfil «Vendedor (Ventas)». Con ese perfil aparece SOLO en la
+  lista de vendedores de Ventas (Nuevo pedido, editar venta, comisiones, Prospección), en todos los computadores; en
+  «+ Gestionar» se ve como «Usuario Playmaker» y se quita quitándole el perfil en Planificación. Ya no hay que agregarlo
+  a mano en cada navegador (esa lista sigue sirviendo para quien no tiene usuario Playmaker).
   Hoy en Ventas están: Javiera D'Orival, Sean Duarte, Silvia Urbina, Antonia Hermosilla.
   El nombre debe ser igual al de Ventas (así sus ventas quedan a su nombre).
 - Si alguien aún no tiene usuario, no queda fuera: Fichas y Ventas siguen aceptando su clave

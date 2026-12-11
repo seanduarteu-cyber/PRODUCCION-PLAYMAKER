@@ -76,12 +76,18 @@ function atender(req, u) {
 
 (async () => {
   const b = await chromium.launch();
-  async function abrir(viewport) {
+  async function abrir(viewport, sesion) {
     const ctx = await b.newContext({ viewport: viewport || { width: 1360, height: 900 }, serviceWorkers: 'block', acceptDownloads: true });
     await ctx.route('**/*', async r => {
       const req = r.request(), u = new URL(req.url());
       if (u.host === 'ventas-playmaker.netlify.app') return r.fulfill({ body: HTML, contentType: 'text/html' });
-      if (u.host === 'ygcsqrylpibhofvetdyh.supabase.co') return r.fulfill({ contentType: 'application/json', body: JSON.stringify(/plan_sesion/.test(u.pathname) ? { usuario: 'sean.duarte', nombre: 'Sean Duarte', rol: 'admin', roles: ['admin'] } : []) });
+      if (u.host === 'ygcsqrylpibhofvetdyh.supabase.co') {
+        // usuarios de Planificación: solo los activos (los pide así) y con su perfil
+        if (/plan_usuarios/.test(u.pathname)) return r.fulfill({ contentType: 'application/json', body: JSON.stringify(u.searchParams.get('activo') === 'eq.true' ? [
+          { nombre: 'Ana Fichas', rol: 'fichas', roles: ['fichas'] }, { nombre: 'Pía Dos Perfiles', rol: 'fichas', roles: ['fichas', 'ventas'] },
+          { nombre: 'Sebastián Lazo', rol: 'ventas', roles: ['ventas'] }, { nombre: 'Sean Duarte', rol: 'admin', roles: ['admin'] }] : []) });
+        return r.fulfill({ contentType: 'application/json', body: JSON.stringify(/plan_sesion/.test(u.pathname) ? (sesion || { usuario: 'sean.duarte', nombre: 'Sean Duarte', rol: 'admin', roles: ['admin'] }) : []) });
+      }
       if (u.host === 'nnisdusdujcpkrbjqnhe.supabase.co') {
         let st, body;
         try { [st, body] = atender(req, u); } catch (e) { st = 400; body = { message: String(e.stderr || e.message).slice(0, 300) }; }
@@ -99,6 +105,19 @@ function atender(req, u) {
   const p = await abrir();
   const texto = async sel => (await p.textContent(sel)).replace(/\s+/g, ' ');
   const esperar = ms => p.waitForTimeout(ms || 400);
+
+  // ── Vendedores con usuario Playmaker (perfil «Vendedor (Ventas)» en Planificación): aparecen solos ──
+  await p.waitForFunction(() => VENDEDORES_PLAN.length > 0, null, { timeout: 10000 });
+  const vendOpts = await p.$$eval('#f-vendedor option', os => os.map(o => o.value));
+  ok(vendOpts.includes('Sebastián Lazo') && vendOpts.includes('Pía Dos Perfiles') && !vendOpts.includes('Ana Fichas') && vendOpts.includes("Javiera D'Orival") && vendOpts.filter(v => v === 'Sean Duarte').length === 1,
+    'la lista de vendedores suma a los usuarios con perfil «Vendedor (Ventas)» (Sebastián Lazo, Pía con dos perfiles), no a los de otros perfiles, sin repetir: ' + vendOpts.join(', '));
+  ok(!(await p.$$eval('#login-user option', os => os.map(o => o.value))).includes('Sebastián Lazo'), 'la entrada con clave anterior de Ventas no lo lista (no tiene esa clave)');
+  await p.evaluate(() => abrirGestorVendedores());
+  const gestor = (await p.innerText('#modal-vend-body')).replace(/\s+/g, ' ');
+  ok(/Sebastián Lazo Usuario Playmaker en Planificación/.test(gestor) && await p.$$eval('#modal-vend-body .btn-danger', b => b.length) === 4,
+    '«+ Gestionar» lo muestra como usuario Playmaker, sin botón para borrarlo (se quita desde Planificación): ' + gestor.slice(0, 160));
+  await p.evaluate(() => closeGestorVend());
+  ok(await p.evaluate(() => JSON.parse(localStorage.getItem('pmk_vendedores') || '[]').includes('Sebastián Lazo')) === false, 'no se copia a la lista de este navegador');
 
   // ── Sin el SQL 27A la pestaña avisa qué correr ──
   ok(await p.evaluate(() => [...document.querySelectorAll('nav button')].map(b => b.textContent.trim()).indexOf('Prospección')) === 2, 'la pestaña Prospección está en el menú, después de Pedidos');
@@ -248,6 +267,15 @@ function atender(req, u) {
   await p.click('[data-crm="embudo"]'); await esperar(200);
   ok(!/Academia Estancada/.test(await texto('#crm-cuerpo')), 'la archivada no aparece en el embudo');
   ok(p.errores.length === 0, 'sin errores en la página' + (p.errores.length ? ': ' + p.errores.join(' / ') : ''));
+
+  // ── Un vendedor nuevo entra y queda elegido en «Nuevo pedido» ──
+  const sv = await abrir(null, { usuario: 'sebastian.lazo', nombre: 'Sebastián Lazo', rol: 'ventas', roles: ['ventas'] });
+  await sv.waitForFunction(() => VENDEDORES_PLAN.length > 0, null, { timeout: 10000 }); await sv.waitForTimeout(800);
+  ok(await sv.inputValue('#f-vendedor') === 'Sebastián Lazo' && /Sebasti/.test(await sv.textContent('#header-user'))
+    && !(await sv.evaluate(() => [...document.querySelectorAll('nav button')].some(b => b.textContent.trim() === 'Gastos' && getComputedStyle(b).display !== 'none'))) && sv.errores.length === 0,
+    'Sebastián Lazo (perfil Vendedor) entra a Ventas, queda elegido como vendedor en «Nuevo pedido» y no ve Gastos');
+  await sv.evaluate(() => showView('prospeccion')); await sv.waitForTimeout(600);
+  ok(await sv.evaluate(() => crmVendedorDefecto()) === 'Sebastián Lazo', 'y en Prospección sus oportunidades nuevas parten a su nombre');
 
   // ── Celular ──
   const m = await abrir({ width: 390, height: 844 });
