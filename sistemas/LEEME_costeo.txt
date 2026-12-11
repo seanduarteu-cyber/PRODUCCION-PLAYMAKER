@@ -158,6 +158,24 @@ PRECIOS POR PROVEEDOR (SQL 23A)
 - Una compra registrada en Inventario con su costo deja ese precio en la línea de su proveedor (la crea si no existe).
 - Sin el SQL 23A, Precios sigue como antes (un precio por producto) y lo avisa.
 
+CORTADORES (Costeo › Cortadores)
+- Lo que cortó cada cortador en el mes y cuánta tela usó. Se elige el mes; «Ver cortes» muestra el detalle de cada uno
+  (con «Editar» para corregir un peso) y «Excel» descarga un renglón por corte y cortador de los últimos 6 meses.
+- Quién cortó: la ASIGNACIÓN DE CORTE de cada pedido (quién toma el trabajo), por molde. Si dos personas cortaron el
+  mismo molde, los kilos y las prendas se reparten según las prendas asignadas a cada una. Un corte sin asignación
+  queda en «Sin cortador asignado»: ahí mismo se elige quién lo cortó y queda como su asignación de Corte.
+- El mes es el del registro de los pesos (editarlos después no lo cambia de mes).
+- Por cortador: pedidos, prendas cortadas, kilos de tela usada (cortada + merma), % de merma, RENDIMIENTO DE TELA y su
+  DIFERENCIA EN PESOS, y lo que hay que revisar (registros raros y cortes terminados sin pesar).
+- Rendimiento de tela: la tela que usó frente a lo típico de los mismos moldes con las mismas telas (la mediana de sus
+  cortes, igual que en Registros de pesos). Solo cuenta un corte cuando hay al menos 3 cortes de ese molde con esa tela
+  y el registro no se ve raro. Verde = usó menos tela que lo típico; rojo = más; hasta 3% de diferencia va en gris.
+  La diferencia en pesos valoriza esos kilos al precio por kg de la tela.
+- «Mes a mes»: el rendimiento y las prendas de cada cortador en los últimos 6 meses.
+- Ojo al leerlo: la mezcla de tallas también influye (un pedido con más tallas grandes usa más tela). Con pocos cortes
+  en un mes, mirar varios meses.
+- No necesita SQL: usa los pesos del corte (SQL 20A) y las asignaciones que ya existen.
+
 SIMULAR COSTO
 - Se elige el molde, la TELA PRINCIPAL (el frente y las mangas van siempre en ella) y, si alguna otra pieza va en otra
   tela (espalda microperforada o meche, cuello en rib, entrepierna de lycra…), su tela. Y si es sublimada.

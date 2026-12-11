@@ -6591,7 +6591,7 @@ async function stockPloteo(p, m) {
 /* pestaña Costeo */
 function renderCosteo() {
   const v = $('view-costeo'); if (!v) return;
-  const chips = `<div class="chips" style="margin-bottom:10px">${[['pedidos', 'Pedidos'], ['moldes', 'Por molde'], ['pesos', 'Registros de pesos'], ['simular', 'Simular costo'], ['precios', 'Precios'], ['consumo', 'Insumos por prenda'], ['valores', 'Ploteo y estampado'], ['gg', 'Gasto general']]
+  const chips = `<div class="chips" style="margin-bottom:10px">${[['pedidos', 'Pedidos'], ['moldes', 'Por molde'], ['pesos', 'Registros de pesos'], ['cortadores', 'Cortadores'], ['simular', 'Simular costo'], ['precios', 'Precios'], ['consumo', 'Insumos por prenda'], ['valores', 'Ploteo y estampado'], ['gg', 'Gasto general']]
     .map(([k, t]) => `<button class="chip ${COSTEO_MODO === k ? 'on' : ''}" onclick="COSTEO_MODO='${k}';renderCosteo()">${t}</button>`).join('')}</div>`;
   if (!puedeVerCosteo()) { v.innerHTML = '<h1>Costeo</h1><p class="hint">Solo administración y producción.</p>'; return; }
   // lo que había en pantalla se toma antes de repintar: la búsqueda y el período (antes se perdían y el cambio no se
@@ -6603,7 +6603,7 @@ function renderCosteo() {
   const abiertos = misma ? [...v.querySelectorAll('details')].map(d => d.open) : [], y = window.scrollY;
   v.dataset.modo = COSTEO_MODO;
   if (!misma) v.innerHTML = '<h1>Costeo de prendas</h1>' + chips + '<p class="hint">Cargando…</p>';   // en la misma sección queda lo anterior mientras carga
-  const pintar = { pedidos: pintarCosteoPedidos, moldes: pintarCosteoMoldes, pesos: pintarPesos, simular: pintarSimulador, precios: pintarPrecios, consumo: pintarConsumoMolde, gg: pintarGG, valores: pintarValoresCosteo }[COSTEO_MODO] || pintarCosteoPedidos;
+  const pintar = { pedidos: pintarCosteoPedidos, moldes: pintarCosteoMoldes, pesos: pintarPesos, cortadores: pintarCortadores, simular: pintarSimulador, precios: pintarPrecios, consumo: pintarConsumoMolde, gg: pintarGG, valores: pintarValoresCosteo }[COSTEO_MODO] || pintarCosteoPedidos;
   pintar(v, chips).then(() => {
     if (!misma) return;
     v.querySelectorAll('details').forEach((d, i) => { if (abiertos[i]) d.open = true; });
@@ -7264,16 +7264,8 @@ async function pintarPesos(v, chips) {
   }
   const { extra, info } = PESOS_CACHE;
   if (TAB !== 'costeo' || COSTEO_MODO !== 'pesos') return;
-  // totales por molde y tela, para el promedio de los demás cortes
-  const clave = r => (r.molde || r.moldeUnico || '') + '|' + ((insumoPorNombre(r.tela) || {}).id || normIns(r.tela)), T = {};
-  const L = (CORTES_SIM || []).map(r => { const c = +r.kg_cortado || 0, m = +r.kg_merma || 0, kg = c + m, pr = prendasCorte(r);
-    return { r, c, m, kg, pr, prendas: r.prendas, kgPP: pr > 0 && kg > 0 ? kg / pr : null, k: clave(r) }; });
-  // lo típico de cada molde con cada tela: la mediana de sus cortes (con 2 cortes, se compara con el otro)
-  L.forEach(x => { if (x.kgPP == null) return; (T[x.k] = T[x.k] || []).push(x); });
-  L.forEach(x => { const g = T[x.k]; if (!g || x.kgPP == null) return; x.otros = g.length - 1;
-    if (g.length >= 3) { const med = mediana(g.map(y => y.kgPP)); x.prom = med; x.fuera = fueraDeRango(x.kgPP, med, g.length); }
-    else if (g.length === 2) x.prom = g.find(y => y !== x).kgPP;
-    x.alertas = alertasPeso(x); });
+  // cada corte con su kg por prenda frente a lo típico del mismo molde con la misma tela
+  const { L, T } = analizarCortes();
   L.forEach(x => { if (!x.alertas) x.alertas = alertasPeso(x); const e = extra[x.r.id] || {}; x.fecha = (e.updated_at || '').slice(0, 10); x.usuario = e.usuario || ''; x.p = info[x.r.planificacion_id] || {}; });
   const q = PESOS_Q.trim();
   const vis = L.filter(x => (!PESOS_ALERTA || x.alertas.length) && (!q || coincideQ(q, x.r.cot, x.p.cliente || '', x.r.molde || x.r.moldeUnico || '', x.r.tela)))
@@ -7302,6 +7294,184 @@ async function editarPesoCorte(pid) {
     if (!proyCosteo(pid)) return toast('No se encontró el pedido', 'err');
   }
   abrirRegistroCosteo(pid, 'CORTE');
+}
+/* ---------- Cortadores: rendimiento de corte, mes a mes ----------
+   Cada corte pesado se atribuye a quien lo cortó según la asignación de Corte del pedido (por molde; si dos personas
+   cortaron el mismo molde, los kilos se reparten según las prendas asignadas a cada una). El mes es el del registro de
+   los pesos. El rendimiento de tela compara lo que se usó (tela cortada + merma) con lo típico del mismo molde con la
+   misma tela (la mediana de sus cortes), solo donde hay al menos 3 cortes de esa combinación y el registro no se ve raro. */
+let CORT_MES = '', CORT_VER = null, CORT_CACHE = null;
+// los cortes con su kg por prenda frente a lo típico del mismo molde con la misma tela (también lo usa Registros de pesos)
+function analizarCortes() {
+  const clave = r => (r.molde || r.moldeUnico || '') + '|' + ((insumoPorNombre(r.tela) || {}).id || normIns(r.tela)), T = {};
+  const L = (CORTES_SIM || []).map(r => { const c = +r.kg_cortado || 0, m = +r.kg_merma || 0, kg = c + m, pr = prendasCorte(r);
+    return { r, c, m, kg, pr, prendas: r.prendas, kgPP: pr > 0 && kg > 0 ? kg / pr : null, k: clave(r) }; });
+  // lo típico de cada molde con cada tela: la mediana de sus cortes (con 2 cortes, se compara con el otro)
+  L.forEach(x => { if (x.kgPP == null) return; (T[x.k] = T[x.k] || []).push(x); });
+  L.forEach(x => { const g = T[x.k]; if (!g || x.kgPP == null) return; x.otros = g.length - 1;
+    if (g.length >= 3) { const med = mediana(g.map(y => y.kgPP)); x.prom = med; x.fuera = fueraDeRango(x.kgPP, med, g.length); }
+    else if (g.length === 2) x.prom = g.find(y => y !== x).kgPP;
+    x.alertas = alertasPeso(x); });
+  L.forEach(x => { if (!x.alertas) x.alertas = alertasPeso(x); });
+  return { L, T };
+}
+const diaDe = ts => { if (!ts) return ''; const d = new Date(ts); return isNaN(d) ? '' : d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const mesLocal = ts => { if (!ts) return ''; const d = new Date(ts); return isNaN(d) ? '' : d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
+async function datosCortadores() {
+  await Promise.all([cargarInsumos(), cargarCortesSim(), cargarEjecutantes()]);
+  if (CORT_CACHE && CORT_CACHE.base === CORTES_SIM && Date.now() - CORT_CACHE.t < 120000) return CORT_CACHE;
+  const fechas = {}, asig = {}, term = [], info = {};
+  await Promise.all([
+    todasLasFilas(api, 'plan_costeo?select=id,created_at,usuario&etapa=eq.CORTE').then(l => (l || []).forEach(r => { fechas[r.id] = r; })).catch(() => {}),
+    todasLasFilas(api, 'plan_asignaciones?select=planificacion_id,ejecutante_id,ejecutante,tipo_prenda,cantidad&etapa=eq.CORTE')
+      .then(l => (l || []).forEach(a => { (asig[a.planificacion_id] = asig[a.planificacion_id] || []).push(a); })).catch(() => {}),
+    todasLasFilas(api, 'planificacion_etapas?select=planificacion_id,fecha_termino_real&etapa=eq.CORTE&estado=eq.terminado').then(l => { term.push(...(l || [])); }).catch(() => {})]);
+  const pids = Array.from(new Set((CORTES_SIM || []).map(r => r.planificacion_id).concat(term.map(t => t.planificacion_id))));
+  for (let k = 0; k < pids.length; k += 100)
+    try { (await api(`planificacion?select=id,cot,cliente&id=in.(${pids.slice(k, k + 100).join(',')})`) || []).forEach(p => { info[p.id] = p; }); } catch (e) {}
+  CORT_CACHE = { base: CORTES_SIM, t: Date.now(), fechas, asig, term, info };
+  return CORT_CACHE;
+}
+const nombreCortador = a => { const e = EJEC.find(x => String(x.id) === String(a.ejecutante_id)); return e ? e.nombre : (a.ejecutante || 'Sin nombre'); };
+// quién cortó un molde del pedido y qué parte: la asignación de ese molde o, si no la hay, la del pedido completo
+function repartoCorte(asigs, molde) {
+  if (!asigs || !asigs.length) return [];
+  let l = molde ? asigs.filter(a => a.tipo_prenda === molde) : [];
+  if (!l.length) l = asigs;
+  const tot = {}; l.forEach(a => { const n = nombreCortador(a); tot[n] = (tot[n] || 0) + (+a.cantidad > 0 ? +a.cantidad : 1); });
+  const s = Object.values(tot).reduce((a, b) => a + b, 0);
+  return Object.entries(tot).map(([nombre, c]) => ({ nombre, parte: c / s }));
+}
+// una fila por corte y cortador (con su parte), con lo esperado según lo típico y la diferencia en pesos
+function filasCortadores(D) {
+  const { L } = analizarCortes(), F2 = [];
+  L.forEach(x => {
+    const r = x.r, f = D.fechas[r.id] || {}, molde = r.molde || r.moldeUnico || '';
+    const comparable = x.kgPP != null && x.prom != null && x.otros >= 2 && !x.fuera;
+    const ins = insumoPorNombre(r.tela), pk = ins ? precioKg(ins) : null, rep = repartoCorte(D.asig[r.planificacion_id], molde);
+    (rep.length ? rep : [{ nombre: '', parte: 1 }]).forEach(c => F2.push({ x, r, molde, mes: mesLocal(f.created_at), fecha: f.created_at || '', cortador: c.nombre, parte: c.parte,
+      kg: x.kg * c.parte, c: x.c * c.parte, m: x.m * c.parte, pr: x.pr * c.parte, esperado: comparable ? x.prom * x.pr * c.parte : null, pk,
+      p: D.info[r.planificacion_id] || {}, revisar: x.alertas.length > 0 }));
+  });
+  return F2;
+}
+// cortes terminados sin pesar (se descontó el estimado): por cortador y mes
+function sinPesarCortadores(D) {
+  const pesados = new Set((CORTES_SIM || []).map(r => r.planificacion_id)), S = {};
+  D.term.filter(t => !pesados.has(t.planificacion_id)).forEach(t => {
+    const mes = mesLocal(t.fecha_termino_real); if (!mes) return;
+    const rep = repartoCorte(D.asig[t.planificacion_id], '');
+    (rep.length ? rep : [{ nombre: '' }]).forEach(c => { const k = mes + '|' + c.nombre; (S[k] = S[k] || []).push(t.planificacion_id); });
+  });
+  return S;
+}
+function resumenCortador(filas) {
+  const a = { pedidos: new Set(), prendasPM: {}, kg: 0, m: 0, kgComp: 0, esp: 0, nComp: 0, n: 0, dif: 0, sinPrecio: 0, revisar: 0 };
+  filas.forEach(f => {
+    a.pedidos.add(f.r.planificacion_id); a.n++;
+    const k = f.r.planificacion_id + '|' + f.molde + '|' + f.cortador; a.prendasPM[k] = Math.max(a.prendasPM[k] || 0, f.pr);   // un molde con dos telas cuenta sus prendas una vez (y cada cortador, su parte)
+    a.kg += f.kg; a.m += f.m; if (f.revisar) a.revisar++;
+    if (f.esperado != null) { a.kgComp += f.kg; a.esp += f.esperado; a.nComp++; if (f.pk > 0) a.dif += (f.kg - f.esperado) * f.pk; else a.sinPrecio++; }
+  });
+  a.prendas = Math.round(Object.values(a.prendasPM).reduce((s, n) => s + n, 0));
+  a.rend = a.esp > 0 ? a.kgComp / a.esp - 1 : null;
+  return a;
+}
+// «usó 4% menos tela» (verde) / «usó 8% más tela» (rojo); hasta 3% de diferencia va en gris (es poco para leerlo)
+function textoRend(d, corto) {
+  if (d == null) return '<span class="hint">sin comparación</span>';
+  if (Math.abs(d) < 0.0005) return `<span style="color:var(--suave);font-weight:700">${corto ? '0%' : 'igual que lo típico'}</span>`;
+  const menos = d < 0, col = Math.abs(d) < 0.03 ? 'var(--suave)' : menos ? '#23884F' : '#A8121E';
+  return `<span style="color:${col};font-weight:700">${corto ? (menos ? '−' : '+') + pct(Math.abs(d)) : 'usó ' + pct(Math.abs(d)) + (menos ? ' menos' : ' más') + ' tela'}</span>`;
+}
+const textoDif = (n, falta) => !n && !falta ? '—' : `<span style="color:${n < 0 ? '#23884F' : n > 0 ? '#A8121E' : 'var(--suave)'};font-weight:700">${n < 0 ? 'ahorró ' + pesos(-n) : n > 0 ? pesos(n) + ' de más' : '$0'}</span>${falta ? `<div class="hint">${falta} sin precio de tela</div>` : ''}`;
+async function pintarCortadores(v, chips) {
+  const D = await datosCortadores();
+  if (TAB !== 'costeo' || COSTEO_MODO !== 'cortadores') return;
+  const F2 = filasCortadores(D), S = sinPesarCortadores(D);
+  const meses = Array.from(new Set(F2.map(f => f.mes).concat(Object.keys(S).map(k => k.split('|')[0])).filter(Boolean))).sort().reverse();
+  if (!CORT_MES || !meses.includes(CORT_MES)) CORT_MES = meses.includes(F.hoy().slice(0, 7)) ? F.hoy().slice(0, 7) : (meses[0] || F.hoy().slice(0, 7));
+  const delMes = F2.filter(f => f.mes === CORT_MES), noms = Array.from(new Set(delMes.map(f => f.cortador).concat(Object.keys(S).filter(k => k.startsWith(CORT_MES + '|')).map(k => k.split('|')[1]))));
+  const R = noms.map(n => ({ n, a: resumenCortador(delMes.filter(f => f.cortador === n)), sp: (S[CORT_MES + '|' + n] || []).length }))
+    .sort((x, y) => (x.n === '') - (y.n === '') || y.a.prendas - x.a.prendas || x.n.localeCompare(y.n));
+  const tot = resumenCortador(delMes), sinAsig = R.find(x => x.n === '');
+  const hist = meses.filter(m => m <= CORT_MES).slice(0, 6).reverse(), nomsHist = Array.from(new Set(F2.filter(f => hist.includes(f.mes) && f.cortador).map(f => f.cortador))).sort();
+  const celda = (n, m) => { const fs = F2.filter(f => f.cortador === n && f.mes === m); if (!fs.length) return '<td class="hint">—</td>';
+    const a = resumenCortador(fs); return `<td>${textoRend(a.rend, true)}<div class="hint">${a.prendas.toLocaleString('es-CL')} prendas</div></td>`; };
+  if (CORT_VER != null && !noms.includes(CORT_VER)) CORT_VER = null;
+  v.innerHTML = '<h1>Costeo de prendas</h1>' + chips +
+    `<p class="hint">Lo que cortó cada cortador en el mes (según la <b>asignación de Corte</b> de cada pedido) y cuánta tela usó. El <b>rendimiento de tela</b> compara la tela que usó (cortada + merma) con lo típico de <b>los mismos moldes con las mismas telas</b> (la mediana de sus cortes): solo cuenta donde hay al menos 3 cortes de esa combinación y el registro no se ve raro. El mes es el del registro de los pesos.</p>
+    <div class="toolbar"><select id="ct-mes" onchange="CORT_MES=this.value;CORT_VER=null;renderCosteo()" style="min-width:180px">${(meses.length ? meses : [CORT_MES]).map(m => `<option value="${m}" ${m === CORT_MES ? 'selected' : ''}>${nombreMes(m)}</option>`).join('')}</select>
+      <button class="btn" onclick="exportarCortadores()" style="color:#1B6B3E;border-color:#A9D8BC">⬇ Excel</button></div>
+    <div class="resumen">${dato('Cortadores con cortes', R.filter(x => x.n).length, false, '')}${dato('Prendas cortadas', tot.prendas.toLocaleString('es-CL'), false, tot.pedidos.size + ' pedidos')}
+      ${dato('Kg de tela usada', numCL(Math.round(tot.kg * 10) / 10), false, 'merma ' + pct(tot.kg > 0 ? tot.m / tot.kg : null))}
+      ${dato('Rendimiento de tela', tot.rend == null ? '—' : (tot.rend < 0 ? '−' : '+') + pct(Math.abs(tot.rend)), tot.rend != null && tot.rend > 0.03, tot.rend == null ? 'aún sin cortes para comparar' : (tot.rend < 0 ? 'menos' : 'más') + ' tela que lo típico · ' + tot.nComp + ' cortes comparados')}
+      ${sinAsig ? dato('Sin cortador asignado', sinAsig.a.n + sinAsig.sp, true, 'cortes que no se pueden atribuir') : ''}</div>
+    <div class="panel" style="overflow-x:auto"><table class="mini" id="ct-tabla"><tr><th>Cortador</th><th style="text-align:right">Pedidos</th><th style="text-align:right">Prendas</th><th style="text-align:right">Tela usada</th><th style="text-align:right">Merma</th><th>Rendimiento de tela</th><th>Diferencia</th><th>Para revisar</th><th></th></tr>
+      ${R.map(x => { const a = x.a; return `<tr data-cortador="${esc(x.n)}"${CORT_VER === x.n ? ' style="background:#FFF6E5"' : ''}><td><b>${x.n ? esc(x.n) : 'Sin cortador asignado'}</b></td>
+        <td style="text-align:right">${a.pedidos.size}</td><td style="text-align:right">${a.prendas.toLocaleString('es-CL')}</td><td style="text-align:right">${numCL(Math.round(a.kg * 100) / 100)} kg</td>
+        <td style="text-align:right">${pct(a.kg > 0 ? a.m / a.kg : null)}</td>
+        <td>${textoRend(a.rend)}${a.n ? `<div class="hint">${a.nComp} de ${a.n} cortes comparados</div>` : ''}</td><td>${a.nComp ? textoDif(a.dif, a.sinPrecio) : '—'}</td>
+        <td>${a.revisar || x.sp ? `<span style="color:#B45309">${[a.revisar ? a.revisar + (a.revisar === 1 ? ' registro raro' : ' registros raros') : '', x.sp ? x.sp + (x.sp === 1 ? ' corte sin pesar' : ' cortes sin pesar') : ''].filter(Boolean).join(' · ')}</span>` : '—'}</td>
+        <td><button class="btn sm" onclick="CORT_VER=${esc(JSON.stringify(x.n))};renderCosteo()">${CORT_VER === x.n ? 'Viendo' : 'Ver cortes'}</button></td></tr>`; }).join('')
+        || `<tr><td colspan="9" class="hint">Sin cortes registrados en ${nombreMes(CORT_MES)}.</td></tr>`}
+    </table></div>
+    ${CORT_VER != null ? detalleCortador(delMes.filter(f => f.cortador === CORT_VER), CORT_VER, (S[CORT_MES + '|' + CORT_VER] || []).map(pid => D.info[pid] || { id: pid, cot: ((D.asig[pid] || [])[0] || {}).cot })) : ''}
+    ${hist.length > 1 && nomsHist.length ? `<h2>Mes a mes</h2><div class="panel" style="overflow-x:auto"><table class="mini" id="ct-meses"><tr><th>Cortador</th>${hist.map(m => `<th>${nombreMes(m)}</th>`).join('')}</tr>
+      ${nomsHist.map(n => `<tr><td><b>${esc(n)}</b></td>${hist.map(m => celda(n, m)).join('')}</tr>`).join('')}</table>
+      <p class="hint" style="margin-top:8px">Verde: usó menos tela que lo típico; rojo: más. La mezcla de tallas también influye (más tallas grandes usan más tela): con pocos cortes en un mes, mira varios meses.</p></div>` : ''}`;
+}
+function detalleCortador(filas, nombre, sinPesar) {
+  const corte = (x, st) => `<td style="text-align:right${st || ''}">${x}</td>`;
+  const pedidos = Array.from(new Set(filas.map(f => f.r.planificacion_id)));
+  return `<h2>${nombre ? esc(nombre) : 'Sin cortador asignado'} · ${nombreMes(CORT_MES)}</h2>
+    ${nombre ? '' : `<div class="aviso warn">Estos cortes no tienen asignación de Corte, así que no se sabe quién los cortó. Elige el cortador de cada pedido: queda como su asignación de Corte.</div>
+      <div class="panel">${pedidos.map(pid => { const f = filas.find(y => y.r.planificacion_id === pid);
+        return `<div class="toolbar" style="margin:0 0 6px"><span style="min-width:200px"><b>${esc(f.r.cot || '')}</b> <span class="hint">${esc(f.p.cliente || '')}</span></span>
+          <select id="ct-asig-${pid}" onchange="asignarCortadorCorte(${pid},this.value)"><option value="">¿Quién lo cortó?</option>${ejecDe('Corte').map(e => `<option value="${e.id}">${esc(e.nombre)}</option>`).join('')}</select></div>`; }).join('')}
+      ${ejecDe('Corte').length ? '' : '<p class="hint">No hay cortadores registrados: agrégalos en Configuración › Personas y talleres, área Corte.</p>'}</div>`}
+    <div class="panel" style="overflow-x:auto"><table class="mini" id="ct-detalle"><tr><th>Fecha</th><th>Pedido</th><th>Molde</th><th>Tela</th><th style="text-align:right">Prendas</th><th style="text-align:right">Tela usada</th><th style="text-align:right">Merma</th><th style="text-align:right">Kg por prenda</th><th style="text-align:right">Lo típico</th><th>Diferencia</th><th>Para revisar</th><th></th></tr>
+      ${filas.slice().sort((a, b) => String(b.fecha).localeCompare(String(a.fecha))).map(f => { const x = f.x, d = f.esperado != null ? f.kg - f.esperado : null;
+        return `<tr><td>${f.fecha ? F.corta(diaDe(f.fecha)) : '—'}</td><td><b>${esc(f.r.cot || '')}</b><div class="hint">${esc(f.p.cliente || '')}</div></td>
+          <td>${esc(f.molde || 'Todo el pedido')}${f.parte < 0.999 ? `<div class="hint">su parte: ${pct(f.parte)}</div>` : ''}</td><td>${esc(f.r.tela)}</td>
+          ${corte(f.pr ? numCL(Math.round(f.pr * 10) / 10) : '—')}${corte(numCL(Math.round(f.kg * 100) / 100) + ' kg')}${corte(pct(x.kg > 0 ? x.m / x.kg : null))}
+          ${corte('<b>' + (x.kgPP != null ? numCL(Math.round(x.kgPP * 1000) / 1000) : '—') + '</b>')}${corte(f.esperado != null ? numCL(Math.round(x.prom * 1000) / 1000) : '<span class="hint">sin comparación</span>')}
+          <td>${d == null ? '—' : `${textoRend(f.kg / f.esperado - 1, true)}<div class="hint">${d > 0 ? '+' : ''}${numCL(Math.round(d * 100) / 100)} kg${f.pk > 0 && Math.abs(d * f.pk) >= 1 ? ' · ' + (d > 0 ? '' : '−') + pesos(Math.abs(d * f.pk)) : ''}</div>`}</td>
+          <td>${x.alertas.length ? `<span style="color:#B45309">${esc(x.alertas.join(' · '))}</span>` : ''}</td>
+          <td><button class="btn sm" onclick="editarPesoCorte(${f.r.planificacion_id})">Editar</button></td></tr>`; }).join('') || '<tr><td colspan="12" class="hint">Sin cortes pesados en el mes.</td></tr>'}
+    </table>
+    ${sinPesar.length ? `<p class="hint" style="margin-top:8px"><b>Cortes terminados sin pesar</b> (se descontó el estimado): ${sinPesar.map(p => esc(p.cot || ('pedido ' + p.id))).join(', ')}. Para que cuenten, registra sus kilos desde Costeo › Pedidos.</p>` : ''}</div>`;
+}
+// un corte sin asignación: se le asigna el cortador (una línea por molde, con sus prendas cortadas)
+async function asignarCortadorCorte(pid, ejecId) {
+  const e = EJEC.find(x => String(x.id) === String(ejecId)); if (!e) return;
+  const info = (CORT_CACHE && CORT_CACHE.info[pid]) || {}, ms = {};
+  (CORTES_SIM || []).filter(r => r.planificacion_id === pid).forEach(r => { const m = r.molde || r.moldeUnico || 'Pedido completo'; ms[m] = Math.max(ms[m] || 0, prendasCorte(r) || 0); });
+  const cot = info.cot || ((CORTES_SIM || []).find(r => r.planificacion_id === pid) || {}).cot || '';
+  // con la fecha del corte, para que Rendimiento la cuente en su mes y no en el de hoy
+  const cuando = (CORTES_SIM || []).filter(r => r.planificacion_id === pid).map(r => ((CORT_CACHE && CORT_CACHE.fechas[r.id]) || {}).created_at).filter(Boolean).sort()[0];
+  if (!confirm(`¿${e.nombre} cortó el pedido ${cot}? Queda como su asignación de Corte.`)) { const s = $('ct-asig-' + pid); if (s) s.value = ''; return; }
+  try {
+    await api('plan_asignaciones', { method: 'POST', body: JSON.stringify(Object.entries(ms).map(([m, c]) => ({ planificacion_id: pid, cot, cliente: info.cliente || '', etapa: 'CORTE',
+      ejecutante_id: e.id, ejecutante: e.nombre, tipo_prenda: m, cantidad: Math.round(c) || 1, precio_unit: 0, usuario: USER.nombre, ...(cuando ? { created_at: cuando } : {}) }))) });
+    await log(pid, cot, 'CORTE', 'asignacion', null, `${e.nombre} (desde Costeo › Cortadores)`);
+  } catch (err) { return alert('No se pudo asignar: ' + err.message); }
+  CORT_CACHE = null; toast(`${cot}: cortado por ${e.nombre}`); renderCosteo();
+}
+function exportarCortadores() {
+  const D = CORT_CACHE; if (!D) return toast('Sin datos', 'warn');
+  const F2 = filasCortadores(D), meses = Array.from(new Set(F2.map(f => f.mes).filter(Boolean))).sort().reverse().filter(m => m <= CORT_MES).slice(0, 6);
+  const filas = F2.filter(f => meses.includes(f.mes)).sort((a, b) => a.mes.localeCompare(b.mes) || a.cortador.localeCompare(b.cortador) || String(a.fecha).localeCompare(String(b.fecha)));
+  if (!filas.length) return toast('Sin cortes en el período', 'warn');
+  const n = (v, d) => v == null || !isFinite(v) ? '' : String(Math.round(v * Math.pow(10, d)) / Math.pow(10, d)).replace('.', ',');
+  const c = v => { const s = String(v == null ? '' : v); return /[";\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const csv = '﻿' + ['Mes', 'Cortador', 'Fecha', 'Pedido', 'Cliente', 'Molde', 'Tela', 'Parte del corte', 'Prendas', 'Kg cortada', 'Kg merma', 'Tela usada (kg)', 'Merma %', 'Kg por prenda', 'Lo típico (kg por prenda)', 'Kg esperados', 'Diferencia (kg)', 'Diferencia ($)', 'Para revisar'].join(';') + '\n' +
+    filas.map(f => { const d = f.esperado != null ? f.kg - f.esperado : null;
+      return [nombreMes(f.mes), f.cortador || 'Sin cortador asignado', diaDe(f.fecha), f.r.cot || '', f.p.cliente || '', f.molde || 'Todo el pedido', f.r.tela, n(f.parte * 100, 1) + '%',
+        n(f.pr, 1), n(f.c, 3), n(f.m, 3), n(f.kg, 3), f.x.kg > 0 ? n(f.x.m / f.x.kg * 100, 1) : '', n(f.x.kgPP, 3), f.esperado != null ? n(f.x.prom, 3) : '', n(f.esperado, 3), n(d, 3),
+        d != null && f.pk > 0 ? Math.round(d * f.pk) : '', f.x.alertas.join(' · ')].map(c).join(';'); }).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+  a.download = `Cortadores_PMK_${meses[meses.length - 1]}_a_${meses[0]}.csv`; a.click(); URL.revokeObjectURL(a.href);
 }
 async function pintarConsumoMolde(v, chips) {
   await Promise.all([cargarInsumos(), cargarBOM()]);

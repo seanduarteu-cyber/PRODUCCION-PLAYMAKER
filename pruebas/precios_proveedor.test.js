@@ -3,7 +3,7 @@
 const { chromium, contexto } = require('./comun_movil');
 let fallas = 0; const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALLA') + ' ' + m); if (!c) fallas++; };
 const cerca = (a, b, tol) => Math.abs(a - b) <= (tol || 0.5);
-const ahora = new Date().toISOString();
+const ahora = '2026-11-26T15:00:00.000Z';   // fecha fija (la de las expectativas): la prueba no depende del día en que se corre
 const moldes = require('./datos_moldes_catalogo.json').map(m => Object.assign({}, m));
 moldes.find(m => m.numero === 18).piezas = [{ pieza: 'Delantero', cant: 1, consumo: 0.5 }, { pieza: 'Espalda', cant: 1, consumo: 0.5 }, { pieza: 'Manga', cant: 2, consumo: 0.3 }, { pieza: 'Cuello', cant: 1 }];
 const ins = (id, nombre, categoria, unidad, precio, extra) => ({ id, nombre, categoria, unidad, precio, rendimiento: null, proveedor: null, stock: 100, activo: true, ...extra });
@@ -88,7 +88,7 @@ const config = () => JSON.parse(DB.prod.plan_config.find(c => c.clave === 'coste
   await ctx.route(/ygcsqrylpibhofvetdyh\.supabase\.co\/rest\/v1\//, r => ruta(r, DB.prod));
   await ctx.route(/jvgifibnoigpicwklasw\.supabase\.co\/rest\/v1\//, r => ruta(r, DB.fichas));
   await ctx.route(/nnisdusdujcpkrbjqnhe\.supabase\.co\/rest\/v1\//, r => ruta(r, DB.ventas));
-  const p = await ctx.newPage(); p.on('pageerror', e => errores.push(e.message));
+  const p = await ctx.newPage(); await p.clock.setFixedTime(new Date(ahora)); p.on('pageerror', e => errores.push(e.message));
   const dialogos = []; p.on('dialog', x => { dialogos.push(x.message()); x.accept(); });
   await p.goto('https://planificacion-playmaker.netlify.app/#pmk_acceso=tok1'); await p.waitForTimeout(2500);
   const ir = async modo => { await p.evaluate(m => { TAB = 'costeo'; renderTabs(); COSTEO_MODO = m; renderCosteo(); }, modo); await p.waitForTimeout(1200); };
@@ -97,7 +97,7 @@ const config = () => JSON.parse(DB.prod.plan_config.find(c => c.clave === 'coste
   // 1 · por producto: el costeo usa el más caro de los proveedores activos
   await ir('precios');
   const chips = await p.$$eval('#view-costeo .chips:first-of-type .chip', c => c.map(x => x.textContent).join(' | '));
-  ok(chips === 'Pedidos | Por molde | Registros de pesos | Simular costo | Precios | Insumos por prenda | Ploteo y estampado | Gasto general', 'pestañas: ' + chips);
+  ok(chips === 'Pedidos | Por molde | Registros de pesos | Cortadores | Simular costo | Precios | Insumos por prenda | Ploteo y estampado | Gasto general', 'pestañas: ' + chips);
   ok(/\$9\.500\/kg/.test(await filaProd(1)) && /★ Telas Norte/.test(await filaProd(1)) && /\b2\b/.test(await filaProd(1)), 'Pro: dos proveedores; el costeo usa el más caro, Telas Norte $9.500/kg · ' + await filaProd(1));
   await p.evaluate(() => verPreciosProducto(1)); await p.waitForTimeout(400);
   const mod = (await p.innerText('#modal')).replace(/\s+/g, ' ');

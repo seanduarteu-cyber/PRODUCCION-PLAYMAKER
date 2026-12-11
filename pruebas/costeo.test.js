@@ -4,7 +4,7 @@
 // Bases simuladas (Producción, Fichas y Ventas), con estado.
 const { chromium, contexto } = require('./comun_movil');
 let fallas = 0; const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALLA') + ' ' + m); if (!c) fallas++; };
-const ahora = new Date().toISOString();
+const ahora = '2026-11-26T15:00:00.000Z';   // fecha fija (la de las expectativas): la prueba no depende del día en que se corre
 const moldes = require('./datos_moldes_catalogo.json').map(m => Object.assign({}, m));
 moldes.forEach(m => {
   if (m.numero === 18) m.piezas = [{ pieza: 'Delantero', cant: 1, consumo: 0.5 }, { pieza: 'Espalda', cant: 1, consumo: 0.5 }, { pieza: 'Manga', cant: 2, consumo: 0.3 }];
@@ -71,7 +71,8 @@ const porFecha = u => { const f = u.searchParams.getAll('fecha_ingreso_ficha'), 
   return proys.filter(p => (!g || p.fecha_ingreso_ficha >= g) && (!l || p.fecha_ingreso_ficha <= l)); };
 const datos = { tablas: { planificacion: u => /select=cot&/.test(u.search) ? proys.map(p => ({ cot: p.cot })) : porFecha(u),
   plan_usuarios: [{ usuario: 'sean.duarte', nombre: 'Sean Duarte', rol: 'admin', roles: ['admin'], activo: true }],
-  plan_ejecutantes: [{ id: 1, nombre: 'Pedro Corte', area: 'Corte', activo: true }, { id: 2, nombre: 'Taller Las Rosas', area: 'Confección', activo: true }],
+  plan_ejecutantes: [{ id: 1, nombre: 'Pedro Corte', area: 'Corte', activo: true }, { id: 2, nombre: 'Taller Las Rosas', area: 'Confección', activo: true },
+    { id: 91, nombre: 'Ana Corte', area: 'Corte', activo: true }, { id: 92, nombre: 'Beto Corte', area: 'Corte', activo: true }],
   plan_tarifas: [{ tipo: '18 · FUTHOMU02', precio: 3000 }, { tipo: '46 · BK-SH', precio: 2000 }],
   plan_insumos_stock: insumos, plan_insumos: insumos, moldes, fichas_tallas: fichasF, fichas_detalle: dets.concat(dets2), catalogo_tecnico: [], pedidos: ventasPed,
   v_gastos_neto: vGastosNeto, plan_cuentas: planCuentas, gestion_parametros: gestionParametros, gastos: gastosV } };
@@ -103,7 +104,7 @@ const datos = { tablas: { planificacion: u => /select=cot&/.test(u.search) ? pro
   });
   // sin el SQL 23A (precios por proveedor): Precios sigue con un precio por producto
   await ctx.route(/ygcsqrylpibhofvetdyh\.supabase\.co\/rest\/v1\/(plan_insumo_precios|plan_proveedores_estado)/, r => r.fulfill({ status: 404, contentType: 'application/json', body: '{"code":"PGRST205"}' }));
-  const p = await ctx.newPage(); const errores = []; p.on('pageerror', e => errores.push(e.message)); p.on('dialog', x => x.accept());
+  const p = await ctx.newPage(); await p.clock.setFixedTime(new Date(ahora)); const errores = []; p.on('pageerror', e => errores.push(e.message)); p.on('dialog', x => x.accept());
   await p.goto('https://planificacion-playmaker.netlify.app/#pmk_acceso=tok1'); await p.waitForTimeout(3000);
   const tabs = await p.evaluate(() => tabsPara());
   ok(tabs.includes('costeo'), 'administración ve la pestaña «Costeo»: ' + tabs.join(','));
@@ -480,6 +481,44 @@ const datos = { tablas: { planificacion: u => /select=cot&/.test(u.search) ? pro
   ok(/Faltan 1 de los 104 moldes del catálogo del 18-11: 89/.test(falta), 'si un molde del catálogo no llega desde Fichas, se avisa cuál falta');
   await p.evaluate(() => { SIM_MQ = ''; SIM.molde = ''; });
 
+
+  // 16 · Cortadores: los cortes de cada mes por cortador (según la asignación de Corte) y su rendimiento de tela frente a
+  // lo típico del mismo molde con la misma tela (mediana 0,26 kg por prenda de los 6 cortes del 30 en Pro)
+  [[41, 'COT-6001', 2.0, 0.2, 10, '2026-11-10T15:00:00Z'], [42, 'COT-6002', 2.4, 0.2, 10, '2026-11-11T15:00:00Z'], [43, 'COT-6003', 2.6, 0.4, 10, '2026-11-12T15:00:00Z'],
+   [44, 'COT-6004', 4.4, 0.4, 20, '2026-11-13T15:00:00Z'], [45, 'COT-6005', 2.5, 0.1, 10, '2026-11-14T15:00:00Z'], [47, 'COT-6007', 2.5, 0.1, 10, '2026-12-02T15:00:00Z']]
+    .forEach(([pid, cot, c, m, pr, f], i) => costeo.push({ id: 960 + i, etapa: 'CORTE', planificacion_id: pid, cot, molde: '30 · BKHOMU03', tela: 'Pro', kg_cortado: c, kg_merma: m, prendas: pr, usuario: 'Jefa', created_at: f, updated_at: f }));
+  const asigC = (id, pid, cot, ej, nom, cant) => ({ id, planificacion_id: pid, cot, etapa: 'CORTE', ejecutante_id: ej, ejecutante: nom, tipo_prenda: '30 · BKHOMU03', cantidad: cant, created_at: '2026-11-01T12:00:00Z' });
+  asignaciones.push(asigC(141, 41, 'COT-6001', 91, 'Ana Corte', 10), asigC(142, 42, 'COT-6002', 92, 'Beto Corte', 10), asigC(143, 43, 'COT-6003', 92, 'Beto Corte', 10),
+    asigC(144, 44, 'COT-6004', 91, 'Ana Corte', 10), asigC(145, 44, 'COT-6004', 92, 'Beto Corte', 10), asigC(146, 46, 'COT-6006', 92, 'Beto Corte', 10), asigC(147, 47, 'COT-6007', 91, 'Ana Corte', 10));
+  etapas.push({ id: 990, planificacion_id: 46, etapa: 'CORTE', estado: 'terminado', fecha_termino_real: '2026-11-20T12:00:00Z' });   // terminado sin pesar
+  await p.evaluate(() => { CORTES_SIM = null; CORT_CACHE = null; CORT_VER = null; CORT_MES = '2026-11'; COSTEO_MODO = 'cortadores'; renderCosteo(); }); await p.waitForTimeout(1800);
+  const fila = async n => (await p.innerText(`#ct-tabla tr[data-cortador="${n}"]`)).replace(/\s+/g, ' ');
+  const precioPro = await p.evaluate(() => precioKg(insumoPorNombre('Pro')));
+  const ana = await fila('Ana Corte'), beto = await fila('Beto Corte'), sinC = await fila('');
+  const plata = n => '$' + Math.round(n).toLocaleString('es-CL');
+  ok(/Cortadores/.test(await p.innerText('#view-costeo .chips')) && /Ana Corte 2 20 4,6 kg 8,7% usó 11,5% menos tela 2 de 2 cortes comparados/.test(ana) && ana.includes('ahorró ' + plata(0.6 * precioPro)),
+    'Cortadores · noviembre: Ana cortó 2 pedidos y 20 prendas (su mitad del COT-6004), 4,6 kg con 8,7% de merma y usó 11,5% menos tela que lo típico: ' + ana + ' (precio Pro ' + precioPro + ')');
+  ok(/Beto Corte 3 30 8 kg 10% usó 2,6% más tela 3 de 3 cortes comparados \$1\.800 de más/.test(beto) && /1 corte sin pesar/.test(beto) && /Sin cortador asignado 1 10 2,6 kg/.test(sinC),
+    'Beto: 3 pedidos, 30 prendas, 2,6% más tela y 1 corte terminado sin pesar; el COT-6005 queda «Sin cortador asignado»: ' + beto + ' | ' + sinC);
+  ok(/60\s*Prendas cortadas/.test(await p.innerText('#view-costeo .resumen')), 'el resumen del mes suma las 60 prendas cortadas: ' + (await p.innerText('#view-costeo .resumen')).replace(/\s+/g, ' '));
+  await p.click('#ct-tabla tr[data-cortador="Beto Corte"] button'); await p.waitForTimeout(400);
+  const detC = (await p.innerText('#ct-detalle')).replace(/\s+/g, ' ');
+  if (process.env.FOTOS) await p.locator('#view-costeo').screenshot({ path: require('path').join(process.env.FOTOS, 'cortadores.png') });   // captura opcional
+  ok((await p.$$('#ct-detalle tr')).length === 4 && /COT-6004 .*su parte: 50%/.test(detC) && /COT-6003 .*0,3 0,26 \+15,4%/.test(detC) && /COT-6006/.test(await p.innerText('#view-costeo')),
+    '«Ver cortes» de Beto: sus 3 cortes con su parte, el kg por prenda frente a lo típico, y el corte sin pesar: ' + detC);
+  // un corte sin asignación se atribuye desde aquí
+  await p.click('#ct-tabla tr[data-cortador=""] button'); await p.waitForTimeout(400);
+  await p.selectOption('#ct-asig-45', '91'); await p.waitForTimeout(1500);
+  const nueva = asignaciones.find(a => a.planificacion_id === 45 && a.etapa === 'CORTE');
+  ok(nueva && nueva.ejecutante === 'Ana Corte' && nueva.tipo_prenda === '30 · BKHOMU03' && nueva.cantidad === 10 && nueva.created_at === '2026-11-14T15:00:00Z' && /usó 7,7% menos tela/.test(await fila('Ana Corte')) && !(await p.$('#ct-tabla tr[data-cortador=""]')),
+    'elegir quién lo cortó crea su asignación de Corte y el corte pasa a Ana (3 pedidos, 7,7% menos tela): ' + JSON.stringify(nueva));
+  await p.evaluate(() => { CORT_MES = '2026-12'; CORT_VER = null; renderCosteo(); }); await p.waitForTimeout(800);
+  const meses = (await p.innerText('#ct-meses')).replace(/\s+/g, ' ');
+  ok(/noviembre 2026 diciembre 2026/.test(meses) && /Ana Corte −7,7% 30 prendas 0% 10 prendas/.test(meses) && /Beto Corte \+2,6% 30 prendas —/.test(meses), 'mes a mes: cada cortador con su rendimiento y prendas de cada mes: ' + meses);
+  const [desc] = await Promise.all([p.waitForEvent('download'), p.click('#view-costeo button:has-text("Excel")')]);
+  const csv = require('fs').readFileSync(await desc.path(), 'utf8');
+  ok(/^﻿Mes;Cortador;Fecha;Pedido/.test(csv) && /noviembre 2026;Beto Corte;2026-11-13;COT-6004;.*;50%;10;2,2;0,2;2,4;/.test(csv) && desc.suggestedFilename() === 'Cortadores_PMK_2026-11_a_2026-12.csv',
+    'Excel: un renglón por corte y cortador, con su parte, kilos, lo típico y la diferencia (' + desc.suggestedFilename() + ')');
   ok(!errores.length, 'sin errores JS ' + errores.join(' | '));
   await b.close();
   console.log(fallas ? fallas + ' FALLAS' : 'TODO OK'); process.exit(fallas ? 1 : 0);
