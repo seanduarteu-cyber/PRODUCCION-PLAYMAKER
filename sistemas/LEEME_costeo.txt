@@ -159,22 +159,29 @@ PRECIOS POR PROVEEDOR (SQL 23A)
 - Sin el SQL 23A, Precios sigue como antes (un precio por producto) y lo avisa.
 
 CORTADORES (Costeo › Cortadores)
-- Lo que cortó cada cortador en el mes y cuánta tela usó. Se elige el mes; «Ver cortes» muestra el detalle de cada uno
-  (con «Editar» para corregir un peso) y «Excel» descarga un renglón por corte y cortador de los últimos 6 meses.
+- TODOS los cortes que se tomaron en Planificación, mes a mes y por cortador: los pedidos con su etapa de Corte terminada
+  en el mes y los que están en proceso (aparecen en el mes de hoy). Se elige el mes; «Ver cortes» muestra el detalle de
+  un cortador y «Excel» descarga un renglón por tela de cada corte de los últimos 6 meses.
 - Quién cortó: la ASIGNACIÓN DE CORTE de cada pedido (quién toma el trabajo), por molde. Si dos personas cortaron el
-  mismo molde, los kilos y las prendas se reparten según las prendas asignadas a cada una. Un corte sin asignación
-  queda en «Sin cortador asignado»: ahí mismo se elige quién lo cortó y queda como su asignación de Corte.
-- El mes es el del registro de los pesos (editarlos después no lo cambia de mes).
-- Por cortador: pedidos, prendas cortadas, kilos de tela usada (cortada + merma), % de merma, RENDIMIENTO DE TELA y su
-  DIFERENCIA EN PESOS, y lo que hay que revisar (registros raros y cortes terminados sin pesar).
-- Rendimiento de tela: la tela que usó frente a lo típico de los mismos moldes con las mismas telas (la mediana de sus
-  cortes, igual que en Registros de pesos). Solo cuenta un corte cuando hay al menos 3 cortes de ese molde con esa tela
-  y el registro no se ve raro. Verde = usó menos tela que lo típico; rojo = más; hasta 3% de diferencia va en gris.
-  La diferencia en pesos valoriza esos kilos al precio por kg de la tela.
-- «Mes a mes»: el rendimiento y las prendas de cada cortador en los últimos 6 meses.
+  mismo molde, se reparte según las prendas asignadas a cada una. Un corte sin asignación queda en «Sin cortador
+  asignado»: ahí mismo se elige quién lo cortó y queda como su asignación de Corte (con la fecha del corte).
+- El mes es el del término del corte (si no tiene fecha de término, el del registro de los pesos).
+- Cada corte trae sus TELAS (las confirmadas al ingresar a producción, SQL 26A, y las que se pesaron) y si cada una
+  SE PESÓ O NO:
+    Pesada: kilos cortados, merma, kg por prenda, lo típico y la diferencia. Botón «Editar».
+    Sin pesar: el stock descontó el estimado (se muestra cuántos kg). Botón «Pesar» para registrarla.
+    Corte en proceso: todavía no termina.
+    «Sin telas registradas»: pedidos ingresados antes del SQL 26A que no se pesaron.
+- Por cortador: cortes terminados (y en proceso), prendas cortadas (las de su asignación), telas pesadas (x de y),
+  kilos de tela pesada, % de merma, RENDIMIENTO DE TELA y su DIFERENCIA EN PESOS, y registros raros.
+- Rendimiento de tela: solo con las telas pesadas. Compara la tela que usó (cortada + merma) con lo típico de los
+  mismos moldes con las mismas telas (la mediana de sus cortes, igual que en Registros de pesos). Cuenta cuando hay
+  al menos 3 cortes de ese molde con esa tela y el registro no se ve raro. Verde = menos tela que lo típico; rojo =
+  más; hasta 3% de diferencia va en gris. La diferencia en pesos valoriza esos kilos al precio por kg de la tela.
+- «Mes a mes»: rendimiento, cortes, prendas y telas pesadas de cada cortador en los últimos 6 meses.
 - Ojo al leerlo: la mezcla de tallas también influye (un pedido con más tallas grandes usa más tela). Con pocos cortes
   en un mes, mirar varios meses.
-- No necesita SQL: usa los pesos del corte (SQL 20A) y las asignaciones que ya existen.
+- No necesita SQL nuevo: usa las etapas de Corte, las asignaciones, las telas del pedido (SQL 26A) y los pesos (SQL 20A).
 
 SIMULAR COSTO
 - Se elige el molde, la TELA PRINCIPAL (el frente y las mangas van siempre en ella) y, si alguna otra pieza va en otra

@@ -482,43 +482,72 @@ const datos = { tablas: { planificacion: u => /select=cot&/.test(u.search) ? pro
   await p.evaluate(() => { SIM_MQ = ''; SIM.molde = ''; });
 
 
-  // 16 · Cortadores: los cortes de cada mes por cortador (según la asignación de Corte) y su rendimiento de tela frente a
-  // lo típico del mismo molde con la misma tela (mediana 0,26 kg por prenda de los 6 cortes del 30 en Pro)
+  // 16 · Cortadores: todos los cortes tomados en Planificación (asignación de Corte), con cada tela pesada o no, y el
+  // rendimiento de las pesadas frente a lo típico del mismo molde con la misma tela (mediana 0,26 kg por prenda del 30 en Pro)
   [[41, 'COT-6001', 2.0, 0.2, 10, '2026-11-10T15:00:00Z'], [42, 'COT-6002', 2.4, 0.2, 10, '2026-11-11T15:00:00Z'], [43, 'COT-6003', 2.6, 0.4, 10, '2026-11-12T15:00:00Z'],
-   [44, 'COT-6004', 4.4, 0.4, 20, '2026-11-13T15:00:00Z'], [45, 'COT-6005', 2.5, 0.1, 10, '2026-11-14T15:00:00Z'], [47, 'COT-6007', 2.5, 0.1, 10, '2026-12-02T15:00:00Z']]
+   [44, 'COT-6004', 4.4, 0.4, 20, '2026-11-13T15:00:00Z'], [45, 'COT-6005', 2.5, 0.1, 10, '2026-11-14T15:00:00Z'], [47, 'COT-6007', 2.5, 0.1, 10, '2026-12-02T15:00:00Z'],
+   [51, 'COT-6101', 2.4, 0.2, 10, '2026-11-21T15:00:00Z']]
     .forEach(([pid, cot, c, m, pr, f], i) => costeo.push({ id: 960 + i, etapa: 'CORTE', planificacion_id: pid, cot, molde: '30 · BKHOMU03', tela: 'Pro', kg_cortado: c, kg_merma: m, prendas: pr, usuario: 'Jefa', created_at: f, updated_at: f }));
   const asigC = (id, pid, cot, ej, nom, cant) => ({ id, planificacion_id: pid, cot, etapa: 'CORTE', ejecutante_id: ej, ejecutante: nom, tipo_prenda: '30 · BKHOMU03', cantidad: cant, created_at: '2026-11-01T12:00:00Z' });
   asignaciones.push(asigC(141, 41, 'COT-6001', 91, 'Ana Corte', 10), asigC(142, 42, 'COT-6002', 92, 'Beto Corte', 10), asigC(143, 43, 'COT-6003', 92, 'Beto Corte', 10),
-    asigC(144, 44, 'COT-6004', 91, 'Ana Corte', 10), asigC(145, 44, 'COT-6004', 92, 'Beto Corte', 10), asigC(146, 46, 'COT-6006', 92, 'Beto Corte', 10), asigC(147, 47, 'COT-6007', 91, 'Ana Corte', 10));
-  etapas.push({ id: 990, planificacion_id: 46, etapa: 'CORTE', estado: 'terminado', fecha_termino_real: '2026-11-20T12:00:00Z' });   // terminado sin pesar
+    asigC(144, 44, 'COT-6004', 91, 'Ana Corte', 10), asigC(145, 44, 'COT-6004', 92, 'Beto Corte', 10), asigC(146, 46, 'COT-6006', 92, 'Beto Corte', 10), asigC(147, 47, 'COT-6007', 91, 'Ana Corte', 10),
+    asigC(151, 51, 'COT-6101', 92, 'Beto Corte', 10), asigC(152, 52, 'COT-6102', 91, 'Ana Corte', 12), asigC(153, 53, 'COT-6103', 91, 'Ana Corte', 8));
+  etapas.push({ id: 990, planificacion_id: 46, etapa: 'CORTE', estado: 'terminado', fecha_termino_real: '2026-11-20T12:00:00Z' },    // terminado sin pesar, sin telas registradas
+    { id: 991, planificacion_id: 51, etapa: 'CORTE', estado: 'terminado', fecha_termino_real: '2026-11-21T15:00:00Z' },                // pesó la Pro, no la Nacional
+    { id: 992, planificacion_id: 52, etapa: 'CORTE', estado: 'terminado', fecha_termino_real: '2026-11-22T15:00:00Z' },                // terminado sin pesar: se descontó el estimado
+    { id: 993, planificacion_id: 53, etapa: 'CORTE', estado: 'en_proceso', fecha_inicio_real: '2026-11-25T10:00:00Z' });              // aún cortando
+  // las telas confirmadas al ingresar a producción (SQL 26A) de los pedidos nuevos
+  const tela = (t, prov, pr, kg) => ({ molde: '30 · BKHOMU03', tela: t, proveedor: prov, prendas: pr, kg_prenda: kg });
+  const pedC = [{ id: 51, cot: 'COT-6101', cliente: 'Club Rendidor', desglose: { '30 · BKHOMU03': 10 }, telas: [tela('Pro', 'Lafayette', 10, 0.26), tela('Nacional', 'Textil Sur', 10, 0.05)] },
+    { id: 52, cot: 'COT-6102', cliente: 'Club Sin Pesar', desglose: { '30 · BKHOMU03': 12 }, telas: [tela('Pro', 'Lafayette', 12, 0.26)] },
+    { id: 53, cot: 'COT-6103', cliente: 'Club En Proceso', desglose: { '30 · BKHOMU03': 8 }, telas: [tela('Pro', 'Lafayette', 8, 0.26)] }];
+  const soloCortes = u => /\/rest\/v1\/planificacion$/.test(new URL(u).pathname) && /^\?select=id,cot,cliente,desglose/.test(new URL(u).search);
+  await p.route(soloCortes, r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(pedC) }));
   await p.evaluate(() => { CORTES_SIM = null; CORT_CACHE = null; CORT_VER = null; CORT_MES = '2026-11'; COSTEO_MODO = 'cortadores'; renderCosteo(); }); await p.waitForTimeout(1800);
   const fila = async n => (await p.innerText(`#ct-tabla tr[data-cortador="${n}"]`)).replace(/\s+/g, ' ');
   const precioPro = await p.evaluate(() => precioKg(insumoPorNombre('Pro')));
-  const ana = await fila('Ana Corte'), beto = await fila('Beto Corte'), sinC = await fila('');
   const plata = n => '$' + Math.round(n).toLocaleString('es-CL');
-  ok(/Cortadores/.test(await p.innerText('#view-costeo .chips')) && /Ana Corte 2 20 4,6 kg 8,7% usó 11,5% menos tela 2 de 2 cortes comparados/.test(ana) && ana.includes('ahorró ' + plata(0.6 * precioPro)),
-    'Cortadores · noviembre: Ana cortó 2 pedidos y 20 prendas (su mitad del COT-6004), 4,6 kg con 8,7% de merma y usó 11,5% menos tela que lo típico: ' + ana + ' (precio Pro ' + precioPro + ')');
-  ok(/Beto Corte 3 30 8 kg 10% usó 2,6% más tela 3 de 3 cortes comparados \$1\.800 de más/.test(beto) && /1 corte sin pesar/.test(beto) && /Sin cortador asignado 1 10 2,6 kg/.test(sinC),
-    'Beto: 3 pedidos, 30 prendas, 2,6% más tela y 1 corte terminado sin pesar; el COT-6005 queda «Sin cortador asignado»: ' + beto + ' | ' + sinC);
-  ok(/60\s*Prendas cortadas/.test(await p.innerText('#view-costeo .resumen')), 'el resumen del mes suma las 60 prendas cortadas: ' + (await p.innerText('#view-costeo .resumen')).replace(/\s+/g, ' '));
+  const ana = await fila('Ana Corte'), beto = await fila('Beto Corte'), sinC = await fila('');
+  ok(/Cortadores/.test(await p.innerText('#view-costeo .chips')) && /^Ana Corte 3 \+1 en proceso 32 2 de 3 1 sin pesar 4,6 kg 8,7% usó 11,5% menos tela 2 de 2 telas comparadas/.test(ana) && ana.includes('ahorró ' + plata(0.6 * precioPro)),
+    'Ana · noviembre: 3 cortes terminados (uno sin pesar) y 1 en proceso, 32 prendas, 2 de 3 telas pesadas, 4,6 kg y 11,5% menos tela que lo típico: ' + ana);
+  ok(/^Beto Corte 5 50 4 de 5 1 sin pesar 10,6 kg 9,4% usó 1,9% más tela 4 de 4 telas comparadas/.test(beto) && /^Sin cortador asignado 1 10 1 de 1 2,6 kg/.test(sinC),
+    'Beto: 5 cortes (también el terminado sin pesar y sin telas registradas), 50 prendas, 4 de 5 telas pesadas; el COT-6005 queda «Sin cortador asignado»: ' + beto + ' | ' + sinC);
+  // Beto: cada corte con sus telas, pesadas o no
   await p.click('#ct-tabla tr[data-cortador="Beto Corte"] button'); await p.waitForTimeout(400);
-  const detC = (await p.innerText('#ct-detalle')).replace(/\s+/g, ' ');
   if (process.env.FOTOS) await p.locator('#view-costeo').screenshot({ path: require('path').join(process.env.FOTOS, 'cortadores.png') });   // captura opcional
-  ok((await p.$$('#ct-detalle tr')).length === 4 && /COT-6004 .*su parte: 50%/.test(detC) && /COT-6003 .*0,3 0,26 \+15,4%/.test(detC) && /COT-6006/.test(await p.innerText('#view-costeo')),
-    '«Ver cortes» de Beto: sus 3 cortes con su parte, el kg por prenda frente a lo típico, y el corte sin pesar: ' + detC);
+  const linea = async (pid, t) => (await p.innerText(`#ct-detalle tr[data-linea="${pid}|30 · BKHOMU03|${t}"]`)).replace(/\s+/g, ' ');
+  const cab = (await p.$$eval('#ct-detalle tr.ct-pedido', t => t.map(x => x.innerText.replace(/\s+/g, ' ')))).join(' | ');
+  const nac = await linea(51, 'Nacional'), pro51 = await linea(51, 'Pro'), l44 = await linea(44, 'Pro');
+  ok((await p.$$('#ct-detalle tr.ct-pedido')).length === 5 && /COT-6101 Club Rendidor · terminado 21\/11 · 10 prendas · 1 de 2 telas pesadas/.test(cab) && /COT-6006 .*terminado 20\/11/.test(cab),
+    'Ver cortes de Beto: sus 5 cortes del mes, cada uno con cuántas telas se pesaron: ' + cab);
+  ok(/^30 · BKHOMU03 Nacional Textil Sur Sin pesar se descontó el estimado: 0,5 kg 10 /.test(nac) && /Pesar$/.test(nac) && /^30 · BKHOMU03 Pro Lafayette Pesada 10 2,4 0,2 7,7% 0,26 0,26 0%/.test(pro51)
+    && /su parte: 50% Pro Pesada 10 2,2 0,2 8,3% 0,24 0,26 −7,7%/.test(l44) && /Sin telas registradas/.test(await p.innerText('#ct-detalle')),
+    'detalle de cada tela: la Nacional sin pesar (estimado 0,5 kg, con «Pesar»), la Pro pesada con su kg por prenda frente a lo típico, su parte del COT-6004 y el corte sin telas registradas: ' + nac + ' | ' + pro51 + ' | ' + l44);
+  // Ana: el corte en proceso y el terminado sin pesar
+  await p.click('#ct-tabla tr[data-cortador="Ana Corte"] button'); await p.waitForTimeout(400);
+  const detAna = (await p.innerText('#ct-detalle')).replace(/\s+/g, ' ');
+  ok(/COT-6103 Club En Proceso · en proceso desde 25\/11 · 8 prendas/.test(detAna) && /Corte en proceso/.test(detAna) && /COT-6102 Club Sin Pesar · terminado 22\/11 · 12 prendas · 0 de 1 telas pesadas/.test(detAna) && /se descontó el estimado: 3,12 kg/.test(detAna),
+    'Ana: el corte en proceso y el terminado sin pesar (se descontó el estimado de 3,12 kg): ' + detAna.slice(0, 200));
+  const res = (await p.innerText('#view-costeo .resumen')).replace(/\s+/g, ' ');
+  ok(/\d+ Cortes terminados 2 en proceso · 3 cortadores/.test(res) && /[\d,]+% Telas pesadas \d+ de \d+ · \d+ sin pesar/.test(res), 'el resumen cuenta los cortes terminados, los en proceso y las telas pesadas: ' + res);
   // un corte sin asignación se atribuye desde aquí
   await p.click('#ct-tabla tr[data-cortador=""] button'); await p.waitForTimeout(400);
   await p.selectOption('#ct-asig-45', '91'); await p.waitForTimeout(1500);
   const nueva = asignaciones.find(a => a.planificacion_id === 45 && a.etapa === 'CORTE');
-  ok(nueva && nueva.ejecutante === 'Ana Corte' && nueva.tipo_prenda === '30 · BKHOMU03' && nueva.cantidad === 10 && nueva.created_at === '2026-11-14T15:00:00Z' && /usó 7,7% menos tela/.test(await fila('Ana Corte')) && !(await p.$('#ct-tabla tr[data-cortador=""]')),
-    'elegir quién lo cortó crea su asignación de Corte y el corte pasa a Ana (3 pedidos, 7,7% menos tela): ' + JSON.stringify(nueva));
+  ok(nueva && nueva.ejecutante === 'Ana Corte' && nueva.tipo_prenda === '30 · BKHOMU03' && nueva.cantidad === 10 && nueva.created_at === '2026-11-14T15:00:00Z' && /^Ana Corte 4 \+1 en proceso 42 3 de 4 .*usó 7,7% menos tela/.test(await fila('Ana Corte')) && !(await p.$('#ct-tabla tr[data-cortador=""]')),
+    'elegir quién lo cortó crea su asignación de Corte (con la fecha del corte) y el corte pasa a Ana: ' + JSON.stringify(nueva));
   await p.evaluate(() => { CORT_MES = '2026-12'; CORT_VER = null; renderCosteo(); }); await p.waitForTimeout(800);
   const meses = (await p.innerText('#ct-meses')).replace(/\s+/g, ' ');
-  ok(/noviembre 2026 diciembre 2026/.test(meses) && /Ana Corte −7,7% 30 prendas 0% 10 prendas/.test(meses) && /Beto Corte \+2,6% 30 prendas —/.test(meses), 'mes a mes: cada cortador con su rendimiento y prendas de cada mes: ' + meses);
+  ok(/noviembre 2026 diciembre 2026/.test(meses) && /Ana Corte −7,7% 4 cortes · 42 prendas · 3 de 4 telas pesadas 0% 1 cortes · 10 prendas · 1 de 1 telas pesadas/.test(meses) && /Beto Corte \+1,9% 5 cortes · 50 prendas · 4 de 5 telas pesadas —/.test(meses),
+    'mes a mes: cada cortador con su rendimiento, cortes, prendas y telas pesadas de cada mes: ' + meses);
   const [desc] = await Promise.all([p.waitForEvent('download'), p.click('#view-costeo button:has-text("Excel")')]);
   const csv = require('fs').readFileSync(await desc.path(), 'utf8');
-  ok(/^﻿Mes;Cortador;Fecha;Pedido/.test(csv) && /noviembre 2026;Beto Corte;2026-11-13;COT-6004;.*;50%;10;2,2;0,2;2,4;/.test(csv) && desc.suggestedFilename() === 'Cortadores_PMK_2026-11_a_2026-12.csv',
-    'Excel: un renglón por corte y cortador, con su parte, kilos, lo típico y la diferencia (' + desc.suggestedFilename() + ')');
+  ok(/^﻿Mes;Cortador;Pedido;Cliente;Corte;Fecha;/.test(csv) && /noviembre 2026;Beto Corte;COT-6004;;Terminado;2026-11-13;10;30 · BKHOMU03;Pro;;Pesada;50%;10;2,2;0,2;2,4;;/.test(csv)
+    && /noviembre 2026;Beto Corte;COT-6101;Club Rendidor;Terminado;2026-11-21;10;30 · BKHOMU03;Nacional;Textil Sur;Sin pesar;100%;10;;;;0,5;/.test(csv) && /COT-6006;;Terminado;2026-11-20;10;;;;Sin telas registradas/.test(csv)
+    && desc.suggestedFilename() === 'Cortadores_PMK_2026-11_a_2026-12.csv',
+    'Excel: un renglón por tela de cada corte y cortador, pesada o no, con su parte, kilos, estimado descontado, lo típico y la diferencia (' + desc.suggestedFilename() + ')');
+  await p.unroute(soloCortes);
+
   ok(!errores.length, 'sin errores JS ' + errores.join(' | '));
   await b.close();
   console.log(fallas ? fallas + ' FALLAS' : 'TODO OK'); process.exit(fallas ? 1 : 0);
