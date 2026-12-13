@@ -146,6 +146,7 @@ def html(d, a5):
         ("Prendas fuera de la canasta, compra directa del pedido de la temporada (opción 1)", f"{p10} de descuento"),
         ("Prendas fuera de la canasta, compras en varias órdenes (opción 2)", f"{p7} en royalty para la UC"),
         ("Plazo de entrega inicial, canasta 2027", e(plazo)),
+        ("Pago de cada orden de compra, facturada contra la orden", "A 30 días de la factura"),
         ("Stock en reserva local y plazo de reposición", e(f"{pct(d['stock'])}, reposición en {repos}")),
         ("Incentivos a deportistas destacados", e(f"{pct(d['incentivo'])} de la canasta, {pesos(c['incentivoValor'])} al año en prendas")),
         ("Vigencia de la oferta", e(f"{a5['vigencia']} desde el cierre de recepción")),
@@ -342,8 +343,8 @@ temporada está en la sección 3.{nota_sp}</p>
         ("Garantía técnica", f"{a5['garantia']} por prenda desde la recepción conforme de cada lote, por defectos de "
                              f"insumos, desteñido, costuras, encogimiento o desprendimiento de la personalización. Las "
                              f"prendas repuestas tienen una nueva garantía de 12 meses."),
-        ("Pago", "A 30 días corridos desde la recepción de la factura, con la recepción conforme y la orden de compra de "
-                 "referencia. Sin anticipos."),
+        ("Facturación y pago", "La factura se emite contra cada orden de compra y la cita expresamente. Cada orden de "
+                               "compra se paga a 30 días corridos desde su facturación. Sin anticipos."),
         ("Garantía de fiel cumplimiento", "Al firmar el contrato: boleta bancaria o póliza a primer requerimiento por "
                                           "el 5% del valor neto estimado del primer año, vigente 36 meses más 90 días."),
         ("Vigencia de la oferta", f"{a5['vigencia']} desde el cierre de recepción de ofertas."),

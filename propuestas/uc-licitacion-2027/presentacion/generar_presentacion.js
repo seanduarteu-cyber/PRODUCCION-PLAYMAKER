@@ -412,7 +412,7 @@ async function main() {
       [ICON.camiseta, "Personalización incluida", "Escudo y logos UC, nombre y número en el precio de cada prenda."],
       [ICON.camion, "Entrega en Campus San Joaquín", "Embalada por disciplina, categoría, talla, número y nombre, con flete y seguro."],
       [ICON.escudo, "Garantía técnica", "12 meses por prenda desde la recepción conforme."],
-      [ICON.contrato, "Contrato marco de 36 meses", "Con órdenes de compra y pago a 30 días de la factura, según las bases."],
+      [ICON.contrato, "Pago a 30 días de la factura", "Factura contra cada orden de compra, pagada a 30 días corridos desde su facturación."],
       [ICON.reloj, "Vigencia de la oferta", "90 días corridos desde el cierre de recepción."],
     ];
     const gap = 0.3, cw = (CW - gap) / 2, ch = 1.0;

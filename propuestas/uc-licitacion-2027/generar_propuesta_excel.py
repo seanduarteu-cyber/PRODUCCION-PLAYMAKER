@@ -894,6 +894,8 @@ COMPROMISOS = [
     ("Porcentaje de stock en reserva local acreditado", f"={CONF['stock']}", "0%"),
     ("Plazo de reposición garantizado", f"={CONF['plazo_rep']}", DIAS),
     ("Precio único: igual para cualquier volumen y tamaño de orden, sin recargo por bajo volumen", "Sí", None),
+    ("Pago de cada orden de compra, desde su facturación (la factura se emite contra la orden de compra)",
+     "30 días corridos", None),
     ("Reposición de prendas rechazadas", 3, DIAS),
     ("Garantía técnica por prenda (desde la recepción conforme)", "12 meses", None),
     ("Vigencia de la oferta (desde el cierre de recepción)", "90 días corridos", None),
