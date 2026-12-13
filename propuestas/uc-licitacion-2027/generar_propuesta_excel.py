@@ -12,8 +12,8 @@ Stade Français, Los Leones y Colo-Colo:
   - CANASTA ANEXO 5: el Anexo 5 de las bases tal como lo piden (seis lotes con cantidad referencial anual, precio
     unitario neto y subtotal; total neto, IVA y total; descuento, plazo, stock y reposición), el precio de la canasta
     que se evalúa, las condiciones de la oferta (precio único sin importar el volumen, plazo por tamaño de la orden),
-    las dos modalidades para la UC (compra directa con descuento en cada orden, o royalty acumulable en crédito para
-    el año siguiente; no se suman) e incentivos. Al final, las
+    las dos modalidades para la UC (compra directa con descuento en cada orden, o royalty acumulable que la UC puede
+    solicitar 30 días después del último pedido realizado; no se suman) e incentivos. Al final, las
     prendas de la planilla fuera de la canasta y el detalle de las prendas que forman cada lote.
   - PRECIOS: la única lista de precios, ordenada por deporte como la planilla de la UC (una fila por prenda; los kits
     se separan en sus prendas) y sin cantidades: producto Playmaker (lista desplegable) y su lote, precio con IVA
@@ -379,8 +379,8 @@ for clave_c, txt, v, fmt, uso in [
     ("incentivo", "Incentivos a deportistas (% del costo anual de la canasta, en prendas garantizadas)", 0.01, "0.0%",
      "100 puntos con 1% o más; 50 si es menos; 0 si no hay (5%)"),
     ("royalty", "Modalidad 2, royalty acumulable a favor de la UC sobre sus compras netas del año", 0.07, "0.0%",
-     "Alternativa al descuento, no se suman. Crédito en las órdenes del año siguiente; el de 2029, en prendas antes "
-     "del término. Sección 9: no suma puntaje"),
+     "Alternativa al descuento, no se suman. Se acumula con cada orden; la UC puede solicitarlo 30 días después del "
+     "último pedido realizado. Sección 9: no suma puntaje"),
     ("PLAZO DE ENTREGA POR TAMAÑO DE LA ORDEN", None, None, None, None),
     ("tramo1", "Tramo 1: órdenes de hasta", 500, '#,##0" prendas"', "Órdenes más chicas, plazo menor. CANASTA ANEXO 5"),
     ("dias1", "Tramo 1: plazo de entrega", 15, DIAS, None),
@@ -642,9 +642,8 @@ for txt, v, fmt, largo in [
     ("Modalidad", f'="Royalty acumulable, alternativo a la compra directa con "&FIXED({CONF["desc"]}*100,0)&"% de '
                   f'descuento en cada orden: la UC elige una de las dos y no se suman"', None, True),
     ("Royalty acumulable a favor de la UC sobre sus compras netas del año (%)", f"={CONF['royalty']}", "0.0%", False),
-    ("Forma de pago del royalty", "Se acumula con cada orden de compra del año y se abona como crédito en las órdenes "
-                                  "del año siguiente: el de 2027 en 2028 y el de 2028 en 2029; el de 2029, en prendas "
-                                  "antes del término del contrato", None, True),
+    ("Forma de pago del royalty", "Se acumula con cada orden de compra y la UC puede solicitarlo 30 días después del "
+                                  "último pedido realizado", None, True),
     ("Valor monetario de prendas aportadas a título de patrocinio anual (CLP), sobre la canasta sin descuento",
      f"=ROUND(E{CA_TOT}*{CONF['royalty']},0)", PESOS, False),
     ("Precio total con esquema de patrocinio/canje publicitario (CLP neto)", f"=E{CA_TOT}-E{CA_ROY}", PESOS, False),
@@ -840,8 +839,8 @@ COMPROMISOS = [
     ("Reposición de prendas rechazadas", 3, DIAS),
     ("Garantía técnica por prenda (desde la recepción conforme)", "12 meses", None),
     ("Vigencia de la oferta (desde el cierre de recepción)", "90 días corridos", None),
-    ("Modalidad 2, royalty acumulable: % de las compras netas del año, en crédito para el año siguiente "
-     "(alternativa a la modalidad 1, no se suman)", f"={CONF['royalty']}", "0.0%"),
+    ("Modalidad 2, royalty acumulable: % de las compras netas, que la UC puede solicitar 30 días después del último "
+     "pedido realizado (alternativa a la modalidad 1, no se suman)", f"={CONF['royalty']}", "0.0%"),
 ]
 for txt, v, fmt in COMPROMISOS + [
     ("Incentivos a deportistas: prendas garantizadas al año (% del costo anual de la canasta)",
@@ -1078,8 +1077,8 @@ for txt, v, fmt in [
     celda(sn, f"C{r}", v, f_tot, fmt)
     r += 1
 celda(sn, f"B{r + 1}", "Según la modalidad elegida en CONFIGURACIÓN: con compra directa la venta lleva el descuento y no "
-                       "hay royalty; con royalty acumulable la venta va sin descuento y el royalty se descuenta de las "
-                       "órdenes del año siguiente. Incentivos a costo, con la relación costo/venta del año. La garantía cubre 36 meses más 90 días: el tercer año carga 15 "
+                       "hay royalty; con royalty acumulable la venta va sin descuento y el royalty se paga cuando la UC "
+                       "lo solicita, 30 días después del último pedido realizado (aquí se carga en el año de la venta). Incentivos a costo, con la relación costo/venta del año. La garantía cubre 36 meses más 90 días: el tercer año carga 15 "
                        "meses.", f_nota, alinear=nota, borde=False)
 anchos(sn, "BCDEF", (70, 18, 18, 18, 18))
 
