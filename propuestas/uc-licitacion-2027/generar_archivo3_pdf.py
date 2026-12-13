@@ -145,7 +145,7 @@ def html(d, a5):
         ("Precio de la canasta anual con IVA", pesos(c["total"])),
         ("Prendas fuera de la canasta, compra directa del pedido de la temporada (opción 1)", f"{p10} de descuento"),
         ("Prendas fuera de la canasta, compras en varias órdenes (opción 2)", f"{p7} en royalty para la UC"),
-        ("Plazo de entrega inicial, compra anual completa", e(plazo)),
+        ("Plazo de entrega inicial, canasta 2027", e(plazo)),
         ("Stock en reserva local y plazo de reposición", e(f"{pct(d['stock'])}, reposición en {repos}")),
         ("Incentivos a deportistas destacados", e(f"{pct(d['incentivo'])} de la canasta, {pesos(c['incentivoValor'])} al año en prendas")),
         ("Vigencia de la oferta", e(f"{a5['vigencia']} desde el cierre de recepción")),
@@ -315,7 +315,7 @@ temporada está en la sección 3.{nota_sp}</p>
     tr = d["tramos"]
     tramos = (f"hasta {num(tr[0]['hasta'])} prendas, {tr[0]['dias']} días hábiles; de {num(tr[0]['hasta'] + 1)} a "
               f"{num(tr[1]['hasta'])}, {tr[1]['dias']}; de {num(tr[1]['hasta'] + 1)} a {num(tr[2]['hasta'])}, "
-              f"{tr[2]['dias']}; más de {num(tr[2]['hasta'])}, incluida la compra anual completa, {d['plazoIni']}")
+              f"{tr[2]['dias']}; más de {num(tr[2]['hasta'])}, como la canasta 2027, {d['plazoIni']}")
     condiciones = [
         ("Moneda e impuestos", "Pesos chilenos. Precios netos, más IVA de 19%. No se cobra ningún rubro fuera de esta "
                                "oferta."),
@@ -332,7 +332,8 @@ temporada está en la sección 3.{nota_sp}</p>
         ("Reajuste", "Precios fijos los primeros 12 meses. En los meses 13 y 25 se reajustan por la variación del IPC de "
                      "los 12 meses anteriores, según el INE. Sin reajustes por tipo de cambio, materias primas ni "
                      "logística."),
-        ("Plazos de entrega", f"Desde la orden de compra con diseño y muestra aprobados, en días hábiles según el tamaño "
+        ("Plazos de entrega", f"Desde la orden de compra con los diseños y la muestra patrón aprobados (visto bueno de la UC), en días "
+                              f"hábiles según el tamaño "
                               f"de la orden: {tramos}. Confirmación de cada orden de compra en 2 días hábiles."),
         ("Stock y reposición", f"Reserva local de {pct(d['stock'])} de las cantidades del año, en bodega en Santiago, y "
                                f"reposición garantizada en {repos}."),

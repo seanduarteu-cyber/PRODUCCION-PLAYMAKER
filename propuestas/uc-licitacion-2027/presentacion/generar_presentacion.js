@@ -152,7 +152,7 @@ async function main() {
     diseno: { nombre: "Diseño e identidad UC", respaldo: "Muestras físicas y propuesta gráfica 2027",
       oferta: "Colores institucionales, escudo y logos UC, nombre y número legibles y moldes por disciplina, con visto bueno de la UC antes de producir." },
     plazo: { nombre: "Plazo de entrega inicial", respaldo: "Anexo 5, plazo de entrega inicial",
-      oferta: `${D.plazoIni} días hábiles para la compra anual completa; las órdenes más pequeñas, desde ${D.tramos[0].dias} días hábiles.` },
+      oferta: `${D.plazoIni} días hábiles para la canasta 2027; las órdenes más pequeñas, desde ${D.tramos[0].dias} días hábiles.` },
     stock: { nombre: "Capacidad de stock y reposición", respaldo: "Anexo 5, stock y plazo de reposición",
       oferta: `Stock en reserva local de ${pct(D.stock)} de las cantidades del año y reposición garantizada en ${D.plazoRep} días hábiles.` },
     incentivos: { nombre: "Incentivos a deportistas", respaldo: "Anexo 5, programa de incentivos",
@@ -223,7 +223,7 @@ async function main() {
       [pesos(D.canasta.evaluado), `Precio neto de la canasta anual del Anexo 5 (${miles(D.canasta.cantidad)} prendas), con ${pct(D.descIncond)} de descuento fijo incluido.`, ICON.etiqueta, C.accent1],
       [pct(D.desc), "De descuento en las prendas fuera de la canasta si la UC compra el pedido de la temporada en una sola orden.", ICON.porcentaje, C.accent1],
       [pct(D.royalty), "En royalty para la UC sobre las prendas fuera de la canasta, si compra en varias órdenes durante el año.", ICON.mano, C.accent1],
-      [`${D.plazoIni} días`, "Hábiles de entrega inicial para la compra anual completa.", ICON.camion, C.text2],
+      [`${D.plazoIni} días`, "Hábiles de entrega inicial para la canasta 2027.", ICON.camion, C.text2],
       [pct(D.stock), `Stock en reserva local, con reposición garantizada en ${D.plazoRep} días hábiles.`, ICON.bodega, C.text2],
       [pct(D.incentivo), `Garantizado en prendas para deportistas destacados: ${pesos(D.canasta.incentivoValor)} al año.`, ICON.medalla, C.text2],
     ];
@@ -348,13 +348,13 @@ async function main() {
     tarjeta(s, MX, 1.9, 4.6, 3.85, C.accent1, "Plazo inicial");
     circulo(s, MX + 0.35, 2.2, 0.7, C.text2, ICON.camion, "Ícono plazo");
     texto(s, String(D.plazoIni), { x: MX + 0.35, y: 3.0, w: 3.9, h: 1.2, fontFace: THEME.headFontFace, fontSize: 80, bold: true, italic: true, color: C.background1, valign: "middle" });
-    texto(s, "días hábiles para la compra anual completa, desde la orden de compra con diseño y muestra aprobados.", { x: MX + 0.35, y: 4.3, w: 3.9, h: 1.3, fontSize: 16, color: C.background1 });
+    texto(s, "días hábiles para la canasta 2027, desde la orden de compra con los diseños y la muestra patrón aprobados.", { x: MX + 0.35, y: 4.3, w: 3.9, h: 1.3, fontSize: 16, color: C.background1 });
     const t = D.tramos;
     const filas = [
       [`Hasta ${miles(t[0].hasta)} prendas`, `${t[0].dias} días hábiles`],
       [`De ${miles(t[0].hasta + 1)} a ${miles(t[1].hasta)} prendas`, `${t[1].dias} días hábiles`],
       [`De ${miles(t[1].hasta + 1)} a ${miles(t[2].hasta)} prendas`, `${t[2].dias} días hábiles`],
-      [`Más de ${miles(t[2].hasta)} prendas, incluida la compra anual completa`, `${D.plazoIni} días hábiles`],
+      [`Más de ${miles(t[2].hasta)} prendas, como la canasta 2027`, `${D.plazoIni} días hábiles`],
     ];
     const tx = MX + 4.9, tw = W - MX - tx;
     texto(s, "LAS ÓRDENES MÁS PEQUEÑAS SE ENTREGAN ANTES", { x: tx, y: 1.9, w: tw, h: 0.3, fontSize: 12, bold: true, charSpacing: 2, color: C.accent1 });

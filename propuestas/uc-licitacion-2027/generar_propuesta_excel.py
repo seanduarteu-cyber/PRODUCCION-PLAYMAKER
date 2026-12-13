@@ -380,7 +380,7 @@ for clave_c, txt, v, fmt, uso in [
              "temporada en una sola orden", 0.10, "0.0%",
      "Solo prendas fuera de la canasta. Condicionado a la compra directa: no cambia el precio evaluado. La UC elige "
      "esta o la opción 2"),
-    ("plazo_ini", "Plazo de entrega inicial comprometido (compra anual completa)", 45, DIAS,
+    ("plazo_ini", "Plazo de entrega inicial comprometido (canasta 2027)", 45, DIAS,
      "Puntaje = 100 por el plazo más breve dividido por el ofertado (10%). Multa 0,5% diario por atraso"),
     ("stock", "Stock en reserva local acreditado (% de las cantidades anuales)", 0.15, "0%",
      "100 puntos con 15% o más y reposición en 10 días o menos (15%)"),
@@ -399,7 +399,7 @@ for clave_c, txt, v, fmt, uso in [
     ("dias2", "Tramo 2: plazo de entrega", 25, DIAS, None),
     ("tramo3", "Tramo 3: órdenes de hasta", 3000, '#,##0" prendas"', None),
     ("dias3", "Tramo 3: plazo de entrega", 35, DIAS,
-     "Órdenes mayores, incluida la compra anual completa: el plazo de entrega inicial comprometido"),
+     "Órdenes mayores, como la canasta 2027: el plazo de entrega inicial comprometido"),
     ("PRECIOS POR TALLA", None, None, None, None),
     ("rec_talla", "Recargo tallas XXXL y XXXXL sobre el precio XXS a XXL", 0.10, "0%",
      "Las bases piden precios por categoría y talla. PRECIOS. No hay recargo por volumen: precio único"),
@@ -668,10 +668,10 @@ t1, t2, t3 = CONF["tramo1"], CONF["tramo2"], CONF["tramo3"]
 for txt, v in [(f'="Hasta "&FIXED({t1},0)&" prendas"', CONF["dias1"]),
                (f'="De "&FIXED({t1}+1,0)&" a "&FIXED({t2},0)&" prendas"', CONF["dias2"]),
                (f'="De "&FIXED({t2}+1,0)&" a "&FIXED({t3},0)&" prendas"', CONF["dias3"]),
-               (f'="Más de "&FIXED({t3},0)&" prendas, incluida la compra anual completa"', CONF["plazo_ini"])]:
+               (f'="Más de "&FIXED({t3},0)&" prendas, como la canasta 2027"', CONF["plazo_ini"])]:
     fila_dato(r, txt, f"={v}", DIAS)
     r += 1
-celda(ca, f"B{r}", "Días hábiles desde la orden de compra con diseño y muestra aprobados (visto bueno de la UC).",
+celda(ca, f"B{r}", "Días hábiles desde la orden de compra con los diseños y la muestra patrón aprobados (visto bueno de la UC).",
       f_nota, alinear=nota, borde=False)
 r += 2
 celda(ca, f"B{r}", "2. PROPUESTA OPCIONAL DE CANJE / PATROCINIO PUBLICITARIO (NO CUENTA PARA EL RANKING)", f_sec,
@@ -889,7 +889,7 @@ COMPROMISOS = [
      "orden de compra; no suman royalty)", f"={CONF['desc_incond']}", "0.0%"),
     ("Opción 1, compra directa: descuento en las prendas fuera de la canasta por comprar el pedido de la temporada en "
      "una sola orden de compra", f"={CONF['desc']}", "0.0%"),
-    ("Plazo de entrega inicial comprometido (compra anual completa, desde la orden de compra)", f"={CONF['plazo_ini']}",
+    ("Plazo de entrega inicial comprometido (canasta 2027, desde la orden de compra con diseños aprobados)", f"={CONF['plazo_ini']}",
      DIAS),
     ("Porcentaje de stock en reserva local acreditado", f"={CONF['stock']}", "0%"),
     ("Plazo de reposición garantizado", f"={CONF['plazo_rep']}", DIAS),
