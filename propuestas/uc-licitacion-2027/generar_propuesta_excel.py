@@ -8,26 +8,26 @@ reposición 2028 y reposición 2029) y crea Propuesta_Licitacion_UC_2027-2029.xl
 Stade Français, Los Leones y Colo-Colo:
   - RESUMEN: prendas y valor por año (neto, descuento incondicional, IVA y total), por lote del Anexo 5 y por
     disciplina, con los compromisos de la oferta. Vínculo GENERAR PDF PARA LA UC (macro): exporta todas las hojas
-    menos las de uso interno (LISTADO DE PRECIOS UC, CONFIGURACIÓN, EVALUACIÓN, SIMULACIÓN NEGOCIO y COSTOS).
+    menos las de uso interno (CONFIGURACIÓN, EVALUACIÓN, SIMULACIÓN NEGOCIO y COSTOS).
   - CANASTA ANEXO 5: la tabla del Anexo 5 de las bases (seis lotes, cantidad referencial anual, precio unitario neto y
     subtotal; total neto, IVA y total), los compromisos de plazo y stock, canje y patrocinio e incentivos. Las prendas
     de la planilla que no calzan en ningún lote van aparte, para confirmarlas con la UC.
-  - PRECIOS: precio neto por prenda (tallas XXS a XXL), tallas XXXL y XXXXL, reposición de bajo volumen y con IVA.
-  - REQUERIMIENTO 2027-2029: la planilla de la UC línea por línea, con el producto Playmaker (lista desplegable), su
-    lote, cantidades por año y valor neto. Los kits se separan en sus prendas (polera y short, polera y pantalón).
-  - LISTADO DE PRECIOS UC (uso interno): las líneas de la planilla de la UC en su mismo orden, sin cantidades, con el
-    producto, su precio y el código del montaje del catálogo UC 2027 que le corresponde, para revisar que no falte
-    ninguna prenda y que cada montaje calce con su producto.
+  - PRECIOS: la única lista de precios, ordenada por deporte como la planilla de la UC (una fila por prenda; los kits
+    se separan en sus prendas) y sin cantidades: producto Playmaker (lista desplegable) y su lote, precio neto XXS a
+    XXL (se ingresa a mano), tallas XXXL y XXXXL, reposición de bajo volumen y con IVA. Al final, el peto y la
+    camiseta de líbero, que piden las bases y no están en la planilla.
+  - REQUERIMIENTO 2027-2029: la planilla de la UC línea por línea, con el producto y el precio de PRECIOS, su lote,
+    cantidades por año y valor neto. Los kits se separan en sus prendas (polera y short, polera y pantalón).
   - EVALUACIÓN (uso interno): simulador del puntaje de la sección 8 de las bases contra un competidor supuesto, con la
     canasta máxima para empatar.
   - CONFIGURACIÓN (uso interno): todos los porcentajes y compromisos de la oferta en un solo lugar.
   - SIMULACIÓN NEGOCIO y COSTOS (uso interno): costo y margen por prenda y resultado por año, con IPC, garantía de fiel
     cumplimiento, stock en reserva, incentivos y patrocinio.
-Los precios y costos por defecto son referencias (FEVOCHI y Los Leones 2027, o estimados por confirmar). Si la
-planilla ya existe, se conservan los valores de las celdas editables (amarillas).
+Los precios parten en blanco y se ingresan uno por uno en PRECIOS. Los costos por defecto son referencias (FEVOCHI
+y Los Leones 2027, o estimados por confirmar). Si la planilla ya existe, se conservan los valores de las celdas
+editables (amarillas).
 """
 
-import importlib.util
 import re
 import sys
 from pathlib import Path
@@ -55,60 +55,59 @@ LOTES = ["Buzo institucional (chaqueta y pantalón)", "Polera de competencia sub
 FUERA = "Fuera de la canasta del Anexo 5"
 GRUPOS = LOTES + [FUERA]
 FEV, LEO, EST = "FEVOCHI 2027", "Los Leones 2027", "Estimado: confirmar"
-# clave: (nombre, lote, precio neto de referencia, costo unitario neto de referencia, referencia del costo, nota)
+# clave: (nombre, lote, costo unitario neto de referencia, referencia del costo, nota)
 PRODUCTOS = {
-    "buzo": ("Buzo institucional (chaqueta y pantalón)", LOTES[0], 36900, 22000, FEV, None),
-    "cam_juego": ("Camiseta de juego sublimada", LOTES[1], 19900, 12372, FEV,
+    "buzo": ("Buzo institucional (chaqueta y pantalón)", LOTES[0], 22000, FEV, None),
+    "cam_juego": ("Camiseta de juego sublimada", LOTES[1], 12372, FEV,
                   "Fútbol, futsal, hockey, vóleibol y cross country"),
-    "cam_rugby": ("Camiseta de juego rugby", LOTES[1], 23900, 14653, LEO, "Tela de rugby de mayor gramaje"),
-    "cam_basquet": ("Camiseta de juego básquetbol", LOTES[1], 17900, 11000, EST, "Sin mangas, del kit de básquetbol"),
-    "cam_atletismo": ("Camiseta de competencia atletismo", LOTES[1], 15900, 9500, EST, "Atletismo y cross country"),
-    "cam_tenis": ("Polera de competencia tenis y tenis de mesa", LOTES[1], 17900, 11000, EST, None),
-    "cam_playa": ("Camiseta de juego vóleibol playa", LOTES[1], 21900, 14382, FEV, None),
-    "short_juego": ("Short de juego", LOTES[2], 12900, 8811, FEV, None),
-    "short_rugby": ("Short de juego rugby", LOTES[2], 17900, 11600, LEO, None),
-    "short_basquet": ("Short de juego básquetbol", LOTES[2], 15900, 10000, EST, "Del kit de básquetbol"),
-    "short_tenis": ("Short de juego tenis con bolsillos", LOTES[2], 14900, 9800, EST, None),
-    "short_playa": ("Short de juego vóleibol playa", LOTES[2], 16900, 11605, FEV, None),
-    "pol_entr": ("Polera de entrenamiento", LOTES[3], 13900, 9089, FEV, None),
-    "peto": ("Peto de entrenamiento", LOTES[4], 6900, 3800, EST, "Está en la canasta, no en la planilla de la UC"),
-    "cam_balonmano": ("Camiseta de juego balonmano reforzada", LOTES[5], 21900, 13500, EST,
+    "cam_rugby": ("Camiseta de juego rugby", LOTES[1], 14653, LEO, "Tela de rugby de mayor gramaje"),
+    "cam_basquet": ("Camiseta de juego básquetbol", LOTES[1], 11000, EST, "Sin mangas, del kit de básquetbol"),
+    "cam_atletismo": ("Camiseta de competencia atletismo", LOTES[1], 9500, EST, "Atletismo y cross country"),
+    "cam_tenis": ("Polera de competencia tenis y tenis de mesa", LOTES[1], 11000, EST, None),
+    "cam_playa": ("Camiseta de juego vóleibol playa", LOTES[1], 14382, FEV, None),
+    "short_juego": ("Short de juego", LOTES[2], 8811, FEV, None),
+    "short_rugby": ("Short de juego rugby", LOTES[2], 11600, LEO, None),
+    "short_basquet": ("Short de juego básquetbol", LOTES[2], 10000, EST, "Del kit de básquetbol"),
+    "short_tenis": ("Short de juego tenis con bolsillos", LOTES[2], 9800, EST, None),
+    "short_playa": ("Short de juego vóleibol playa", LOTES[2], 11605, FEV, None),
+    "pol_entr": ("Polera de entrenamiento", LOTES[3], 9089, FEV, None),
+    "peto": ("Peto de entrenamiento", LOTES[4], 3800, EST, "Está en la canasta, no en la planilla de la UC"),
+    "cam_balonmano": ("Camiseta de juego balonmano reforzada", LOTES[5], 13500, EST,
                       "Prenda especial de las bases: camiseta reforzada"),
-    "cam_libero": ("Camiseta de líbero vóleibol", LOTES[5], 19900, 12372, FEV,
+    "cam_libero": ("Camiseta de líbero vóleibol", LOTES[5], 12372, FEV,
                    "Prenda especial de las bases; la planilla no la incluye"),
-    "pol_arquero": ("Polera de arquero manga larga", LOTES[5], 21900, 14000, EST, "De los kits de arquero"),
-    "pant_arquero": ("Pantalón largo de arquero", LOTES[5], 19900, 13000, EST, "De los kits de arquero"),
-    "calza": ("Calza de competencia", LOTES[5], 21900, 15322, FEV, None),
-    "calzon_playa": ("Calzón de juego vóleibol playa", LOTES[5], 15900, 11000, EST, None),
-    "falda_calza": ("Falda de juego con calza interior", LOTES[5], 19900, 13000, EST, None),
-    "falda": ("Falda de juego", LOTES[5], 15900, 10500, EST, None),
-    "pol_algodon": ("Polera de algodón escalada", LOTES[5], 11900, 7500, EST, None),
-    "pol_pres": ("Polera de presentación piqué", FUERA, 17900, 12195, FEV, "La prenda más pedida de la planilla"),
-    "medias": ("Medias de juego", FUERA, 7900, 5000, LEO, None),
-    "calcetas": ("Calcetas cortas de juego", FUERA, 4900, 3000, EST, None),
-    "parka": ("Parka de presentación", FUERA, 54900, 35000, LEO, None),
-    "poleron": ("Polerón canguro", FUERA, 24900, 15000, LEO, None),
-    "bolso": ("Bolso deportivo", FUERA, 17900, 11000, EST, "Accesorio: las bases lo excluyen salvo el Anexo 6"),
-    "mochila": ("Mochila", FUERA, 15900, 9500, EST, "Accesorio: las bases lo excluyen salvo el Anexo 6"),
+    "pol_arquero": ("Polera de arquero manga larga", LOTES[5], 14000, EST, "De los kits de arquero"),
+    "pant_arquero": ("Pantalón largo de arquero", LOTES[5], 13000, EST, "De los kits de arquero"),
+    "calza": ("Calza de competencia", LOTES[5], 15322, FEV, None),
+    "calzon_playa": ("Calzón de juego vóleibol playa", LOTES[5], 11000, EST, None),
+    "falda_calza": ("Falda de juego con calza interior", LOTES[5], 13000, EST, None),
+    "falda": ("Falda de juego", LOTES[5], 10500, EST, None),
+    "pol_algodon": ("Polera de algodón escalada", LOTES[5], 7500, EST, None),
+    "pol_pres": ("Polera de presentación piqué", FUERA, 12195, FEV, "La prenda más pedida de la planilla"),
+    "medias": ("Medias de juego", FUERA, 5000, LEO, None),
+    "calcetas": ("Calcetas cortas de juego", FUERA, 3000, EST, None),
+    "parka": ("Parka de presentación", FUERA, 35000, LEO, None),
+    "poleron": ("Polerón canguro", FUERA, 15000, LEO, None),
+    "bolso": ("Bolso deportivo", FUERA, 11000, EST, "Accesorio: las bases lo excluyen salvo el Anexo 6"),
+    "mochila": ("Mochila", FUERA, 9500, EST, "Accesorio: las bases lo excluyen salvo el Anexo 6"),
 }
 ORDEN_PRODUCTOS = sorted(PRODUCTOS, key=lambda k: GRUPOS.index(PRODUCTOS[k][1]))
+EXTRAS = ["peto", "cam_libero"]  # piden las bases y no están en la planilla de la UC: van al final de PRECIOS
+PR0, RQ0, CO0 = 9, 7, 6  # primera fila de datos de PRECIOS, REQUERIMIENTO y COSTOS
+CO1 = CO0 + len(ORDEN_PRODUCTOS) - 1  # COSTOS es el catálogo de productos: lista desplegable y lote
 
 HOJA_RS, HOJA_CA, HOJA_PR, HOJA_RQ = "RESUMEN", "CANASTA ANEXO 5", "PRECIOS", "REQUERIMIENTO 2027-2029"
 HOJA_EV, HOJA_CONF, HOJA_SIM, HOJA_CO = "EVALUACIÓN", "CONFIGURACIÓN", "SIMULACIÓN NEGOCIO", "COSTOS"
-HOJA_LS = "LISTADO DE PRECIOS UC"
-CATALOGO = DIR.parent / "uc-2027"  # catálogo UC 2027: fichas (FICHAS) y montajes con logos
-MONTAJES = CATALOGO / "img" / "con_logos"
 
 MACRO_PDF = f"""' Genera el PDF de la propuesta para la UC: todas las hojas visibles menos las internas (COSTOS,
-' SIMULACION NEGOCIO, CONFIGURACION, EVALUACION y LISTADO DE PRECIOS UC).
+' SIMULACION NEGOCIO, CONFIGURACION y EVALUACION).
 Sub GenerarPDFUC()
     Dim hojas() As Variant, n As Integer, ws As Worksheet, ruta As String, activa As Worksheet
     Set activa = ActiveSheet
     For Each ws In ThisWorkbook.Worksheets
         If ws.Name <> "COSTOS" And InStr(1, ws.Name, "NEGOCIO", vbTextCompare) = 0 And _
            InStr(1, ws.Name, "CONFIGURACI", vbTextCompare) = 0 And _
-           InStr(1, ws.Name, "EVALUACI", vbTextCompare) = 0 And _
-           InStr(1, ws.Name, "LISTADO", vbTextCompare) = 0 And ws.Visible = xlSheetVisible Then
+           InStr(1, ws.Name, "EVALUACI", vbTextCompare) = 0 And ws.Visible = xlSheetVisible Then
             n = n + 1
             ReDim Preserve hojas(1 To n)
             hojas(n) = ws.Name
@@ -342,7 +341,6 @@ rs = wb.active
 rs.title = HOJA_RS
 ca = wb.create_sheet(HOJA_CA)
 pr = wb.create_sheet(HOJA_PR)
-ls = wb.create_sheet(HOJA_LS)
 rq = wb.create_sheet(HOJA_RQ)
 ev = wb.create_sheet(HOJA_EV)
 cf = wb.create_sheet(HOJA_CONF)
@@ -402,65 +400,92 @@ for clave_c, txt, v, fmt, uso in [
 anchos(cf, "BCD", (70, 18, 80))
 
 # ---------------------------------------------------------------- PRECIOS
-encabezado(pr, "PRECIOS UNITARIOS NETOS POR PRENDA",
-           "Pesos chilenos, sin IVA. Incluyen personalización (escudo y logos UC, nombre y número), embalaje por "
+encabezado(pr, "LISTA DE PRECIOS UNITARIOS NETOS POR DEPORTE",
+           "Pesos chilenos, sin IVA. Las prendas de la planilla de reposición de la UC en su mismo orden; los kits se "
+           "separan en sus prendas. Incluyen personalización (escudo y logos UC, nombre y número), embalaje por "
            "disciplina, categoría y talla, flete y seguro hasta Campus San Joaquín. Precios fijos los primeros 12 meses "
            "y luego reajuste anual por IPC.")
-celda(pr, "B4", "Recargo tallas XXXL y XXXXL", f_tot, alinear=izq)
-celda(pr, "C4", f"={CONF['rec_talla']}", formato="0%")
-celda(pr, "B5", "Recargo reposición de bajo volumen", f_tot, alinear=izq)
-celda(pr, "C5", f"={CONF['rec_bv']}", formato="0%")
-celda(pr, "B6", "Bajo volumen: órdenes de menos de (unidades por prenda)", f_tot, alinear=izq)
-celda(pr, "C6", f"={CONF['umbral_bv']}", formato=NUM)
-celda(pr, "B7", "IVA", f_tot, alinear=izq)
-celda(pr, "C7", f"={CONF['iva']}", formato="0%")
-cabecera(pr, 8, 2, ["PRODUCTO", "LOTE DEL ANEXO 5", "PRECIO NETO TALLAS XXS A XXL", "PRECIO NETO TALLAS XXXL Y XXXXL",
-                    "PRECIO NETO REPOSICIÓN DE BAJO VOLUMEN", "PRECIO CON IVA TALLAS XXS A XXL", "UNIDADES 2027 A 2029",
-                    "OBSERVACIONES"], alto=48)
-PR0 = 9
-FILA_PR = {}
-r = PR0
-for k in ORDEN_PRODUCTOS:
-    nom, lote, precio, _c, _ref, obs = PRODUCTOS[k]
-    FILA_PR[k] = r
-    celda(pr, f"B{r}", nom, alinear=izq)
-    celda(pr, f"C{r}", lote, f_nota if lote == FUERA else f_norm, alinear=izq)
-    entrada(pr, f"D{r}", precio, PESOS)
-    celda(pr, f"E{r}", f"=ROUND(D{r}*(1+$C$4)/100,0)*100", formato=PESOS)
-    celda(pr, f"F{r}", f"=ROUND(D{r}*(1+$C$5)/100,0)*100", formato=PESOS)
-    celda(pr, f"G{r}", f"=ROUND(D{r}*(1+$C$7),0)", formato=PESOS)
-    entrada(pr, f"I{r}", obs, alinear=izq)
+for f, (txt, v, fmt) in enumerate([("Recargo tallas XXXL y XXXXL", f"={CONF['rec_talla']}", "0%"),
+                                   ("Recargo reposición de bajo volumen", f"={CONF['rec_bv']}", "0%"),
+                                   ("Bajo volumen: órdenes de menos de", f"={CONF['umbral_bv']}",
+                                    '0" unidades por prenda"'),
+                                   ("IVA", f"={CONF['iva']}", "0%")], start=4):
+    celda(pr, f"C{f}", txt, f_tot, alinear=izq)
+    celda(pr, f"D{f}", v, formato=fmt, alinear=izq)
+PR1 = PR0 + len(REQ) + len(EXTRAS) - 1
+for f, (txt, v) in enumerate([("Líneas de la planilla de la UC", f"=MAX(B{PR0}:B{PR1})"),
+                              ("Prendas con precio", f"=COUNT(G{PR0}:G{PR1})"),
+                              ("Prendas sin precio", f"=COUNTBLANK(G{PR0}:G{PR1})")], start=4):
+    celda(pr, f"F{f}", txt, f_tot, alinear=izq)
+    celda(pr, f"G{f}", v, f_tot, NUM)
+cabecera(pr, 8, 2, ["N°", "DISCIPLINA", "PRENDA EN LA PLANILLA DE LA UC", "PRODUCTO PLAYMAKER", "LOTE DEL ANEXO 5",
+                    "PRECIO NETO TALLAS XXS A XXL", "PRECIO NETO TALLAS XXXL Y XXXXL",
+                    "PRECIO NETO REPOSICIÓN DE BAJO VOLUMEN", "PRECIO CON IVA TALLAS XXS A XXL", "OBSERVACIONES"],
+         alto=48)
+LISTA_PRODUCTOS = f"{q(HOJA_CO)}!$B${CO0}:$B${CO1}"
+TABLA_LOTE = f"{q(HOJA_CO)}!$B${CO0}:$C${CO1}"
+PRR = lambda col: f"{q(HOJA_PR)}!${col}${PR0}:${col}${PR1}"  # noqa: E731
+
+
+def fila_precio(r, n, disciplina, prenda, producto, obs):
+    celda(pr, f"B{r}", n, formato=NUM)
+    celda(pr, f"C{r}", disciplina, alinear=izq)
+    celda(pr, f"D{r}", prenda, alinear=izq)
+    entrada(pr, f"E{r}", producto, alinear=izq)
+    celda(pr, f"F{r}", f'=IF(E{r}="","",IFERROR(VLOOKUP(E{r},{TABLA_LOTE},2,0),""))', alinear=izq)
+    entrada(pr, f"G{r}", None, PESOS)
+    celda(pr, f"H{r}", f'=IF(G{r}="","",ROUND(G{r}*(1+$D$4)/100,0)*100)', formato=PESOS)
+    celda(pr, f"I{r}", f'=IF(G{r}="","",ROUND(G{r}*(1+$D$5)/100,0)*100)', formato=PESOS)
+    celda(pr, f"J{r}", f'=IF(G{r}="","",ROUND(G{r}*(1+$D$7),0))', formato=PESOS)
+    entrada(pr, f"K{r}", obs, alinear=izq)
+
+
+FILA_PR_REQ = []  # fila de PRECIOS de cada línea de REQUERIMIENTO (mismo orden)
+r, n = PR0, 0
+for k, (disciplina, prenda, clave, comp, _cant, obs) in enumerate(REQ):
+    if comp in (None, "polera"):  # cada línea de la planilla; las prendas de un kit comparten el número
+        n += 1
+    FILA_PR_REQ.append(r)
+    obs_pr = ". ".join(o for o in (obs or "").split(". ") if o and not o.startswith("Kit separado")) or None
+    fila_precio(r, n, disciplina, f"{prenda}: {comp}" if comp else prenda,
+                PREVIO.get((HOJA_RQ, f"D{RQ0 + k}"), PRODUCTOS[clave][0] if clave else None), obs_pr)
     r += 1
-PR1 = r - 1
-LISTA_PRODUCTOS = f"{q(HOJA_PR)}!$B${PR0}:$B${PR1}"
-TABLA_PR = f"{q(HOJA_PR)}!$B${PR0}:$D${PR1}"
+for clave in EXTRAS:
+    fila_precio(r, None, "Prendas de las bases que no están en la planilla", "No está en la planilla de la UC",
+                PRODUCTOS[clave][0], PRODUCTOS[clave][4])
+    r += 1
+validar_lista(pr, f"E{PR0}:E{PR1}", f"={LISTA_PRODUCTOS}")
+pr.conditional_formatting.add(f"G{PR0}:G{PR1}", FormulaRule(formula=[f'ISBLANK($G{PR0})'], fill=r_rojo))
 celda(pr, f"B{r + 1}", "Las prendas fuera de la canasta del Anexo 5 son las que pide la planilla de reposición de la UC "
                        "y no calzan en ninguno de sus seis lotes: su lote queda por confirmar con la UC.",
       f_nota, alinear=nota, borde=False)
-anchos(pr, "BCDEFGHI", (42, 36, 15, 15, 16, 15, 13, 50))
-pr.freeze_panes = "C9"
+pr.auto_filter.ref = f"B8:K{PR1}"
+anchos(pr, "BCDEFGHIJK", (6, 26, 44, 36, 30, 14, 14, 15, 14, 44))
+pr.freeze_panes = f"E{PR0}"
+pr.print_title_rows = "8:8"
 
 # ---------------------------------------------------------------- REQUERIMIENTO 2027-2029
 encabezado(rq, "REQUERIMIENTO 2027-2029 VALORIZADO",
-           "La planilla de reposición de la UC línea por línea, con el producto Playmaker y su lote del Anexo 5. Los kits "
-           "se separan en sus prendas. Valores netos a precios 2027: desde el mes 13 se reajustan por IPC.")
-celda(rq, "B4", "Celdas amarillas editables: producto (lista desplegable) y cantidades. En rojo, líneas con cantidad y sin "
-                "producto.", f_nota, alinear=nota, borde=False)
+           "La planilla de reposición de la UC línea por línea, con el producto Playmaker, su lote del Anexo 5 y su precio "
+           "de la hoja PRECIOS. Los kits se separan en sus prendas. Valores netos a precios 2027: desde el mes 13 se "
+           "reajustan por IPC.")
+celda(rq, "B4", "Celdas amarillas editables: cantidades. El producto y el precio se cambian en la hoja PRECIOS. En rojo, "
+                "líneas con cantidad y sin precio.", f_nota, alinear=nota, borde=False)
 cabecera(rq, 6, 2, ["DISCIPLINA", "PRENDA EN LA PLANILLA DE LA UC", "PRODUCTO PLAYMAKER", "LOTE DEL ANEXO 5",
                     "INICIAL 2027", "REPOSICIÓN 2028", "REPOSICIÓN 2029", "TOTAL 36 MESES", "PRECIO NETO UNITARIO",
                     "VALOR NETO 2027", "VALOR NETO 2028", "VALOR NETO 2029", "VALOR NETO 36 MESES", "OBSERVACIONES"],
          alto=40)
-RQ0 = 7
 r = RQ0
-for disciplina, prenda, clave, _comp, cant, obs in REQ:
+for k, (disciplina, prenda, _clave, _comp, cant, obs) in enumerate(REQ):
+    fp = FILA_PR_REQ[k]
     celda(rq, f"B{r}", disciplina, alinear=izq)
     celda(rq, f"C{r}", prenda, alinear=izq)
-    entrada(rq, f"D{r}", PRODUCTOS[clave][0] if clave else None, alinear=izq)
-    celda(rq, f"E{r}", f'=IF(D{r}="","",IFERROR(VLOOKUP(D{r},{q(HOJA_PR)}!$B${PR0}:$C${PR1},2,0),""))', alinear=izq)
+    celda(rq, f"D{r}", f'=IF({q(HOJA_PR)}!E{fp}="","",{q(HOJA_PR)}!E{fp})', alinear=izq)
+    celda(rq, f"E{r}", f"={q(HOJA_PR)}!F{fp}", alinear=izq)
     for col, v in zip("FGH", cant):
         entrada(rq, f"{col}{r}", v or None, NUM)
     celda(rq, f"I{r}", f"=N(F{r})+N(G{r})+N(H{r})", formato=NUM)
-    celda(rq, f"J{r}", f'=IF(D{r}="",0,IFERROR(VLOOKUP(D{r},{TABLA_PR},3,0),0))', formato=PESOS)
+    celda(rq, f"J{r}", f"=N({q(HOJA_PR)}!G{fp})", formato=PESOS)
     for col, cq in zip("KLM", "FGH"):
         celda(rq, f"{col}{r}", f"=N({cq}{r})*J{r}", formato=PESOS)
     celda(rq, f"N{r}", f"=K{r}+L{r}+M{r}", formato=PESOS)
@@ -470,201 +495,11 @@ RQ1 = r - 1
 RQ_TOT = r
 fila_total(rq, RQ_TOT, "TOTAL", "FGHIKLMN", RQ0, RQ1, col_fin="O", formatos={c: NUM for c in "FGHI"}, fuente=f_gran,
            relleno=r_gran)
-validar_lista(rq, f"D{RQ0}:D{RQ1}", f"={LISTA_PRODUCTOS}")
-rq.conditional_formatting.add(f"D{RQ0}:D{RQ1}", FormulaRule(formula=[f'AND($D{RQ0}="",$I{RQ0}>0)'], fill=r_rojo))
+rq.conditional_formatting.add(f"J{RQ0}:J{RQ1}", FormulaRule(formula=[f'AND($J{RQ0}=0,$I{RQ0}>0)'], fill=r_rojo))
 rq.auto_filter.ref = f"B6:O{RQ1}"
 anchos(rq, "BCDEFGHIJKLMNO", (30, 40, 36, 30, 10, 11, 11, 10, 12, 14, 14, 14, 15, 44))
 rq.freeze_panes = "D7"
 RQR = lambda col: f"{q(HOJA_RQ)}!${col}${RQ0}:${col}${RQ1}"  # noqa: E731
-
-# ---------------------------------------------------------------- LISTADO DE PRECIOS UC (uso interno)
-# Supuesto de colores: local = versión azul y visita = versión blanca, como en balonmano.
-def montaje_de(disciplina, prenda):
-    """Montaje del catálogo UC 2027 para una línea de la planilla: ([(render, qué mirar)], observación).
-
-    El primer render es el principal; los siguientes son opciones. Sin render: no hay montaje."""
-    d, x = disciplina.lower(), prenda.lower()
-    visita, mujer = "visita" in x, "mujeres" in d or re.search(r"\bM$", prenda) is not None
-    sin_fem = "Montaje único, sin corte femenino" if mujer else None
-    if not x or "sin descripci" in x:
-        return [], None
-    if "calceta" in x:
-        return [], "Sin montaje de calcetas"
-    if "parka" in x:
-        return [], "Sin montaje: falta el diseño de la parka"
-    if "bolso" in x or "mochila" in x:
-        return [], "Sin montaje: accesorio sin diseño todavía"
-    if "entrenamiento" in x:
-        return [], "Sin montaje de polera de entrenamiento"
-    if "buzo" in x:
-        return [("20_buzo_presentacion", "chaqueta y pantalón")], None
-    if "canguro" in x:
-        return [("21_poleron_canguro", "polerón canguro")], None
-    if "presentaci" in x:
-        return [("22_polera_presentacion", "polera cuello polo")], sin_fem
-    if "algod" in x:
-        return [("23_polera_algodon", "polera de algodón")], sin_fem
-    if "balonmano" in d:
-        if "portero" in x:
-            return [("27_balonmano_arquero", "polera manga larga y pantalón largo")], None
-        r = "26_balonmano_visita" if visita else "25_balonmano_local"
-        if "short" in x:
-            return [(r, "short azul" if visita else "short blanco")], None
-        return [(r, "camiseta blanca con franja azul" if visita else "camiseta azul")], None
-    if "atletismo" in d or "cross" in d:
-        if "calz" in x:
-            return [], "Sin montaje de calza" + (": la planilla dice calza o calzón, confirmar" if "/" in x else "")
-        if mujer:
-            return [("08_atletismo_top", "top"), ("09_atletismo_musculosa_cuello_v", "musculosa, opción")], None
-        return [("09_atletismo_musculosa_cuello_v", "musculosa cuello en V"),
-                ("10_atletismo_musculosa_cuello_redondo", "musculosa cuello redondo")], "Dos opciones de cuello: elegir una"
-    if "hockey" in d:
-        r = "07_hockey_mujeres_blanco" if visita else "06_hockey_mujeres_azul"
-        if "falda" in x:
-            return [("06_hockey_mujeres_azul", "falda azul")], "El montaje dice falda con short interior; la planilla pide calza"
-        if "media" in x:
-            return [(r, "medias blancas" if visita else "medias azules")], None
-        return [(r, "camiseta blanca con franja azul" if visita else "camiseta azul")], None
-    if "rugby" in d:
-        if "media" in x:
-            return [], "Sin montaje: el montaje de rugby no muestra medias"
-        if "short" in x:
-            return [("12_rugby_azul", "short azul")], None
-        r = "13_rugby_blanco" if visita else "12_rugby_azul"
-        return [(r, "camiseta blanca, cuello polo" if visita else "camiseta azul, cuello polo")], sin_fem
-    if "tenis de mesa" in d:
-        if "falda" in x:
-            return [("11_tenis_mesa", "falda azul")], None
-        if "short" in x:
-            return [("11_tenis_mesa", "short azul")], None
-        return [("11_tenis_mesa", "polera de mujer" if mujer else "polera de hombre")], None
-    if "tenis" in d:
-        if mujer:
-            return [("14_tenis_mujeres", "falda con calza interior" if "falda" in x else "polera sin mangas")], None
-        if "short" in x:
-            return [("15_tenis_hombres", "short azul")], "El montaje no muestra los bolsillos que pide la planilla"
-        return [("15_tenis_hombres", "polera blanca con franja azul")], None
-    if "playa" in d:
-        if "short" in x:
-            return [("19_voleibol_playa", "short de hombre")], None
-        if "calz" in x:
-            return [("19_voleibol_playa", "bikini deportivo")], None
-        return [("19_voleibol_playa", "top" if mujer else "musculosa")], None
-    if "vóleibol" in d:
-        r = "16_voleibol_mujeres" if mujer else "24_voleibol_hombres"
-        if "calza" in x:
-            return [(r, "calza azul")], None
-        if "short" in x:
-            return [(r, "short azul" if visita else "short blanco")], None
-        return [(r, "camiseta blanca" if visita else "camiseta azul")], None
-    if "básquetbol" in d:
-        if visita:
-            return [("17_basquetbol_blanco_y_azul", "versión blanca, polera y short"),
-                    ("18_basquetbol_blanco_detalle", "versión blanca, opción B")], "Dos opciones de versión blanca: elegir una"
-        return [("17_basquetbol_blanco_y_azul", "versión azul, polera y short")], None
-    if "fútbol sala" in d:
-        if "portero" in x:
-            return [("03_arquero_verde", "polera manga larga")], ("El montaje muestra short y la planilla pide pantalón "
-                                                                  "largo. Sin montaje de medias ni de un segundo color")
-        if "media" in x:
-            return [], "Sin montaje de medias"
-        if "short" in x:
-            return [("02_futsal_blanco", "short azul") if visita else ("01_futsal_azul", "short blanco")], None
-        if visita:
-            return [("02_futsal_blanco", "camiseta blanca con franja azul")] + (
-                [("04_femenino_blanco", "corte femenino, opción")] if mujer else []), None
-        return [("01_futsal_azul", "camiseta azul")], sin_fem
-    if "fútbol" in d:
-        if "portero" in x:
-            return [("03_arquero_verde", "polera manga larga y short")], "Sin montaje de medias ni de un segundo color"
-        if "media" in x:
-            return [], "Sin montaje de medias"
-        blanca = "04_femenino_blanco" if mujer else "05_masculino_blanco"
-        if "short" in x:
-            return [(blanca, "short azul") if visita else ("01_futsal_azul", "short blanco")], None
-        if visita:
-            return [(blanca, "camiseta blanca con franja azul")], None
-        return [("01_futsal_azul", "camiseta azul")], "La versión azul es la del montaje de futsal" + (
-            ", sin corte femenino" if mujer else "")
-    if "escalada" in d:
-        return [], "Sin montaje de " + ("calza" if "calza" in x else "short") + " de escalada"
-    return [], "Sin montaje asignado: revisar"
-
-
-def cargar_catalogo():
-    """Códigos UC-xx y títulos de las fichas del catálogo, numerados como en Catalogo_UC_2027.pdf."""
-    spec = importlib.util.spec_from_file_location("catalogo_uc_2027", CATALOGO / "generar_propuesta.py")
-    modulo = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(modulo)
-    fichas = [f for f in modulo.FICHAS if (MONTAJES / f"{f[1]}.jpg").exists()]
-    return {f[1]: f"UC-{i:02d}" for i, f in enumerate(fichas, 1)}, {f[1]: f[2] for f in modulo.FICHAS}
-
-
-CODIGOS, TITULOS = cargar_catalogo()
-# líneas de la planilla: un kit ocupa varias filas de REQUERIMIENTO (una por prenda) y aquí va en una sola
-LINEAS = []
-for k, (disciplina, prenda, clave, comp, _cant, obs) in enumerate(REQ):
-    if comp in (None, "polera"):
-        LINEAS.append([disciplina, prenda, [], []])
-    LINEAS[-1][2].append(RQ0 + k)
-    if obs:
-        LINEAS[-1][3] += [o for o in obs.split(". ") if not o.startswith("Kit separado")]
-
-encabezado(ls, "LISTADO DE PRECIOS POR LÍNEA DE LA PLANILLA DE LA UC (USO INTERNO, NO VA EN EL PDF)",
-           "Las líneas de la planilla de reposición 2027-2028-2029 de la UC en su mismo orden, sin cantidades, con el "
-           "producto Playmaker, su precio y el montaje del catálogo UC 2027 que le corresponde. Supuesto: local = versión "
-           "azul y visita = versión blanca.")
-LS0 = 8
-LS1 = LS0 + len(LINEAS) - 1
-celda(ls, "C4", "Líneas de la planilla UC", f_tot, alinear=izq)
-celda(ls, "D4", f"=COUNTA(D{LS0}:D{LS1})", f_tot, NUM, alinear=izq)
-celda(ls, "C5", "Sin montaje o con render pendiente", f_tot, alinear=izq)
-celda(ls, "D5", f'=COUNTIF(H{LS0}:H{LS1},"Sin montaje*")+COUNTIF(H{LS0}:H{LS1},"Render pendiente*")', f_tot, NUM,
-      alinear=izq)
-celda(ls, "E4", "Revisadas OK", f_tot, alinear=izq)
-celda(ls, "F4", f'=COUNTIF(J{LS0}:J{LS1},"OK")', f_tot, NUM)
-celda(ls, "E5", "Por corregir o sin montaje", f_tot, alinear=izq)
-celda(ls, "F5", f'=COUNTIF(J{LS0}:J{LS1},"Corregir")+COUNTIF(J{LS0}:J{LS1},"Falta montaje")', f_tot, NUM)
-cabecera(ls, 7, 2, ["N°", "DISCIPLINA", "PRENDA EN LA PLANILLA DE LA UC", "PRODUCTO PLAYMAKER",
-                    "PRECIO NETO TALLAS XXS A XXL", "PRECIO CON IVA", "MONTAJE DEL CATÁLOGO UC 2027", "OBSERVACIÓN",
-                    "REVISADO", "COMENTARIO"], alto=40)
-r = LS0
-for n, (disciplina, prenda, filas_rq, obs) in enumerate(LINEAS, 1):
-    celda(ls, f"B{r}", n, formato=NUM)
-    celda(ls, f"C{r}", disciplina, alinear=izq)
-    celda(ls, f"D{r}", prenda, alinear=izq)
-    prod = [f"{q(HOJA_RQ)}!D{f}" for f in filas_rq]
-    celda(ls, f"E{r}", f'=IF({prod[0]}="","(sin producto)",{prod[0]})' if len(prod) == 1 else "=" + '&" + "&'.join(prod),
-          alinear=izq)
-    celda(ls, f"F{r}", f"=SUM({q(HOJA_RQ)}!J{filas_rq[0]}:J{filas_rq[-1]})", formato=PESOS)
-    celda(ls, f"G{r}", f"=ROUND(F{r}*(1+{CONF['iva']}),0)", formato=PESOS)
-    renders, nota_m = montaje_de(disciplina, prenda)
-    textos = []
-    for render, mirar in renders:
-        if render in CODIGOS:
-            textos.append(f"{CODIGOS[render]} {TITULOS[render]}: {mirar}")
-        else:
-            textos.append(f"Render pendiente: {TITULOS[render]} ({mirar})")
-    celda(ls, f"H{r}", "\n".join(textos) or "Sin montaje", alinear=izq)
-    celda(ls, f"I{r}", ". ".join(dict.fromkeys(([nota_m] if nota_m else []) + obs)) or None, f_nota, alinear=izq)
-    entrada(ls, f"J{r}", None)
-    entrada(ls, f"K{r}", None, alinear=izq)
-    r += 1
-validar_lista(ls, f"J{LS0}:J{LS1}", '"OK,Corregir,Falta montaje"')
-ls.conditional_formatting.add(f"H{LS0}:H{LS1}", FormulaRule(
-    formula=[f'OR(LEFT($H{LS0},11)="Sin montaje",LEFT($H{LS0},16)="Render pendiente")'], fill=r_rojo))
-ls.conditional_formatting.add(f"J{LS0}:J{LS1}", CellIsRule(operator="equal", formula=['"OK"'], fill=r_verde))
-celda(ls, f"B{r + 1}", "Precio de un kit = suma de sus prendas. El producto y el precio salen de REQUERIMIENTO 2027-2029 y "
-                       "PRECIOS: si se cambian allí, cambian aquí. Columnas REVISADO y COMENTARIO para marcar la revisión.",
-      f_nota, alinear=nota, borde=False)
-ls.auto_filter.ref = f"B7:K{LS1}"
-anchos(ls, "BCDEFGHIJK", (5, 24, 30, 36, 13, 12, 40, 40, 12, 30))
-ls.freeze_panes = f"E{LS0}"
-ls.print_title_rows = "7:7"
-
-# unidades por producto y año (en PRECIOS y COSTOS)
-for k, f in FILA_PR.items():
-    celda(pr, f"H{f}", f"=SUMIF({RQR('D')},B{f},{RQR('I')})", formato=NUM)
 
 # ---------------------------------------------------------------- CANASTA ANEXO 5
 encabezado(ca, "ANEXO 5: OFERTA ECONÓMICA, CANJE Y PATROCINIO",
@@ -681,7 +516,7 @@ for lote in LOTES:
     celda(ca, f"B{r}", lote, alinear=izq)
     celda(ca, f"C{r}", f"=SUMIF({RQR('E')},B{r},{RQR('F')})", formato=NUM)
     celda(ca, f"E{r}", f"=SUMIF({RQR('E')},B{r},{RQR('K')})", formato=PESOS)
-    celda(ca, f"D{r}", f"=IF(C{r}=0,0,E{r}/C{r})", formato=PESOS)
+    celda(ca, f"D{r}", f"=IF(C{r}=0,IFERROR(AVERAGEIF({PRR('F')},B{r},{PRR('G')}),0),E{r}/C{r})", formato=PESOS)
     r += 1
 CA1 = r - 1
 CA_TOT = r
@@ -717,16 +552,15 @@ r += 2
 celda(ca, f"B{r}", "PRENDAS DE LA PLANILLA FUERA DE LA CANASTA DEL ANEXO 5 (LOTE POR CONFIRMAR CON LA UC)", f_sec,
       alinear=nota, borde=False)
 r += 1
-cabecera(ca, r, 2, ["PRENDA", "CANTIDAD 2027", "PRECIO UNITARIO NETO", "SUBTOTAL NETO"], alto=30)
+cabecera(ca, r, 2, ["PRENDA", "CANTIDAD 2027", "PRECIO UNITARIO NETO (PROMEDIO)", "SUBTOTAL NETO"], alto=30)
 r += 1
 CF0 = r
 for k in ORDEN_PRODUCTOS:
     if PRODUCTOS[k][1] != FUERA:
         continue
-    f = FILA_PR[k]
-    celda(ca, f"B{r}", f"={q(HOJA_PR)}!B{f}", alinear=izq)
+    celda(ca, f"B{r}", PRODUCTOS[k][0], alinear=izq)
     celda(ca, f"C{r}", f"=SUMIF({RQR('D')},B{r},{RQR('F')})", formato=NUM)
-    celda(ca, f"D{r}", f"={q(HOJA_PR)}!D{f}", formato=PESOS)
+    celda(ca, f"D{r}", f"=IF(C{r}=0,IFERROR(AVERAGEIF({PRR('E')},B{r},{PRR('G')}),0),E{r}/C{r})", formato=PESOS)
     celda(ca, f"E{r}", f"=SUMIF({RQR('D')},B{r},{RQR('K')})", formato=PESOS)
     r += 1
 CF1 = r - 1
@@ -798,27 +632,26 @@ encabezado(co, "COSTOS Y MARGEN POR PRENDA (USO INTERNO, NO VA EN EL PDF)",
            "Celdas amarillas: código de inventario y costo unitario neto. Referencias: FEVOCHI y Los Leones 2027; los "
            "estimados se deben confirmar. Unidades según la planilla (sin el % de compra efectiva).")
 cabecera(co, 5, 2, ["PRODUCTO", "LOTE DEL ANEXO 5", "CÓDIGO INVENTARIO", "COSTO UNITARIO NETO", "REFERENCIA DEL COSTO",
-                    "PRECIO NETO OFERTADO", "MARGEN %", "PRECIO SUGERIDO (MARGEN OBJETIVO)", "UNIDADES 2027",
+                    "PRECIO NETO OFERTADO (PROMEDIO)", "MARGEN %", "PRECIO SUGERIDO (MARGEN OBJETIVO)", "UNIDADES 2027",
                     "UNIDADES 2028", "UNIDADES 2029", "COSTO 2027", "COSTO 2028", "COSTO 2029", "VENTA NETA 36 MESES",
                     "COSTO 36 MESES", "MARGEN 36 MESES", "MARGEN % 36 MESES"], alto=48)
-CO0 = 6
 r = CO0
 for k in ORDEN_PRODUCTOS:
-    nom, lote, _p, costo, ref, _o = PRODUCTOS[k]
-    f = FILA_PR[k]
-    celda(co, f"B{r}", f"={q(HOJA_PR)}!B{f}", alinear=izq)
+    nom, lote, costo, ref, _o = PRODUCTOS[k]
+    celda(co, f"B{r}", nom, alinear=izq)
     celda(co, f"C{r}", lote, f_nota, alinear=izq)
     entrada(co, f"D{r}", None)
     entrada(co, f"E{r}", costo, PESOS)
     entrada(co, f"F{r}", ref, alinear=izq)
-    celda(co, f"G{r}", f"={q(HOJA_PR)}!D{f}", formato=PESOS)
+    celda(co, f"G{r}", f"=IF(J{r}+K{r}+L{r}=0,IFERROR(AVERAGEIF({PRR('E')},B{r},{PRR('G')}),0),P{r}/(J{r}+K{r}+L{r}))",
+          formato=PESOS)
     celda(co, f"H{r}", f'=IF(G{r}=0,"",(G{r}-E{r})/G{r})', formato=PCT)
     celda(co, f"I{r}", f"=IF(N(E{r})=0,0,ROUND(E{r}/(1-{CONF['margen_obj']})/1000,0)*1000-100)", formato=PESOS)
     for col, cq in zip("JKL", "FGH"):
         celda(co, f"{col}{r}", f"=SUMIF({RQR('D')},B{r},{RQR(cq)})", formato=NUM)
     for col, cu in zip("MNO", "JKL"):
         celda(co, f"{col}{r}", f"={cu}{r}*N(E{r})", formato=PESOS)
-    celda(co, f"P{r}", f"=(J{r}+K{r}+L{r})*G{r}", formato=PESOS)
+    celda(co, f"P{r}", f"=SUMIF({RQR('D')},B{r},{RQR('N')})", formato=PESOS)
     celda(co, f"Q{r}", f"=M{r}+N{r}+O{r}", formato=PESOS)
     celda(co, f"R{r}", f"=P{r}-Q{r}", formato=PESOS)
     celda(co, f"S{r}", f'=IF(P{r}=0,"",R{r}/P{r})', formato=PCT)
@@ -945,8 +778,8 @@ for col in "KLM":
 rs.merge_cells("K2:M3")
 rs["K2"].hyperlink = Hyperlink(ref="K2", location="RESUMEN!K2",
                                tooltip="Generar PDF para la UC (todas las hojas menos las de uso interno)")
-celda(rs, "K4", "Exporta todas las hojas menos LISTADO DE PRECIOS UC, CONFIGURACIÓN, EVALUACIÓN, SIMULACIÓN NEGOCIO "
-                "y COSTOS (uso interno) a un PDF en la misma carpeta.", f_nota, alinear=Alignment(vertical="top", wrap_text=True), borde=False)
+celda(rs, "K4", "Exporta todas las hojas menos CONFIGURACIÓN, EVALUACIÓN, SIMULACIÓN NEGOCIO y COSTOS (uso interno) a "
+                "un PDF en la misma carpeta.", f_nota, alinear=Alignment(vertical="top", wrap_text=True), borde=False)
 rs.merge_cells("K4:M6")
 celda(rs, "K7", "Requiere habilitar macros. Si no funciona: Archivo, Exportar, PDF, con las hojas RESUMEN, CANASTA "
                 "ANEXO 5, PRECIOS y REQUERIMIENTO 2027-2029 seleccionadas.", f_nota,
@@ -1138,7 +971,7 @@ for k, ws in enumerate(wb.worksheets, start=1):
     ws.sheet_properties.pageSetUpPr.fitToPage = True
     ws.page_setup.fitToWidth, ws.page_setup.fitToHeight = 1, 0
     ws.sheet_properties.codeName = f"Sheet{k}"
-for ws in (ls, cf, ev, sn, co):
+for ws in (cf, ev, sn, co):
     ws.sheet_properties.tabColor = "A6A6A6"
 agregar_vba(wb, MACRO_PDF, EVENTO_VINCULO)
 wb.save(SALIDA)
