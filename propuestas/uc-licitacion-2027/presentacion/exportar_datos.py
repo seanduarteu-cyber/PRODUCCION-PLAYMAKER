@@ -22,7 +22,7 @@ def fila(ws, texto, col=2, desde=1):
     """Primera fila (desde `desde`) cuya columna `col` empieza con `texto`."""
     for r in range(desde, ws.max_row + 1):
         v = ws.cell(r, col).value
-        if isinstance(v, str) and v.startswith(texto):
+        if isinstance(v, str) and v.strip().startswith(texto):
             return r
     raise KeyError(f"{ws.title}: no se encontró '{texto}'")
 
@@ -48,8 +48,11 @@ lotes = [{"lote": ca.cell(r, 2).value, "cantidad": numero(ca.cell(r, 3).value),
           "precio": numero(ca.cell(r, 4).value), "subtotal": numero(ca.cell(r, 5).value)} for r in range(r0, r_tot)]
 
 # RESUMEN: valor del requerimiento por temporada (columnas C a F: 2027, 2028, 2029 y total 36 meses)
-r_rs = {k: fila(rs, t) for k, t in [("prendas", "Prendas (kits"), ("neto", "Valor neto"), ("iva", "IVA"),
-                                     ("total", "TOTAL CON IVA"), ("op1", "Opción 1, compra única"),
+r_rs = {k: fila(rs, t) for k, t in [("prendas", "Prendas (kits"), ("neto", "Valor neto"),
+                                     ("netoCanasta", "Prendas de la canasta"), ("netoFuera", "Prendas fuera de la canasta"),
+                                     ("desc", "Descuento fijo"), ("netoDesc", "Valor neto con descuento fijo"),
+                                     ("iva", "IVA"), ("total", "TOTAL CON IVA"), ("op1Desc", "Opción 1, compra directa"),
+                                     ("op1Neto", "Opción 1: valor neto"), ("op1", "Opción 1: total"),
                                      ("op2", "Opción 2, compras en varias")]}
 contrato = {k: [numero(rs.cell(r, c).value) for c in (3, 4, 5, 6)] for k, r in r_rs.items()}
 
@@ -105,8 +108,8 @@ for k in (1, 2, 3):
 
 datos = {
     "iva": conf("IVA"),
-    "descIncond": conf("Descuento incondicional"),
-    "desc": conf("Opción 1, compra única"),
+    "descIncond": conf("Descuento fijo en las prendas de la canasta"),
+    "desc": conf("Opción 1, compra directa"),
     "royalty": conf("Opción 2, compras durante el año"),
     "plazoIni": conf("Plazo de entrega inicial"),
     "stock": conf("Stock en reserva local"),
@@ -118,10 +121,11 @@ datos = {
     "canasta": {
         "cantidad": numero(ca.cell(r_tot, 3).value), "neto": numero(ca.cell(r_tot, 5).value),
         "iva": numero(canasta("IVA", 5)), "total": numero(canasta("TOTAL GENERAL CON IVA")),
+        "descuento": -numero(canasta("Descuento incondicional: descuento fijo")),
         "evaluado": numero(canasta("PRECIO NETO DE LA CANASTA PARA LA EVALUACIÓN")),
-        "op1Neto": numero(canasta("Precio neto de la canasta con la opción 1")),
-        "op1Total": numero(canasta("Total con descuento e IVA")),
-        "royalty": numero(canasta("Royalty acumulado sobre la canasta anual")),
+        "fuera2027": numero(canasta("Prendas fuera de la canasta: compra 2027")),
+        "fueraOp1": numero(canasta("Neto de las prendas fuera de la canasta con la opción 1")),
+        "fueraRoyalty": numero(canasta("Royalty sobre las prendas fuera de la canasta")),
         "incentivoValor": numero(canasta("Valor anual garantizado en prendas")),
         "stockCanasta": numero(canasta("Stock en reserva local: prendas, sobre la cantidad referencial")),
         "stockPlanilla": numero(canasta("Stock en reserva local: prendas, sobre la compra 2027")),
@@ -131,8 +135,11 @@ datos = {
     "precios": precios,
     "valorizacion": valorizacion,
 }
-# Neto con el descuento de la opción 1, temporada por temporada (el total es la suma de las tres)
-op1_neto = [round(n * (1 - datos["desc"])) for n in contrato["neto"][:3]]
-contrato["op1Neto"] = op1_neto + [sum(op1_neto)]
+# Precio evaluado con IVA, redondeado al peso como en Excel
+c = datos["canasta"]
+c["evaluadoIva"] = int(c["evaluado"] * datos["iva"] + 0.5)
+c["evaluadoTotal"] = c["evaluado"] + c["evaluadoIva"]
+if c["neto"] - c["descuento"] != c["evaluado"]:
+    raise ValueError("El precio evaluado no cuadra con el descuento fijo")
 SALIDA.write_text(json.dumps(datos, ensure_ascii=False, indent=1))
 print(SALIDA)

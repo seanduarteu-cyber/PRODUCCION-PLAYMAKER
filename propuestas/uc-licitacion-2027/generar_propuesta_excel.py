@@ -6,14 +6,16 @@ Uso:
 Lee la planilla de la UC (Requerimiento_Reposicion_UC_2027-2029.xlsx: disciplina, prenda y cantidades inicial 2027,
 reposición 2028 y reposición 2029) y crea Propuesta_Licitacion_UC_2027-2029.xlsm, con el formato de las propuestas de
 Stade Français, Los Leones y Colo-Colo:
-  - RESUMEN: prendas y valor por año (neto, descuento incondicional, IVA y total), por lote del Anexo 5 y por
+  - RESUMEN: prendas y valor por año (neto de la canasta y de las demás prendas, descuento fijo, IVA, total y las
+    dos opciones), por lote del Anexo 5 y por
     disciplina, con los compromisos de la oferta. Vínculo GENERAR PDF PARA LA UC (macro): exporta todas las hojas
     menos las de uso interno (CONFIGURACIÓN, EVALUACIÓN, SIMULACIÓN NEGOCIO y COSTOS).
   - CANASTA ANEXO 5: el Anexo 5 de las bases tal como lo piden (seis lotes con cantidad referencial anual, precio
     unitario neto y subtotal; total neto, IVA y total; descuento, plazo, stock y reposición), el precio de la canasta
     que se evalúa, las condiciones de la oferta (precio único sin importar el volumen, plazo por tamaño de la orden),
-    las dos opciones de descuento para la UC (compra única del pedido de la temporada 2027 con 10%, o compras en
-    varias órdenes con royalty acumulable de 7%, canjeable desde 30 días después de la última orden; no se suman) e incentivos. Al final, las
+    los descuentos (prendas de la canasta: 5% fijo en cualquier orden, sin royalty; prendas fuera de la canasta: 10%
+    por compra directa del pedido de la temporada en una sola orden, o royalty acumulable de 7% si se compra en varias
+    órdenes, canjeable desde 30 días después de la última orden; no se suman) e incentivos. Al final, las
     prendas de la planilla fuera de la canasta y el detalle de las prendas que forman cada lote.
   - PRECIOS: la única lista de precios, ordenada por deporte como la planilla de la UC (una fila por prenda; los kits
     se separan en sus prendas) y sin cantidades: producto Playmaker (lista desplegable) y su lote, precio con IVA
@@ -369,10 +371,14 @@ r = 6
 for clave_c, txt, v, fmt, uso in [
     ("OFERTA (ANEXO 5)", None, None, None, None),
     ("iva", "IVA", 0.19, "0%", "Todas las hojas"),
-    ("desc_incond", "Descuento incondicional (en cualquier orden de compra, sin condiciones)", 0.0, "0.0%",
-     "El único descuento que cuenta para el precio evaluado (sección 9). CANASTA ANEXO 5, RESUMEN y EVALUACIÓN"),
-    ("desc", "Opción 1, compra única: descuento por comprar todo el pedido de la temporada 2027 en una sola orden",
-     0.10, "0.0%", "Condicionado a la compra única: no cambia el precio evaluado. La UC elige esta o la opción 2"),
+    ("desc_incond", "Descuento fijo en las prendas de la canasta del Anexo 5 (incondicional, en cualquier orden de "
+                    "compra)", 0.05, "0.0%",
+     "Es el descuento incondicional del Anexo 5: baja el precio evaluado (sección 9). Las prendas de la canasta no "
+     "participan de las opciones 1 y 2 ni suman royalty. CANASTA ANEXO 5, RESUMEN y EVALUACIÓN"),
+    ("desc", "Opción 1, compra directa: descuento en las prendas fuera de la canasta si la UC compra el pedido de la "
+             "temporada en una sola orden", 0.10, "0.0%",
+     "Solo prendas fuera de la canasta. Condicionado a la compra directa: no cambia el precio evaluado. La UC elige "
+     "esta o la opción 2"),
     ("plazo_ini", "Plazo de entrega inicial comprometido (compra anual completa)", 45, DIAS,
      "Puntaje = 100 por el plazo más breve dividido por el ofertado (10%). Multa 0,5% diario por atraso"),
     ("stock", "Stock en reserva local acreditado (% de las cantidades anuales)", 0.15, "0%",
@@ -380,9 +386,11 @@ for clave_c, txt, v, fmt, uso in [
     ("plazo_rep", "Plazo de reposición garantizado", 10, DIAS, "Ver la fila anterior"),
     ("incentivo", "Incentivos a deportistas (% del costo anual de la canasta, en prendas garantizadas)", 0.01, "0.0%",
      "100 puntos con 1% o más; 50 si es menos; 0 si no hay (5%)"),
-    ("royalty", "Opción 2, compras durante el año en varias órdenes: royalty acumulable a favor de la UC", 0.07,
-     "0.0%", "No se suma a la opción 1. Se acumula con cada orden; la UC lo canjea en cualquier momento desde 30 días "
-     "después de la última orden de compra realizada. Sección 9: no suma puntaje"),
+    ("royalty", "Opción 2, compras durante el año en varias órdenes: royalty acumulable a favor de la UC sobre las "
+                "prendas fuera de la canasta", 0.07,
+     "0.0%", "No se suma a la opción 1. Las prendas de la canasta no suman royalty. Se acumula con cada orden; la UC lo "
+     "canjea en cualquier momento desde 30 días después de la última orden de compra realizada. Sección 9: no suma "
+     "puntaje"),
     ("PLAZO DE ENTREGA POR TAMAÑO DE LA ORDEN", None, None, None, None),
     ("tramo1", "Tramo 1: órdenes de hasta", 500, '#,##0" prendas"', "Órdenes más chicas, plazo menor. CANASTA ANEXO 5"),
     ("dias1", "Tramo 1: plazo de entrega", 15, DIAS, None),
@@ -588,7 +596,8 @@ r += 1
 fila_dato(r, "Total neto canasta anual", f"=E{CA_TOT}", PESOS, f_norm)
 r += 1
 CA_DESC = r
-fila_dato(r, "Descuento incondicional", f"=-ROUND(E{CA_TOT}*{CONF['desc_incond']},0)", PESOS, f_norm)
+fila_dato(r, "Descuento incondicional: descuento fijo en las prendas de la canasta",
+          f"=-ROUND(E{CA_TOT}*{CONF['desc_incond']},0)", PESOS, f_norm)
 r += 1
 CA_NETO = r
 celda(ca, f"B{r}", "PRECIO NETO DE LA CANASTA PARA LA EVALUACIÓN", f_gran, relleno=r_gran, alinear=izq)
@@ -598,16 +607,21 @@ ca.merge_cells(f"B{r}:D{r}")
 celda(ca, f"E{r}", f"=E{CA_TOT}+E{CA_DESC}", f_gran, PESOS, r_gran)
 r += 1
 celda(ca, f"B{r}", "Las bases evalúan solo el precio neto de suministro ordinario y el descuento incondicional (sección 9). "
-                   "Las dos opciones de descuento de abajo dependen de cómo compre la UC: no cambian este precio.",
-      f_nota, alinear=nota, borde=False)
+                   "Las prendas de la canasta llevan este descuento fijo en cualquier orden de compra y no participan "
+                   "de las opciones 1 y 2 ni suman royalty.", f_nota, alinear=nota, borde=False)
 r += 2
-celda(ca, f"B{r}", "OPCIONES DE DESCUENTO PARA LA UC (SE ELIGE UNA; NO SE SUMAN)", f_sec, alinear=nota, borde=False)
+celda(ca, f"B{r}", "OPCIONES DE DESCUENTO PARA LAS PRENDAS FUERA DE LA CANASTA (SE ELIGE UNA; NO SE SUMAN)", f_sec,
+      alinear=nota, borde=False)
 r += 1
-fila_dato(r, "Opción 1, compra única: todo el pedido de la temporada 2027 en una sola orden de compra (descuento)",
+CA_F27 = r
+fila_dato(r, "Prendas fuera de la canasta: compra 2027 de la planilla (neto, sin descuento)",
+          f'=SUMIF({RQR("E")},"{FUERA}",{RQR("K")})', PESOS, f_norm)
+r += 1
+fila_dato(r, "Opción 1, compra directa: todo el pedido de la temporada en una sola orden de compra (descuento)",
           f"={CONF['desc']}", "0.0%")
 r += 1
-fila_dato(r, "Precio neto de la canasta con la opción 1", f"=E{CA_NETO}-ROUND(E{CA_NETO}*{CONF['desc']},0)", PESOS,
-          f_norm)
+fila_dato(r, "Neto de las prendas fuera de la canasta con la opción 1",
+          f"=E{CA_F27}-ROUND(E{CA_F27}*{CONF['desc']},0)", PESOS, f_norm)
 r += 1
 fila_dato(r, "IVA", f"=ROUND(E{r - 1}*{CONF['iva']},0)", PESOS, f_norm)
 r += 1
@@ -616,7 +630,8 @@ r += 1
 fila_dato(r, "Opción 2, compras durante el año en varias órdenes: royalty acumulable a favor de la UC",
           f"={CONF['royalty']}", "0.0%")
 r += 1
-fila_dato(r, "Royalty acumulado sobre la canasta anual (CLP)", f"=ROUND(E{CA_NETO}*{CONF['royalty']},0)", PESOS, f_norm)
+fila_dato(r, "Royalty sobre las prendas fuera de la canasta, compra 2027 (CLP)",
+          f"=ROUND(E{CA_F27}*{CONF['royalty']},0)", PESOS, f_norm)
 r += 1
 fila_dato(r, "Canje del royalty", "En cualquier momento, desde 30 días después de la última orden de compra realizada",
           texto_largo=True)
@@ -658,15 +673,17 @@ celda(ca, f"B{r}", "2. PROPUESTA OPCIONAL DE CANJE / PATROCINIO PUBLICITARIO (NO
 r += 1
 CA_ROY = r + 3
 for txt, v, fmt, largo in [
-    ("Modalidad", f'="Opción 2 de descuento, para compras durante el año en varias órdenes. Con la opción 1, compra '
-                  f'única del pedido de la temporada 2027, el descuento es de "&FIXED({CONF["desc"]}*100,0)&"%; no se '
-                  f'suman"', None, True),
-    ("Royalty acumulable a favor de la UC sobre sus compras netas del año (%)", f"={CONF['royalty']}", "0.0%", False),
+    ("Modalidad", f'="Opción 2 de descuento, para las prendas fuera de la canasta compradas en varias órdenes durante '
+                  f'el año; las prendas de la canasta no suman royalty. Con la opción 1, compra directa del pedido de '
+                  f'la temporada, el descuento es de "&FIXED({CONF["desc"]}*100,0)&"%; no se suman"', None, True),
+    ("Royalty acumulable a favor de la UC sobre sus compras netas de prendas fuera de la canasta (%)",
+     f"={CONF['royalty']}", "0.0%", False),
     ("Forma de pago del royalty", "Se acumula con cada orden de compra y la UC lo canjea en cualquier momento desde 30 "
                                   "días después de la última orden de compra realizada", None, True),
-    ("Valor monetario de prendas aportadas a título de patrocinio anual (CLP), sobre la canasta",
-     f"=ROUND(E{CA_NETO}*{CONF['royalty']},0)", PESOS, False),
-    ("Precio total con esquema de patrocinio/canje publicitario (CLP neto)", f"=E{CA_NETO}-E{CA_ROY}", PESOS, False),
+    ("Valor monetario de prendas aportadas a título de patrocinio anual (CLP), sobre la compra 2027 de prendas fuera "
+     "de la canasta", f"=ROUND(E{CA_F27}*{CONF['royalty']},0)", PESOS, False),
+    ("Precio total con esquema de patrocinio/canje publicitario (CLP neto): la canasta no suma royalty",
+     f"=E{CA_NETO}", PESOS, False),
     ("Contraprestaciones publicitarias solicitadas a la UC", "Por definir con la UC (requiere aprobación escrita)",
      None, True),
     ("Valor asignado a cada espacio o contraprestación solicitada", "Por definir", None, True),
@@ -799,38 +816,47 @@ celda(rs, "B5", "VALOR DEL REQUERIMIENTO POR AÑO", f_sec, alinear=nota, borde=F
 cabecera(rs, 6, 2, ["CONCEPTO", *ANIOS, "TOTAL 36 MESES"], alto=30)
 r = 7
 RS_FILAS = {}
-for clave_r, txt, fmt in [("prendas", "Prendas (kits separados en sus prendas)", NUM),
-                          ("neto", "Valor neto", PESOS), ("desc", "Descuento incondicional", PESOS),
-                          ("neto_d", "Valor neto con descuento incondicional", PESOS), ("iva", "IVA", PESOS),
-                          ("total", "TOTAL CON IVA", PESOS),
-                          ("op1", "Opción 1, compra única del pedido de la temporada: total con descuento e IVA", PESOS),
-                          ("op2", "Opción 2, compras en varias órdenes: royalty acumulado a favor de la UC", PESOS)]:
+FILAS_RS = [("prendas", "Prendas (kits separados en sus prendas)", NUM),
+            ("neto", "Valor neto", PESOS),
+            ("neto_c", "Prendas de la canasta del Anexo 5", PESOS),
+            ("neto_f", "Prendas fuera de la canasta", PESOS),
+            ("desc", "Descuento fijo en las prendas de la canasta (incondicional)", PESOS),
+            ("neto_d", "Valor neto con descuento fijo", PESOS), ("iva", "IVA", PESOS),
+            ("total", "TOTAL CON IVA", PESOS),
+            ("op1_desc", "Opción 1, compra directa de la temporada: descuento en las prendas fuera de la canasta", PESOS),
+            ("op1_neto", "Opción 1: valor neto con descuentos", PESOS),
+            ("op1", "Opción 1: total con descuentos e IVA", PESOS),
+            ("op2", "Opción 2, compras en varias órdenes: royalty a favor de la UC sobre las prendas fuera de la canasta",
+             PESOS)]
+for clave_r, _t, _f in FILAS_RS:
     RS_FILAS[clave_r] = r
+    r += 1
+for clave_r, txt, fmt in FILAS_RS:
+    r = RS_FILAS[clave_r]
+    F = RS_FILAS
     gran = clave_r == "total"
-    fuente = f_gran if gran else (f_tot if clave_r == "neto_d" else f_norm)
-    relleno = r_gran if gran else (r_sub if clave_r == "neto_d" else None)
-    celda(rs, f"B{r}", txt, fuente, relleno=relleno, alinear=izq)
+    sub = clave_r in ("neto_d", "op1")
+    fuente = f_gran if gran else (f_tot if sub else (f_nota if clave_r in ("neto_c", "neto_f") else f_norm))
+    relleno = r_gran if gran else (r_sub if sub else None)
+    celda(rs, f"B{r}", ("     " if clave_r in ("neto_c", "neto_f") else "") + txt, fuente, relleno=relleno, alinear=izq)
     for col, cq, cv in zip("CDE", "FGH", "KLM"):
-        if clave_r == "prendas":
-            v = f"={q(HOJA_RQ)}!{cq}{RQ_TOT}"
-        elif clave_r == "neto":
-            v = f"={q(HOJA_RQ)}!{cv}{RQ_TOT}"
-        elif clave_r == "desc":
-            v = f"=-ROUND({col}{r - 1}*{CONF['desc_incond']},0)"
-        elif clave_r == "neto_d":
-            v = f"={col}{r - 2}+{col}{r - 1}"
-        elif clave_r == "iva":
-            v = f"=ROUND({col}{r - 1}*{CONF['iva']},0)"
-        elif clave_r == "op1":
-            v = (f"=ROUND(ROUND({col}{RS_FILAS['neto_d']}*(1-{CONF['desc']}),0)*(1+{CONF['iva']}),0)")
-        elif clave_r == "op2":
-            v = f"=ROUND({col}{RS_FILAS['neto_d']}*{CONF['royalty']},0)"
-        else:
-            v = f"={col}{r - 2}+{col}{r - 1}"
+        v = {
+            "prendas": f"={q(HOJA_RQ)}!{cq}{RQ_TOT}",
+            "neto": f"={q(HOJA_RQ)}!{cv}{RQ_TOT}",
+            "neto_c": f"={col}{F['neto']}-{col}{F['neto_f']}",
+            "neto_f": f'=SUMIF({RQR("E")},"{FUERA}",{RQR(cv)})',
+            "desc": f"=-ROUND({col}{F['neto_c']}*{CONF['desc_incond']},0)",
+            "neto_d": f"={col}{F['neto']}+{col}{F['desc']}",
+            "iva": f"=ROUND({col}{F['neto_d']}*{CONF['iva']},0)",
+            "total": f"={col}{F['neto_d']}+{col}{F['iva']}",
+            "op1_desc": f"=-ROUND({col}{F['neto_f']}*{CONF['desc']},0)",
+            "op1_neto": f"={col}{F['neto_d']}+{col}{F['op1_desc']}",
+            "op1": f"=ROUND({col}{F['op1_neto']}*(1+{CONF['iva']}),0)",
+            "op2": f"=ROUND({col}{F['neto_f']}*{CONF['royalty']},0)",
+        }[clave_r]
         celda(rs, f"{col}{r}", v, fuente, fmt, relleno)
     celda(rs, f"F{r}", f"=SUM(C{r}:E{r})", fuente if relleno else f_tot, fmt, relleno)
-    r += 1
-r += 1
+r = RS_FILAS["op2"] + 2
 celda(rs, f"B{r}", "VALOR NETO POR LOTE DEL ANEXO 5 (SIN DESCUENTO)", f_sec, alinear=nota, borde=False)
 r += 1
 cabecera(rs, r, 2, ["LOTE", "PRENDAS 2027", "PRENDAS 2028", "PRENDAS 2029", "VALOR NETO 2027", "VALOR NETO 2028",
@@ -856,9 +882,10 @@ r += 2
 celda(rs, f"B{r}", "COMPROMISOS DE LA OFERTA", f_sec, alinear=nota, borde=False)
 r += 1
 COMPROMISOS = [
-    ("Descuento incondicional (cualquier orden de compra)", f"={CONF['desc_incond']}", "0.0%"),
-    ("Opción 1, compra única: descuento por comprar todo el pedido de la temporada 2027 en una sola orden de compra",
-     f"={CONF['desc']}", "0.0%"),
+    ("Descuento fijo en las prendas de la canasta del Anexo 5 (incondicional, en cualquier orden de compra; no suman "
+     "royalty)", f"={CONF['desc_incond']}", "0.0%"),
+    ("Opción 1, compra directa: descuento en las prendas fuera de la canasta por comprar el pedido de la temporada en "
+     "una sola orden de compra", f"={CONF['desc']}", "0.0%"),
     ("Plazo de entrega inicial comprometido (compra anual completa, desde la orden de compra)", f"={CONF['plazo_ini']}",
      DIAS),
     ("Porcentaje de stock en reserva local acreditado", f"={CONF['stock']}", "0%"),
@@ -867,9 +894,9 @@ COMPROMISOS = [
     ("Reposición de prendas rechazadas", 3, DIAS),
     ("Garantía técnica por prenda (desde la recepción conforme)", "12 meses", None),
     ("Vigencia de la oferta (desde el cierre de recepción)", "90 días corridos", None),
-    ("Opción 2, compras durante el año en varias órdenes: royalty acumulable a favor de la UC, canjeable en cualquier "
-     "momento desde 30 días después de la última orden de compra (no se suma a la opción 1)", f"={CONF['royalty']}",
-     "0.0%"),
+    ("Opción 2, compras durante el año en varias órdenes: royalty acumulable a favor de la UC sobre las prendas fuera "
+     "de la canasta, canjeable en cualquier momento desde 30 días después de la última orden de compra (no se suma a la "
+     "opción 1)", f"={CONF['royalty']}", "0.0%"),
 ]
 for txt, v, fmt in COMPROMISOS + [
     ("Incentivos a deportistas: prendas garantizadas al año (% del costo anual de la canasta)",
@@ -1040,8 +1067,10 @@ ANIO_IDX = {"C": 0, "D": 1, "E": 2}
 filas_sim = [
     ("unid", "Prendas compradas (planilla por % de compra efectiva)", NUM),
     ("venta27", "Venta neta a precios 2027", PESOS),
+    ("venta27_f", "De ella, prendas fuera de la canasta", PESOS),
     ("ipc", "Factor de reajuste IPC", "0.000"),
-    ("venta", "Venta neta reajustada (con el descuento de la opción 1, compra única)", PESOS),
+    ("venta", "Venta neta reajustada (descuento fijo en la canasta y, en la opción 1, descuento fuera de la canasta)",
+     PESOS),
     ("costo", "Costo de lo vendido (con alza de costos)", PESOS),
     ("mb", "MARGEN BRUTO", PESOS),
     ("mb_pct", "Margen bruto %", PCT),
@@ -1068,15 +1097,16 @@ for clave_s, txt, fmt in filas_sim:
         v = {
             "unid": f"=ROUND({q(HOJA_RQ)}!{cq}{RQ_TOT}*{C['compra']},0)",
             "venta27": f"={q(HOJA_RQ)}!{cv}{RQ_TOT}*{C['compra']}",
+            "venta27_f": f'=SUMIF({RQR("E")},"{FUERA}",{RQR(cv)})*{C["compra"]}',
             "ipc": f"=(1+{C['ipc']})^{n}",
-            "venta": f"={col}{S['venta27']}*{col}{S['ipc']}*(1-{C['desc_incond']})*(1-IF({C['modalidad']}="
-                     f"\"Royalty acumulable\",0,{C['desc']}))",
+            "venta": f"=(({col}{S['venta27']}-{col}{S['venta27_f']})*(1-{C['desc_incond']})+{col}{S['venta27_f']}"
+                     f"*(1-IF({C['modalidad']}=\"Royalty acumulable\",0,{C['desc']})))*{col}{S['ipc']}",
             "costo": f"={q(HOJA_CO)}!{cc}{CO_TOT}*{C['compra']}*(1+{C['infl']})^{n}",
             "mb": f"={col}{S['venta']}-{col}{S['costo']}",
             "mb_pct": f"=IF({col}{S['venta']}=0,0,{col}{S['mb']}/{col}{S['venta']})",
             "otros": f"=-{col}{S['venta']}*{C['otros']}",
             "inc": f"=-{col}{S['venta']}*{C['incentivo']}*{ratio}",
-            "pat": f"=-{col}{S['venta']}*IF({C['modalidad']}=\"Royalty acumulable\",{C['royalty']},0)",
+            "pat": f"=-{col}{S['venta27_f']}*{col}{S['ipc']}*IF({C['modalidad']}=\"Royalty acumulable\",{C['royalty']},0)",
             "gar": f"=-$C${S['venta']}*{C['garantia']}*{C['costo_gar']}*{1.25 if n == 2 else 1}",
             "stk": f"=-{col}{S['costo']}*{C['stock']}*{C['costo_stock']}",
             "res": f"={col}{S['mb']}+SUM({col}{S['otros']}:{col}{S['stk']})",
@@ -1105,9 +1135,11 @@ for txt, v, fmt in [
     celda(sn, f"B{r}", txt, alinear=izq)
     celda(sn, f"C{r}", v, f_tot, fmt)
     r += 1
-celda(sn, f"B{r + 1}", "Según la opción elegida en CONFIGURACIÓN: con compra única la venta lleva el descuento y no hay "
-                       "royalty; con royalty acumulable la venta va sin descuento y el royalty se canjea cuando la UC lo "
-                       "pide, desde 30 días después de la última orden de compra (aquí se carga en el año de la venta). Incentivos a costo, con la relación costo/venta del año. La garantía cubre 36 meses más 90 días: el tercer año carga 15 "
+celda(sn, f"B{r + 1}", "Las prendas de la canasta llevan siempre el descuento fijo y no suman royalty. Para las prendas "
+                       "fuera de la canasta, según la opción elegida en CONFIGURACIÓN: con compra única llevan el "
+                       "descuento y no hay royalty; con royalty acumulable van sin descuento y el royalty se canjea "
+                       "cuando la UC lo pide, desde 30 días después de la última orden de compra (aquí se carga en el "
+                       "año de la venta). Incentivos a costo, con la relación costo/venta del año. La garantía cubre 36 meses más 90 días: el tercer año carga 15 "
                        "meses.", f_nota, alinear=nota, borde=False)
 anchos(sn, "BCDEF", (70, 18, 18, 18, 18))
 
