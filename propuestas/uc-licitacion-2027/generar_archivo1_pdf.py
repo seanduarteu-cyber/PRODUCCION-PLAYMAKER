@@ -2,7 +2,7 @@
 
   entrega/Playmaker_UC_Archivo1_Antecedentes_Administrativos.pdf
 
-y los Anexos 1, 2 y 3 sueltos, para firmarlos por separado, en entrega/anexos/.
+y los Anexos 1 a 4 sueltos, para firmarlos por separado, en entrega/anexos/.
 
 Contiene los Anexos 1, 2, 3 y 4 de las bases, cada uno con su firma, y el índice de los documentos legales que se
 adjuntan (sección 4 de las bases). Los datos que aún faltan quedan marcados en rojo como "Pendiente".
@@ -28,7 +28,9 @@ SUELTOS = {  # Anexos que también salen en un PDF propio, para firmar por separ
     1: ("Playmaker_UC_Anexo_1_Identificacion_del_Oferente.pdf", "Anexo 1: Identificación del oferente"),
     2: ("Playmaker_UC_Anexo_2_Aceptacion_de_Bases.pdf", "Anexo 2: Declaración de aceptación de bases"),
     3: ("Playmaker_UC_Anexo_3_Integridad_y_Probidad.pdf", "Anexo 3: Conflictos de interés, integridad y probidad"),
+    4: ("Playmaker_UC_Anexo_4_Experiencia_y_Capacidad.pdf", "Anexo 4: Experiencia comercial y capacidad operativa"),
 }
+COMPACTOS = {4}  # sueltos que necesitan espaciado menor para caber en una página con la firma
 PRIVADO = AQUI / "privado" / "archivo1.json"
 PIE = "Playmaker SpA. Archivo 1: Antecedentes administrativos y requisitos de participación. Licitación UC 2027 a 2029"
 
@@ -96,6 +98,9 @@ CSS_A1 = """
 .a1 .docs td:nth-child(2) { width: 53%; color: var(--navy); font-weight: 600; }
 .a1 .docs td:last-child { color: var(--suave); font-weight: 400; }
 .blanco { white-space: normal; }
+.compacto td { padding-top: 1.2mm; padding-bottom: 1.2mm; }
+.compacto h2 { margin: 5mm 0 2mm; }
+.compacto .firma { margin-top: 9mm; }
 """
 
 
@@ -278,7 +283,8 @@ def main():
     orden = ["portada", 1, 2, 3, 4, "documentos"]
     a_pdf(documento("".join(s[k] for k in orden), "Playmaker UC Archivo 1 Antecedentes Administrativos"), SALIDA, PIE)
     for n, (nombre, titulo) in SUELTOS.items():
-        cuerpo = s[n].replace('<section class="nueva a1">', '<section class="a1">', 1)
+        clase = "a1 compacto" if n in COMPACTOS else "a1"  # sin page-break inicial; el 4 más apretado, en 1 página
+        cuerpo = s[n].replace('<section class="nueva a1">', f'<section class="{clase}">', 1)
         a_pdf(documento(cuerpo, "Playmaker UC " + titulo), ANEXOS / nombre,
               f"Playmaker SpA. {titulo}. Licitación UC 2027 a 2029")
     faltan = pendientes()
