@@ -3,9 +3,9 @@
 // Hilo: quiénes somos, la propuesta en una lámina, una guía de revisión y una lámina por criterio de las
 // bases (calidad, precio de la canasta, diseño, plazo, stock y reposición, incentivos), cada una con la oferta
 // y dónde se respalda en la propuesta, para que la comisión la revise con su propia pauta; luego las dos
-// descuentos (5% fijo en la canasta; 10% o royalty de 7% fuera de ella), las condiciones comerciales, la lista de
-// precios por prenda y la valorización del
-// contrato 2027-2029 (por temporada y por lote y prenda). Sin pesos ni puntajes, y sin costos ni márgenes.
+// descuentos (5% fijo en la canasta; 10% o royalty de 7% fuera de ella), las condiciones comerciales y la
+// valorización del contrato 2027-2029: por temporada y el detalle de todas las prendas de la planilla de la UC
+// por disciplina, con su precio neto, cantidades y valor. Sin pesos ni puntajes, y sin costos ni márgenes.
 // Mismo formato que las presentaciones de Stade Français y FEVOCHI, con los colores UC.
 //
 // Uso:
@@ -282,7 +282,7 @@ async function main() {
       { text: "El mismo precio para cualquier volumen, tamaño de orden y talla, de XXS a XXXXL.", options: { breakLine: true } },
       { text: " ", options: { fontSize: 6, breakLine: true } },
       { text: "Precio por lote", options: { bold: true, color: C.text1, breakLine: true } },
-      { text: "En los lotes con varias prendas, promedio ponderado por cantidad. El detalle por prenda va en la lista de precios.", options: { breakLine: true } },
+      { text: "En los lotes con varias prendas, promedio ponderado por cantidad. El precio de cada prenda va en el detalle por disciplina, al final.", options: { breakLine: true } },
       { text: " ", options: { fontSize: 6, breakLine: true } },
       { text: "Cantidades", options: { bold: true, color: C.text1, breakLine: true } },
       { text: "Compra inicial 2027 de la planilla de reposición de la UC." },
@@ -291,42 +291,33 @@ async function main() {
 
   // ================================================================ 7. descuentos
   // Canasta del Anexo 5: descuento fijo, siempre. Prendas fuera de la canasta: la UC elige la opción 1 o la 2.
+  // Solo porcentajes y condiciones: los montos van en la valorización por temporada.
   {
     const s = nueva("CLARO", "Criterios", "DESCUENTOS PARA LA UC", "Descuentos según la prenda y la compra");
-    const K = D.contrato, gap = 0.3, w1 = 3.75, w2 = (CW - w1 - 2 * gap) / 2, y = 2.25, h = 4.2;
+    const gap = 0.3, w1 = 3.75, w2 = (CW - w1 - 2 * gap) / 2, y = 2.3, h = 3.95;
     const x2 = MX + w1 + gap;
     texto(s, "PRENDAS DE LA CANASTA DEL ANEXO 5", { x: MX, y: 1.85, w: w1, h: 0.3, fontSize: 11, bold: true, charSpacing: 2, color: C.accent1 });
     texto(s, "PRENDAS FUERA DE LA CANASTA: LA UC ELIGE UNA OPCIÓN", { x: x2, y: 1.85, w: 2 * w2 + gap, h: 0.3, fontSize: 11, bold: true, charSpacing: 2, color: C.accent1 });
     const tarjetas = [
       { x: MX, w: w1, claro: true, kicker: "SIEMPRE", titulo: "Descuento fijo", valor: pct(D.descIncond), sub: "de descuento",
-        desc: "En todas las prendas de la canasta y en cualquier orden de compra. Ya está en el precio evaluado y no suma royalty.",
-        filas: [["Canasta anual del Anexo 5", `${pesos(D.canasta.evaluado)} neto`], ["Descuento en los 36 meses", pesos(-K.desc[3])]] },
+        desc: "En todas las prendas de la canasta y en cualquier orden de compra. Ya está en el precio evaluado y no suma royalty." },
       { x: x2, w: w2, fill: C.accent1, kicker: "OPCIÓN 1", titulo: "Compra directa", valor: pct(D.desc), sub: "de descuento",
-        desc: "Si la UC compra el pedido completo de la temporada de una sola vez, en una orden de compra.",
-        filas: [["Compra 2027 fuera de la canasta", `${pesos(D.canasta.fueraOp1)} neto`], ["Descuento en los 36 meses", pesos(-K.op1Desc[3])]] },
+        desc: "Si la UC compra el pedido completo de la temporada de una sola vez, en una orden de compra." },
       { x: x2 + w2 + gap, w: w2, fill: C.text2, kicker: "OPCIÓN 2", titulo: "Compras durante el año", valor: pct(D.royalty), sub: "en royalty para la UC",
-        desc: "Si la UC compra en varias órdenes durante el año. Se canjea en cualquier momento desde 30 días después de la última orden.",
-        filas: [["Royalty sobre la compra 2027", pesos(D.canasta.fueraRoyalty)], ["Royalty en los 36 meses", pesos(K.op2[3])]] },
+        desc: "Si la UC compra en varias órdenes durante el año. Se canjea en cualquier momento desde 30 días después de la última orden." },
     ];
     tarjetas.forEach((t) => {
-      const c = t.claro
-        ? { kick: C.accent1, tit: C.text1, val: C.accent1, txt: C.accent3, et: C.accent3, num: C.text1, linea: HEX.linea }
-        : { kick: C.accent2, tit: C.background1, val: C.accent2, txt: C.background1, et: C.accent4, num: C.background1, linea: HEX.celeste };
+      const c = t.claro ? { kick: C.accent1, tit: C.text1, val: C.accent1, txt: C.accent3 }
+        : { kick: C.accent2, tit: C.background1, val: C.accent2, txt: C.background1 };
       const xi = t.x + 0.3, wi = t.w - 0.6;
       tarjeta(s, t.x, y, t.w, h, t.claro ? C.background2 : t.fill, "Descuento " + t.titulo);
-      texto(s, t.kicker, { x: xi, y: y + 0.25, w: wi, h: 0.28, fontSize: 12, bold: true, charSpacing: 3, color: c.kick });
-      texto(s, t.titulo, { x: xi, y: y + 0.55, w: wi, h: 0.4, fontSize: 19, bold: true, color: c.tit });
-      texto(s, t.valor, { x: xi, y: y + 1.0, w: wi, h: 0.75, fontFace: THEME.headFontFace, fontSize: 44, bold: true, italic: true, color: c.val, valign: "middle" });
-      texto(s, t.sub, { x: xi, y: y + 1.75, w: wi, h: 0.32, fontSize: 15, bold: true, color: c.tit });
-      texto(s, t.desc, { x: xi, y: y + 2.1, w: wi, h: 0.85, fontSize: 13, color: c.txt });
-      t.filas.forEach(([et, v], k) => {
-        const yf = y + 2.95 + k * 0.58;
-        s.addShape(pres.shapes.LINE, { x: xi, y: yf, w: wi, h: 0, line: { color: c.linea, width: 0.75 }, objectName: "Línea " + t.titulo + " " + k });
-        texto(s, et, { x: xi, y: yf + 0.05, w: wi, h: 0.22, fontSize: 11, bold: true, color: c.et });
-        texto(s, v, { x: xi, y: yf + 0.28, w: wi, h: 0.28, fontSize: 14, bold: true, color: c.num });
-      });
+      texto(s, t.kicker, { x: xi, y: y + 0.3, w: wi, h: 0.28, fontSize: 12, bold: true, charSpacing: 3, color: c.kick });
+      texto(s, t.titulo, { x: xi, y: y + 0.62, w: wi, h: 0.45, fontSize: 21, bold: true, color: c.tit });
+      texto(s, t.valor, { x: xi, y: y + 1.15, w: wi, h: 0.95, fontFace: THEME.headFontFace, fontSize: 60, bold: true, italic: true, color: c.val, valign: "middle" });
+      texto(s, t.sub, { x: xi, y: y + 2.12, w: wi, h: 0.36, fontSize: 17, bold: true, color: c.tit });
+      texto(s, t.desc, { x: xi, y: y + 2.6, w: wi, h: 1.2, fontSize: 15, color: c.txt });
     });
-    sOpciones = s; // la nota se escribe al final, con las láminas de la valorización
+    sOpciones = s; // la nota se escribe al final, con la lámina de la valorización
     LAM.opciones = pres.slides.length;
   }
 
@@ -436,47 +427,45 @@ async function main() {
     });
   }
 
-  // ================================================================ 13 a 15. lista de precios
-  pres.addSection({ title: "Lista de precios" });
-  {
-    const enLote = (lotes) => D.precios.filter((p) => lotes.includes(p.lote));
-    const L = D.lotes.map((l) => l.lote);
-    const grupos = [
-      ["Precios por prenda: lotes de la canasta (1 de 2)", enLote([L[0], L[1], L[3], L[4]])],
-      ["Precios por prenda: lotes de la canasta (2 de 2)", enLote([L[2], L[5]])],
-      ["Precios por prenda: otras prendas de la planilla", D.precios.filter((p) => !L.includes(p.lote))],
-    ];
-    LAM.precios = pres.slides.length + 1;
-    for (const [titulo, lista] of grupos) {
-      const s = nueva("CLARO", "Lista de precios", "LISTA DE PRECIOS 2027", titulo);
-      let previo = null;
-      const filas = lista.map((p) => {
-        const lote = L.includes(p.lote) ? p.lote : "Fuera de la canasta";
-        const f = [lote === previo ? "" : lote, p.producto, rango(p.neto), rango(p.iva)];
-        previo = lote;
-        return f;
-      });
-      const rh = Math.min(0.4, 4.3 / (filas.length + 1));
-      tabla(s, ["Lote del Anexo 5", "Prenda", "Precio neto", "Precio con IVA"], filas, ["left", "left", "right", "right"],
-        { x: MX, y: 1.85, w: CW, colW: [3.4, 4.45, 2.14, 2.14], rowH: rh, fontSize: 13, objectName: "Lista de precios" });
-      texto(s, "Precios de lista en pesos chilenos por unidad, tallas XXS a XXXXL. Cuando una prenda tiene dos precios, varía según el modelo de cada disciplina." +
-        (lista.some((p) => !L.includes(p.lote))
-          ? ` Estas prendas no forman parte de los lotes del Anexo 5: sobre su precio aplica la opción 1 (${pct(D.desc)} de descuento) o la opción 2 (${pct(D.royalty)} en royalty).`
-          : ` Las prendas de la canasta llevan además ${pct(D.descIncond)} de descuento fijo.`),
-      { x: MX, y: 6.2, w: CW, h: 0.6, fontSize: 12, italic: true, color: C.accent3 });
-    }
-  }
-
   // ================================================================ valorización del contrato 2027-2029
-  // Una sola valorización: el resumen por temporada y el detalle por lote y prenda de las tres temporadas.
-  pres.addSection({ title: "Valorización 2027-2029" });
+  // Una sola valorización: el resumen por temporada y el detalle de todas las prendas de la planilla de la UC, por
+  // disciplina, cada una con su precio neto (sin rangos), sus cantidades y su valor en las tres temporadas.
+  pres.addSection({ title: "Precios y valorización" });
   const primeraValorizacion = pres.slides.length + 1;
   {
     const K = D.contrato;
-    const S = "Valorización 2027-2029", KICK = "VALORIZACIÓN DEL CONTRATO 2027-2029";
-    const sinPrenda = D.valorizacion.filter((l) => !l.lote).flatMap((l) => l.prendas);
+    const S = "Precios y valorización", KICK = "VALORIZACIÓN DEL CONTRATO 2027-2029";
+    const lineas = D.detalle.flatMap((d) => d.lineas);
+    const sinPrenda = [0, 1, 2].map((i) => lineas.filter((x) => x.canasta === null).reduce((a, x) => a + x.prendas[i], 0));
     const conCantidad = sinPrenda.map((n, i) => (n ? `${miles(n)} en ${2027 + i}` : "")).filter((t) => t);
-    const notaSinPrenda = conCantidad.length ? ` Las prendas de Selecciones no tradicionales (${conCantidad.join(" y ").replace(/ y (?=[^y]* y )/g, ", ")}) no tienen prenda indicada en la planilla: se valorizan cuando la UC la confirme.` : "";
+    const notaSinPrenda = conCantidad.length ? ` Selecciones no tradicionales (${conCantidad.join(" y ")}) no tiene prenda indicada en la planilla: se valoriza cuando la UC la confirme.` : "";
+
+    // detalle: cada disciplina con su subtotal y debajo sus prendas; al final, canasta, fuera de la canasta y total
+    const cant = (n) => (n ? miles(n) : "-");
+    const val = (v) => (v ? pesos(v) : "-");
+    const suma = (a) => a.reduce((x, y) => x + y, 0);
+    const bloques = D.detalle.map((d) => [
+      { tipo: "disciplina", celdas: [d.disciplina, "", "", "", ...d.prendas.map(cant), ...d.valor.map(val), val(suma(d.valor))] },
+      ...d.lineas.map((x) => ({ tipo: "prenda", celdas: [
+        x.prenda === "(sin descripción)" ? "Sin prenda indicada" : x.prenda, x.producto || "Por confirmar con la UC",
+        x.canasta === true ? "Sí" : x.canasta === false ? "No" : "-", x.precio ? pesos(x.precio) : "-",
+        ...x.prendas.map(cant), ...x.valor.map(val), val(suma(x.valor))] })),
+    ]);
+    const prendasDe = (c) => [0, 1, 2].map((i) => lineas.filter((x) => x.canasta === c).reduce((a, x) => a + x.prendas[i], 0));
+    const totales = [
+      { tipo: "total", celdas: ["Subtotal prendas de la canasta (Sí)", "", "", "", ...prendasDe(true).map(cant), ...K.netoCanasta.map(pesos)] },
+      { tipo: "total", celdas: ["Subtotal prendas fuera de la canasta (No)", "", "", "", ...prendasDe(false).map(cant), ...K.netoFuera.map(pesos)] },
+      { tipo: "total", celdas: ["Total neto antes de descuentos", "", "", "", ...K.prendas.slice(0, 3).map(cant), ...K.neto.map(pesos)] },
+    ];
+    const MAX = 20, paginas = [[]];
+    bloques.forEach((b) => {
+      if (b.length > MAX) throw new Error("Una disciplina no cabe en una lámina");
+      if (paginas[paginas.length - 1].length + b.length > MAX) paginas.push([]);
+      paginas[paginas.length - 1].push(...b);
+    });
+    if (paginas[paginas.length - 1].length + totales.length > MAX) paginas.push([]);
+    paginas[paginas.length - 1].push(...totales);
+    const primerDetalle = primeraValorizacion + 1, ultimoDetalle = primeraValorizacion + paginas.length;
 
     // resumen por temporada
     {
@@ -498,70 +487,47 @@ async function main() {
       tabla(s, ["Concepto", "Inicial 2027", "Reposición 2028", "Reposición 2029", "Total 36 meses"], filas,
         ["left", "right", "right", "right", "right"],
         { x: MX, y: 1.85, w: CW, colW: [4.73, 1.85, 1.85, 1.85, 1.85], rowH: [0.4, ...filas.map(() => 0.33)], fontSize: 13, objectName: "Valorización por temporada" }, [5, 7, 10, 11], [2, 3]);
-      texto(s, "Cantidades de la planilla de reposición de la UC: compra inicial 2027 y reposiciones 2028 y 2029. Valores a precios 2027; desde el mes 13 se reajustan por IPC. Las prendas de la canasta llevan siempre el descuento fijo; la opción 1 aplica si el pedido de la temporada se compra en una sola orden y la opción 2 si se compra en varias órdenes. No se suman.",
+      texto(s, `Cantidades de la planilla de reposición de la UC (compra inicial 2027 y reposiciones 2028 y 2029), a precios 2027; desde el mes 13 se reajustan por IPC. Opción 1 si el pedido de la temporada se compra en una sola orden; opción 2 si se compra en varias. No se suman. Detalle por disciplina y prenda en las láminas ${primerDetalle} a ${ultimoDetalle}.`,
         { x: MX, y: 6.32, w: CW, h: 0.45, fontSize: 11, italic: true, color: C.accent3 });
     }
 
-    // detalle por lote y prenda: cada lote con su subtotal y, si tiene varias, sus prendas
-    const L = D.lotes.map((l) => l.lote);
-    const valores = (x) => [...x.prendas.map((n) => (n ? miles(n) : "-")), ...x.valor.map((v) => (v ? pesos(v) : "-")),
-      pesos(x.valor.reduce((a, b) => a + b, 0))];
-    const bloques = D.valorizacion.map((l) => {
-      const unico = l.productos.length === 1 ? l.productos[0] : null;
-      const nombre = !l.lote ? unico.producto : L.includes(l.lote) ? l.lote : "Fuera de la canasta del Anexo 5";
-      const precioLote = unico ? (unico.precio ? rango(unico.precio) : "Por confirmar") : "";
-      const filas = [{ tipo: "lote", celdas: [nombre, precioLote, ...valores(l)] }];
-      if (!unico || (l.lote && unico.producto !== l.lote)) {
-        l.productos.forEach((p) => filas.push({ tipo: "prenda", celdas: [p.producto, p.precio ? rango(p.precio) : "Por confirmar", ...valores(p)] }));
-      }
-      return filas;
-    });
-    const enCanasta = D.valorizacion.filter((l) => L.includes(l.lote));
-    const sumar = (campo) => [0, 1, 2].map((i) => enCanasta.reduce((a, l) => a + l[campo][i], 0));
-    const subCanasta = { prendas: sumar("prendas"), valor: sumar("valor") };
-    if (subCanasta.valor.some((v, i) => v !== K.netoCanasta[i])) throw new Error("El subtotal de la canasta no cuadra con el RESUMEN");
-    bloques.splice(enCanasta.length, 0, [{ tipo: "total", celdas: ["Subtotal canasta del Anexo 5", "", ...valores(subCanasta)] }]);
-    const totales = [
-      { tipo: "total", celdas: ["Total neto antes de descuentos", "", ...K.prendas.slice(0, 3).map(miles), ...K.neto.map(pesos)] },
-    ];
-    const MAX = 14, paginas = [[]];
-    bloques.forEach((b) => {
-      if (b.length > MAX) throw new Error("Un lote no cabe en una lámina");
-      if (paginas[paginas.length - 1].length + b.length > MAX) paginas.push([]);
-      paginas[paginas.length - 1].push(...b);
-    });
-    if (paginas[paginas.length - 1].length + totales.length > MAX) paginas.push([]);
-    paginas[paginas.length - 1].push(...totales);
-
-    const colW = [3.57, 1.6, 0.68, 0.68, 0.68, 1.2, 1.2, 1.2, 1.32];
+    const colW = [2.82, 2.76, 0.6, 0.84, 0.48, 0.48, 0.48, 0.95, 0.87, 0.87, 0.98];
     const cab = { bold: true, color: C.background1, fill: { color: C.text2 }, align: "center", valign: "middle" };
+    const RH = 0.21, YT = 1.7;
     paginas.forEach((filas, k) => {
-      const s = nueva("CLARO", S, KICK, `Detalle por lote y prenda (${k + 1} de ${paginas.length})`);
+      const s = nueva("CLARO", S, KICK, `Detalle por disciplina y prenda (${k + 1} de ${paginas.length})`);
       const rows = [
-        [{ text: "Lote del Anexo 5 y prenda", options: Object.assign({}, cab, { rowspan: 2, align: "left" }) },
-          { text: "Precio neto", options: Object.assign({}, cab, { rowspan: 2, align: "right" }) },
+        [{ text: "Prenda en la planilla de la UC", options: Object.assign({}, cab, { rowspan: 2, align: "left" }) },
+          { text: "Producto Playmaker", options: Object.assign({}, cab, { rowspan: 2, align: "left" }) },
+          { text: "Canasta", options: Object.assign({}, cab, { rowspan: 2, margin: [0.02, 0.05, 0.02, 0.05] }) },
+          { text: "Precio neto", options: Object.assign({}, cab, { rowspan: 2, align: "right", margin: [0.02, 0.05, 0.02, 0.05] }) },
           { text: "Prendas", options: Object.assign({}, cab, { colspan: 3 }) },
           { text: "Valor neto", options: Object.assign({}, cab, { colspan: 4 }) }],
-        ["2027", "2028", "2029", "2027", "2028", "2029", "36 meses"].map((t) => ({ text: t, options: Object.assign({}, cab, { align: "right" }) })),
+        ["2027", "2028", "2029", "2027", "2028", "2029", "36 meses"].map((t) => ({ text: t, options: Object.assign({}, cab, { align: "right", margin: [0.02, 0.05, 0.02, 0.05] }) })),
       ];
       filas.forEach((f) => {
-        const estilo = f.tipo === "lote" ? { bold: true, fill: { color: C.background2 } }
+        const estilo = f.tipo === "disciplina" ? { bold: true, fill: { color: C.background2 } }
           : f.tipo === "total" ? { bold: true, fill: { color: C.accent4 } } : {};
-        rows.push(f.celdas.map((t, i) => ({ text: t, options: Object.assign({ color: C.text1, align: i === 0 ? "left" : "right" }, estilo,
-          f.tipo === "prenda" && i === 0 ? { margin: [0.03, 0.1, 0.03, 0.3] } : {}) })));
+        // la disciplina y los totales ocupan las cuatro primeras columnas, para que el nombre no se corte
+        const celdas = f.tipo === "prenda" ? f.celdas : [f.celdas[0], ...f.celdas.slice(4)];
+        rows.push(celdas.map((t, j) => {
+          const i = f.tipo === "prenda" ? j : j === 0 ? 0 : j + 3;
+          return { text: t, options: Object.assign({ color: C.text1, align: i < 2 ? "left" : i === 2 ? "center" : "right" }, estilo,
+            { margin: i === 0 && f.tipo === "prenda" ? [0.02, 0.08, 0.02, 0.18] : i < 2 ? [0.02, 0.08, 0.02, 0.08] : [0.02, 0.05, 0.02, 0.05] },
+            f.tipo !== "prenda" && i === 0 ? { colspan: 4 } : {}) };
+        }));
       });
-      s.addTable(rows, { x: MX, y: 1.85, w: CW, colW, rowH: [0.3, 0.3, ...filas.map(() => 0.27)], fontSize: 11.5, fontFace: THEME.bodyFontFace,
-        border: { type: "solid", pt: 0.75, color: HEX.linea }, valign: "middle", margin: [0.03, 0.1, 0.03, 0.1], objectName: "Detalle por lote y prenda" });
+      s.addTable(rows, { x: MX, y: YT, w: CW, colW, rowH: [0.25, 0.25, ...filas.map(() => RH)], fontSize: 10, fontFace: THEME.bodyFontFace,
+        border: { type: "solid", pt: 0.5, color: HEX.linea }, valign: "middle", margin: [0.02, 0.08, 0.02, 0.08], objectName: "Detalle por disciplina y prenda" });
       const ultima = k === paginas.length - 1;
-      texto(s, ultima
-        ? `Pesos chilenos, a precios 2027, antes de descuentos: la canasta lleva ${pct(D.descIncond)} de descuento fijo y sobre las demás prendas aplica la opción 1 o la opción 2 (lámina ${primeraValorizacion}).${notaSinPrenda}`
-        : "Pesos chilenos, a precios 2027. En negrita, cada lote con su subtotal; debajo, sus prendas. Cuando una prenda tiene dos precios, varía según el modelo de cada disciplina, y el valor se calcula línea por línea de la planilla de la UC.",
-      { x: MX, y: 1.85 + 0.6 + filas.length * 0.27 + 0.12, w: CW, h: 0.5, fontSize: 11, italic: true, color: C.accent3 });
+      texto(s, ultima ? `Descuentos, IVA y totales por temporada en la lámina ${primeraValorizacion}.${notaSinPrenda}`
+        : `Precio neto por unidad, igual en las tres temporadas (reajuste por IPC desde el mes 13). Canasta Sí: ${pct(D.descIncond)} de descuento fijo. No: opción 1 (${pct(D.desc)}) u opción 2 (${pct(D.royalty)} en royalty).`,
+      { x: MX, y: YT + 0.5 + filas.length * RH + 0.08, w: CW, h: 0.3, fontSize: 10, italic: true, color: C.accent3 });
     });
   }
   const ultimaValorizacion = pres.slides.length;
-  texto(sOpciones, `Las opciones 1 y 2 no se suman: aplica la que corresponda a la forma de compra. Valorización de las tres temporadas en las láminas ${primeraValorizacion} a ${ultimaValorizacion}.`,
-    { x: MX, y: 6.53, w: CW, h: 0.3, fontSize: 13, italic: true, color: C.accent3 });
+  texto(sOpciones, `Las opciones 1 y 2 no se suman: aplica la que corresponda a la forma de compra. El efecto de cada descuento por temporada está en la lámina ${primeraValorizacion}.`,
+    { x: MX, y: 6.45, w: CW, h: 0.3, fontSize: 13, italic: true, color: C.accent3 });
 
   // guía de revisión: cada criterio con su oferta, su respaldo y su lámina
   {
@@ -570,7 +536,7 @@ async function main() {
       orden.map((k) => [CRIT[k].nombre, CRIT[k].oferta, CRIT[k].respaldo, String(LAM[k])]),
       ["left", "left", "left", "center"],
       { x: MX, y: 1.85, w: CW, colW: [2.55, 6.1, 2.6, 0.88], rowH: [0.4, 0.62, 0.62, 0.62, 0.62, 0.62, 0.62], fontSize: 12, objectName: "Guía de revisión" });
-    texto(sGuia, `También en esta presentación: descuentos (lámina ${LAM.opciones}), condiciones comerciales (lámina ${LAM.condiciones}), lista de precios por prenda (láminas ${LAM.precios} a ${primeraValorizacion - 1}) y valorización del contrato 2027-2029 (láminas ${primeraValorizacion} a ${ultimaValorizacion}).`,
+    texto(sGuia, `También en esta presentación: descuentos (lámina ${LAM.opciones}), condiciones comerciales (lámina ${LAM.condiciones}), valorización por temporada (lámina ${primeraValorizacion}) y detalle de precios y cantidades por disciplina y prenda (láminas ${primeraValorizacion + 1} a ${ultimaValorizacion}).`,
       { x: MX, y: 6.25, w: CW, h: 0.55, fontSize: 13, italic: true, color: C.accent3 });
   }
 

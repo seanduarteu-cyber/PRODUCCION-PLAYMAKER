@@ -151,472 +151,375 @@
    11766682
   ]
  },
- "precios": [
+ "detalle": [
   {
-   "producto": "Buzo institucional (chaqueta y pantalón)",
-   "lote": "Buzo institucional (chaqueta y pantalón)",
-   "neto": [
-    41933,
-    41933
-   ],
-   "iva": [
-    49900,
-    49900
-   ]
-  },
-  {
-   "producto": "Camiseta de competencia atletismo",
-   "lote": "Polera de competencia sublimada",
-   "neto": [
-    15042,
-    15042
-   ],
-   "iva": [
-    17900,
-    17900
-   ]
-  },
-  {
-   "producto": "Camiseta de juego básquetbol",
-   "lote": "Polera de competencia sublimada",
-   "neto": [
-    15882,
-    15882
-   ],
-   "iva": [
-    18900,
-    18900
-   ]
-  },
-  {
-   "producto": "Camiseta de juego rugby",
-   "lote": "Polera de competencia sublimada",
-   "neto": [
-    20924,
-    20924
-   ],
-   "iva": [
-    24900,
-    24900
-   ]
-  },
-  {
-   "producto": "Camiseta de juego sublimada",
-   "lote": "Polera de competencia sublimada",
-   "neto": [
-    14202,
-    15042
-   ],
-   "iva": [
-    16900,
-    17900
-   ]
-  },
-  {
-   "producto": "Camiseta de juego vóleibol playa",
-   "lote": "Polera de competencia sublimada",
-   "neto": [
-    15042,
-    15042
-   ],
-   "iva": [
-    17900,
-    17900
-   ]
-  },
-  {
-   "producto": "Polera de competencia tenis y tenis de mesa",
-   "lote": "Polera de competencia sublimada",
-   "neto": [
-    14202,
-    15042
-   ],
-   "iva": [
-    16900,
-    17900
-   ]
-  },
-  {
-   "producto": "Short de juego",
-   "lote": "Short de competencia",
-   "neto": [
-    12521,
-    13361
-   ],
-   "iva": [
-    14900,
-    15900
-   ]
-  },
-  {
-   "producto": "Short de juego básquetbol",
-   "lote": "Short de competencia",
-   "neto": [
-    13361,
-    13361
-   ],
-   "iva": [
-    15900,
-    15900
-   ]
-  },
-  {
-   "producto": "Short de juego rugby",
-   "lote": "Short de competencia",
-   "neto": [
-    14202,
-    14202
-   ],
-   "iva": [
-    16900,
-    16900
-   ]
-  },
-  {
-   "producto": "Short de juego tenis con bolsillos",
-   "lote": "Short de competencia",
-   "neto": [
-    14202,
-    14202
-   ],
-   "iva": [
-    16900,
-    16900
-   ]
-  },
-  {
-   "producto": "Short de juego vóleibol playa",
-   "lote": "Short de competencia",
-   "neto": [
-    12521,
-    12521
-   ],
-   "iva": [
-    14900,
-    14900
-   ]
-  },
-  {
-   "producto": "Polera de entrenamiento",
-   "lote": "Polera de entrenamiento",
-   "neto": [
-    14202,
-    14202
-   ],
-   "iva": [
-    16900,
-    16900
-   ]
-  },
-  {
-   "producto": "Peto de entrenamiento",
-   "lote": "Peto de entrenamiento",
-   "neto": [
-    15882,
-    15882
-   ],
-   "iva": [
-    18900,
-    18900
-   ]
-  },
-  {
-   "producto": "Calza de competencia",
-   "lote": "Prendas especiales por disciplina",
-   "neto": [
-    14202,
-    15042
-   ],
-   "iva": [
-    16900,
-    17900
-   ]
-  },
-  {
-   "producto": "Calzón de juego vóleibol playa",
-   "lote": "Prendas especiales por disciplina",
-   "neto": [
-    13361,
-    13361
-   ],
-   "iva": [
-    15900,
-    15900
-   ]
-  },
-  {
-   "producto": "Camiseta de juego balonmano reforzada",
-   "lote": "Prendas especiales por disciplina",
-   "neto": [
-    14202,
-    15882
-   ],
-   "iva": [
-    16900,
-    18900
-   ]
-  },
-  {
-   "producto": "Falda de juego",
-   "lote": "Prendas especiales por disciplina",
-   "neto": [
-    15882,
-    15882
-   ],
-   "iva": [
-    18900,
-    18900
-   ]
-  },
-  {
-   "producto": "Falda de juego con calza interior",
-   "lote": "Prendas especiales por disciplina",
-   "neto": [
-    15882,
-    16723
-   ],
-   "iva": [
-    18900,
-    19900
-   ]
-  },
-  {
-   "producto": "Pantalón largo de arquero",
-   "lote": "Prendas especiales por disciplina",
-   "neto": [
-    15882,
-    15882
-   ],
-   "iva": [
-    18900,
-    18900
-   ]
-  },
-  {
-   "producto": "Polera de algodón escalada",
-   "lote": "Prendas especiales por disciplina",
-   "neto": [
-    12521,
-    12521
-   ],
-   "iva": [
-    14900,
-    14900
-   ]
-  },
-  {
-   "producto": "Polera de arquero manga larga",
-   "lote": "Prendas especiales por disciplina",
-   "neto": [
-    14202,
-    15882
-   ],
-   "iva": [
-    16900,
-    18900
-   ]
-  },
-  {
-   "producto": "Bolso deportivo",
-   "lote": "Fuera de la canasta del Anexo 5",
-   "neto": [
-    19244,
-    19244
-   ],
-   "iva": [
-    22900,
-    22900
-   ]
-  },
-  {
-   "producto": "Calcetas cortas de juego",
-   "lote": "Fuera de la canasta del Anexo 5",
-   "neto": [
-    7479,
-    14202
-   ],
-   "iva": [
-    8900,
-    16900
-   ]
-  },
-  {
-   "producto": "Medias de juego",
-   "lote": "Fuera de la canasta del Anexo 5",
-   "neto": [
-    7479,
-    15882
-   ],
-   "iva": [
-    8900,
-    18900
-   ]
-  },
-  {
-   "producto": "Mochila",
-   "lote": "Fuera de la canasta del Anexo 5",
-   "neto": [
-    21765,
-    21765
-   ],
-   "iva": [
-    25900,
-    25900
-   ]
-  },
-  {
-   "producto": "Parka de presentación",
-   "lote": "Fuera de la canasta del Anexo 5",
-   "neto": [
-    44454,
-    44454
-   ],
-   "iva": [
-    52900,
-    52900
-   ]
-  },
-  {
-   "producto": "Polera de presentación piqué",
-   "lote": "Fuera de la canasta del Anexo 5",
-   "neto": [
-    14202,
-    18403
-   ],
-   "iva": [
-    16900,
-    21900
-   ]
-  },
-  {
-   "producto": "Polerón canguro",
-   "lote": "Fuera de la canasta del Anexo 5",
-   "neto": [
-    21765,
-    21765
-   ],
-   "iva": [
-    25900,
-    25900
-   ]
-  }
- ],
- "valorizacion": [
-  {
-   "lote": "Buzo institucional (chaqueta y pantalón)",
+   "disciplina": "Balonmano hombres",
    "prendas": [
-    600,
-    200,
-    100
+    136,
+    136,
+    80
    ],
    "valor": [
-    25159800,
-    8386600,
-    4193300
+    1860832,
+    1860832,
+    1085700
    ],
-   "productos": [
+   "lineas": [
     {
-     "producto": "Buzo institucional (chaqueta y pantalón)",
+     "prenda": "Camiseta juego local",
+     "producto": "Camiseta de juego balonmano reforzada",
+     "canasta": true,
+     "precio": 15882,
      "prendas": [
-      600,
-      200,
-      100
+      20,
+      20,
+      20
      ],
      "valor": [
-      25159800,
-      8386600,
-      4193300
+      317640,
+      317640,
+      317640
+     ]
+    },
+    {
+     "prenda": "Camiseta juego visita",
+     "producto": "Camiseta de juego balonmano reforzada",
+     "canasta": true,
+     "precio": 14202,
+     "prendas": [
+      20,
+      20,
+      0
      ],
-     "precio": [
-      41933,
-      41933
+     "valor": [
+      284040,
+      284040,
+      0
+     ]
+    },
+    {
+     "prenda": "Short de juego local",
+     "producto": "Short de juego",
+     "canasta": true,
+     "precio": 12521,
+     "prendas": [
+      20,
+      20,
+      20
+     ],
+     "valor": [
+      250420,
+      250420,
+      250420
+     ]
+    },
+    {
+     "prenda": "Short de juego visita",
+     "producto": "Short de juego",
+     "canasta": true,
+     "precio": 12521,
+     "prendas": [
+      20,
+      20,
+      0
+     ],
+     "valor": [
+      250420,
+      250420,
+      0
+     ]
+    },
+    {
+     "prenda": "Kit portero local, polera",
+     "producto": "Polera de arquero manga larga",
+     "canasta": true,
+     "precio": 14202,
+     "prendas": [
+      4,
+      4,
+      0
+     ],
+     "valor": [
+      56808,
+      56808,
+      0
+     ]
+    },
+    {
+     "prenda": "Kit portero local, pantalón",
+     "producto": "Pantalón largo de arquero",
+     "canasta": true,
+     "precio": 15882,
+     "prendas": [
+      4,
+      4,
+      0
+     ],
+     "valor": [
+      63528,
+      63528,
+      0
+     ]
+    },
+    {
+     "prenda": "Kit portero visita, polera",
+     "producto": "Polera de arquero manga larga",
+     "canasta": true,
+     "precio": 14202,
+     "prendas": [
+      4,
+      4,
+      0
+     ],
+     "valor": [
+      56808,
+      56808,
+      0
+     ]
+    },
+    {
+     "prenda": "Kit portero visita, pantalón",
+     "producto": "Pantalón largo de arquero",
+     "canasta": true,
+     "precio": 15882,
+     "prendas": [
+      4,
+      4,
+      0
+     ],
+     "valor": [
+      63528,
+      63528,
+      0
+     ]
+    },
+    {
+     "prenda": "Polera de presentación H",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      20,
+      20,
+      20
+     ],
+     "valor": [
+      368060,
+      368060,
+      368060
+     ]
+    },
+    {
+     "prenda": "Calcetas de juego cortas",
+     "producto": "Calcetas cortas de juego",
+     "canasta": false,
+     "precio": 7479,
+     "prendas": [
+      20,
+      20,
+      20
+     ],
+     "valor": [
+      149580,
+      149580,
+      149580
      ]
     }
    ]
   },
   {
-   "lote": "Polera de competencia sublimada",
+   "disciplina": "Balonmano mujeres",
    "prendas": [
-    750,
-    200,
-    550
+    136,
+    136,
+    80
    ],
    "valor": [
-    11785700,
-    2924400,
-    8861300
+    1867552,
+    1867552,
+    1068900
    ],
-   "productos": [
+   "lineas": [
     {
+     "prenda": "Camiseta juego local",
+     "producto": "Camiseta de juego balonmano reforzada",
+     "canasta": true,
+     "precio": 15042,
+     "prendas": [
+      20,
+      20,
+      20
+     ],
+     "valor": [
+      300840,
+      300840,
+      300840
+     ]
+    },
+    {
+     "prenda": "Camiseta juego visita",
+     "producto": "Camiseta de juego balonmano reforzada",
+     "canasta": true,
+     "precio": 15042,
+     "prendas": [
+      20,
+      20,
+      0
+     ],
+     "valor": [
+      300840,
+      300840,
+      0
+     ]
+    },
+    {
+     "prenda": "Short de juego local",
+     "producto": "Short de juego",
+     "canasta": true,
+     "precio": 12521,
+     "prendas": [
+      20,
+      20,
+      20
+     ],
+     "valor": [
+      250420,
+      250420,
+      250420
+     ]
+    },
+    {
+     "prenda": "Short de juego visita",
+     "producto": "Short de juego",
+     "canasta": true,
+     "precio": 12521,
+     "prendas": [
+      20,
+      20,
+      0
+     ],
+     "valor": [
+      250420,
+      250420,
+      0
+     ]
+    },
+    {
+     "prenda": "Kit portero local, polera",
+     "producto": "Polera de arquero manga larga",
+     "canasta": true,
+     "precio": 15042,
+     "prendas": [
+      4,
+      4,
+      0
+     ],
+     "valor": [
+      60168,
+      60168,
+      0
+     ]
+    },
+    {
+     "prenda": "Kit portero local, pantalón",
+     "producto": "Pantalón largo de arquero",
+     "canasta": true,
+     "precio": 15882,
+     "prendas": [
+      4,
+      4,
+      0
+     ],
+     "valor": [
+      63528,
+      63528,
+      0
+     ]
+    },
+    {
+     "prenda": "Kit portero visita, polera",
+     "producto": "Polera de arquero manga larga",
+     "canasta": true,
+     "precio": 15042,
+     "prendas": [
+      4,
+      4,
+      0
+     ],
+     "valor": [
+      60168,
+      60168,
+      0
+     ]
+    },
+    {
+     "prenda": "Kit portero visita, pantalón",
+     "producto": "Pantalón largo de arquero",
+     "canasta": true,
+     "precio": 15882,
+     "prendas": [
+      4,
+      4,
+      0
+     ],
+     "valor": [
+      63528,
+      63528,
+      0
+     ]
+    },
+    {
+     "prenda": "Polera de presentación M",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      20,
+      20,
+      20
+     ],
+     "valor": [
+      368060,
+      368060,
+      368060
+     ]
+    },
+    {
+     "prenda": "Calcetas de juego cortas",
+     "producto": "Calcetas cortas de juego",
+     "canasta": false,
+     "precio": 7479,
+     "prendas": [
+      20,
+      20,
+      20
+     ],
+     "valor": [
+      149580,
+      149580,
+      149580
+     ]
+    }
+   ]
+  },
+  {
+   "disciplina": "Cross country hombres",
+   "prendas": [
+    60,
+    20,
+    60
+   ],
+   "valor": [
+    969740,
+    368060,
+    969740
+   ],
+   "lineas": [
+    {
+     "prenda": "Camiseta juego local",
      "producto": "Camiseta de competencia atletismo",
-     "prendas": [
-      140,
-      100,
-      40
-     ],
-     "valor": [
-      2105880,
-      1504200,
-      601680
-     ],
-     "precio": [
-      15042,
-      15042
-     ]
-    },
-    {
-     "producto": "Camiseta de juego básquetbol",
-     "prendas": [
-      140,
-      0,
-      140
-     ],
-     "valor": [
-      2223480,
-      0,
-      2223480
-     ],
-     "precio": [
-      15882,
-      15882
-     ]
-    },
-    {
-     "producto": "Camiseta de juego rugby",
-     "prendas": [
-      100,
-      0,
-      100
-     ],
-     "valor": [
-      2092400,
-      0,
-      2092400
-     ],
-     "precio": [
-      20924,
-      20924
-     ]
-    },
-    {
-     "producto": "Camiseta de juego sublimada",
-     "prendas": [
-      300,
-      100,
-      200
-     ],
-     "valor": [
-      4327800,
-      1420200,
-      2907600
-     ],
-     "precio": [
-      14202,
-      15042
-     ]
-    },
-    {
-     "producto": "Camiseta de juego vóleibol playa",
+     "canasta": true,
+     "precio": 15042,
      "prendas": [
       20,
       0,
@@ -626,114 +529,503 @@
       300840,
       0,
       300840
-     ],
-     "precio": [
-      15042,
-      15042
      ]
     },
     {
-     "producto": "Polera de competencia tenis y tenis de mesa",
+     "prenda": "Calza cross country H",
+     "producto": "Calza de competencia",
+     "canasta": true,
+     "precio": 15042,
      "prendas": [
-      50,
+      20,
       0,
-      50
+      20
      ],
      "valor": [
-      735300,
+      300840,
       0,
-      735300
+      300840
+     ]
+    },
+    {
+     "prenda": "Polera de presentación H",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      20,
+      20,
+      20
      ],
-     "precio": [
-      14202,
-      15042
+     "valor": [
+      368060,
+      368060,
+      368060
      ]
     }
    ]
   },
   {
-   "lote": "Short de competencia",
+   "disciplina": "Cross country mujeres",
    "prendas": [
-    611,
-    216,
-    385
+    60,
+    20,
+    60
    ],
    "valor": [
-    7994846,
-    2704536,
-    5081050
+    952940,
+    368060,
+    952940
    ],
-   "productos": [
+   "lineas": [
     {
-     "producto": "Short de juego",
+     "prenda": "Camiseta juego local",
+     "producto": "Camiseta de competencia atletismo",
+     "canasta": true,
+     "precio": 15042,
      "prendas": [
-      346,
-      216,
-      170
+      20,
+      0,
+      20
      ],
      "valor": [
-      4365866,
-      2704536,
-      2162170
-     ],
-     "precio": [
-      12521,
-      13361
+      300840,
+      0,
+      300840
      ]
     },
     {
-     "producto": "Short de juego básquetbol",
+     "prenda": "Calza/calzón cross country",
+     "producto": "Calza de competencia",
+     "canasta": true,
+     "precio": 14202,
      "prendas": [
-      140,
+      20,
       0,
-      140
+      20
      ],
      "valor": [
-      1870540,
+      284040,
       0,
-      1870540
-     ],
-     "precio": [
-      13361,
-      13361
+      284040
      ]
     },
     {
+     "prenda": "Polera de presentación M",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      20,
+      20,
+      20
+     ],
+     "valor": [
+      368060,
+      368060,
+      368060
+     ]
+    }
+   ]
+  },
+  {
+   "disciplina": "Ajedrez mixto",
+   "prendas": [
+    20,
+    0,
+    20
+   ],
+   "valor": [
+    284040,
+    0,
+    284040
+   ],
+   "lineas": [
+    {
+     "prenda": "Polera de presentación H",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 14202,
+     "prendas": [
+      20,
+      0,
+      20
+     ],
+     "valor": [
+      284040,
+      0,
+      284040
+     ]
+    }
+   ]
+  },
+  {
+   "disciplina": "Hockey césped mujeres",
+   "prendas": [
+    140,
+    20,
+    100
+   ],
+   "valor": [
+    1937820,
+    368060,
+    1268900
+   ],
+   "lineas": [
+    {
+     "prenda": "Camiseta juego local",
+     "producto": "Camiseta de juego sublimada",
+     "canasta": true,
+     "precio": 15042,
+     "prendas": [
+      20,
+      0,
+      20
+     ],
+     "valor": [
+      300840,
+      0,
+      300840
+     ]
+    },
+    {
+     "prenda": "Camiseta juego visita",
+     "producto": "Camiseta de juego sublimada",
+     "canasta": true,
+     "precio": 15042,
+     "prendas": [
+      20,
+      0,
+      20
+     ],
+     "valor": [
+      300840,
+      0,
+      300840
+     ]
+    },
+    {
+     "prenda": "Falda de juego con calza",
+     "producto": "Falda de juego con calza interior",
+     "canasta": true,
+     "precio": 16723,
+     "prendas": [
+      40,
+      0,
+      0
+     ],
+     "valor": [
+      668920,
+      0,
+      0
+     ]
+    },
+    {
+     "prenda": "Medias local",
+     "producto": "Medias de juego",
+     "canasta": false,
+     "precio": 7479,
+     "prendas": [
+      20,
+      0,
+      20
+     ],
+     "valor": [
+      149580,
+      0,
+      149580
+     ]
+    },
+    {
+     "prenda": "Medias visita",
+     "producto": "Medias de juego",
+     "canasta": false,
+     "precio": 7479,
+     "prendas": [
+      20,
+      0,
+      20
+     ],
+     "valor": [
+      149580,
+      0,
+      149580
+     ]
+    },
+    {
+     "prenda": "Polera de presentación M",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      20,
+      20,
+      20
+     ],
+     "valor": [
+      368060,
+      368060,
+      368060
+     ]
+    }
+   ]
+  },
+  {
+   "disciplina": "Rugby hombres",
+   "prendas": [
+    180,
+    30,
+    150
+   ],
+   "valor": [
+    2682340,
+    552090,
+    2235275
+   ],
+   "lineas": [
+    {
+     "prenda": "Camiseta juego local",
+     "producto": "Camiseta de juego rugby",
+     "canasta": true,
+     "precio": 20924,
+     "prendas": [
+      25,
+      0,
+      25
+     ],
+     "valor": [
+      523100,
+      0,
+      523100
+     ]
+    },
+    {
+     "prenda": "Camiseta juego visita",
+     "producto": "Camiseta de juego rugby",
+     "canasta": true,
+     "precio": 20924,
+     "prendas": [
+      25,
+      0,
+      25
+     ],
+     "valor": [
+      523100,
+      0,
+      523100
+     ]
+    },
+    {
+     "prenda": "Short de juego rugby H",
      "producto": "Short de juego rugby",
+     "canasta": true,
+     "precio": 14202,
      "prendas": [
-      100,
+      50,
       0,
-      50
+      25
      ],
      "valor": [
-      1420200,
+      710100,
       0,
-      710100
-     ],
-     "precio": [
-      14202,
-      14202
+      355050
      ]
     },
     {
-     "producto": "Short de juego tenis con bolsillos",
+     "prenda": "Medias local",
+     "producto": "Medias de juego",
+     "canasta": false,
+     "precio": 7479,
      "prendas": [
-      15,
+      25,
       0,
-      15
+      25
      ],
      "valor": [
-      213030,
+      186975,
       0,
-      213030
-     ],
-     "precio": [
-      14202,
-      14202
+      186975
      ]
     },
     {
-     "producto": "Short de juego vóleibol playa",
+     "prenda": "Medias visita",
+     "producto": "Medias de juego",
+     "canasta": false,
+     "precio": 7479,
+     "prendas": [
+      25,
+      0,
+      25
+     ],
+     "valor": [
+      186975,
+      0,
+      186975
+     ]
+    },
+    {
+     "prenda": "Polera de presentación H",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      30,
+      30,
+      25
+     ],
+     "valor": [
+      552090,
+      552090,
+      460075
+     ]
+    }
+   ]
+  },
+  {
+   "disciplina": "Rugby mujeres",
+   "prendas": [
+    180,
+    30,
+    150
+   ],
+   "valor": [
+    2682340,
+    552090,
+    2235275
+   ],
+   "lineas": [
+    {
+     "prenda": "Camiseta juego local",
+     "producto": "Camiseta de juego rugby",
+     "canasta": true,
+     "precio": 20924,
+     "prendas": [
+      25,
+      0,
+      25
+     ],
+     "valor": [
+      523100,
+      0,
+      523100
+     ]
+    },
+    {
+     "prenda": "Camiseta juego visita",
+     "producto": "Camiseta de juego rugby",
+     "canasta": true,
+     "precio": 20924,
+     "prendas": [
+      25,
+      0,
+      25
+     ],
+     "valor": [
+      523100,
+      0,
+      523100
+     ]
+    },
+    {
+     "prenda": "Short de juego rugby M",
+     "producto": "Short de juego rugby",
+     "canasta": true,
+     "precio": 14202,
+     "prendas": [
+      50,
+      0,
+      25
+     ],
+     "valor": [
+      710100,
+      0,
+      355050
+     ]
+    },
+    {
+     "prenda": "Medias local",
+     "producto": "Medias de juego",
+     "canasta": false,
+     "precio": 7479,
+     "prendas": [
+      25,
+      0,
+      25
+     ],
+     "valor": [
+      186975,
+      0,
+      186975
+     ]
+    },
+    {
+     "prenda": "Medias visita",
+     "producto": "Medias de juego",
+     "canasta": false,
+     "precio": 7479,
+     "prendas": [
+      25,
+      0,
+      25
+     ],
+     "valor": [
+      186975,
+      0,
+      186975
+     ]
+    },
+    {
+     "prenda": "Polera de presentación M",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      30,
+      30,
+      25
+     ],
+     "valor": [
+      552090,
+      552090,
+      460075
+     ]
+    }
+   ]
+  },
+  {
+   "disciplina": "Tenis de mesa hombres",
+   "prendas": [
+    50,
+    10,
+    50
+   ],
+   "valor": [
+    600840,
+    184030,
+    600840
+   ],
+   "lineas": [
+    {
+     "prenda": "Camiseta juego visita TMH",
+     "producto": "Polera de competencia tenis y tenis de mesa",
+     "canasta": true,
+     "precio": 14202,
+     "prendas": [
+      10,
+      0,
+      10
+     ],
+     "valor": [
+      142020,
+      0,
+      142020
+     ]
+    },
+    {
+     "prenda": "Short de juego",
+     "producto": "Short de juego",
+     "canasta": true,
+     "precio": 12521,
      "prendas": [
       10,
       0,
@@ -743,112 +1035,76 @@
       125210,
       0,
       125210
-     ],
-     "precio": [
-      12521,
-      12521
-     ]
-    }
-   ]
-  },
-  {
-   "lote": "Polera de entrenamiento",
-   "prendas": [
-    600,
-    300,
-    300
-   ],
-   "valor": [
-    8521200,
-    4260600,
-    4260600
-   ],
-   "productos": [
-    {
-     "producto": "Polera de entrenamiento",
-     "prendas": [
-      600,
-      300,
-      300
-     ],
-     "valor": [
-      8521200,
-      4260600,
-      4260600
-     ],
-     "precio": [
-      14202,
-      14202
-     ]
-    }
-   ]
-  },
-  {
-   "lote": "Prendas especiales por disciplina",
-   "prendas": [
-    455,
-    288,
-    167
-   ],
-   "valor": [
-    6727340,
-    4150616,
-    2526284
-   ],
-   "productos": [
-    {
-     "producto": "Calza de competencia",
-     "prendas": [
-      180,
-      120,
-      60
-     ],
-     "valor": [
-      2573160,
-      1704240,
-      868920
-     ],
-     "precio": [
-      14202,
-      15042
      ]
     },
     {
-     "producto": "Calzón de juego vóleibol playa",
+     "prenda": "Polera de presentación H",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      10,
+      10,
+      10
+     ],
+     "valor": [
+      184030,
+      184030,
+      184030
+     ]
+    },
+    {
+     "prenda": "Calcetas de juego cortas",
+     "producto": "Calcetas cortas de juego",
+     "canasta": false,
+     "precio": 7479,
+     "prendas": [
+      20,
+      0,
+      20
+     ],
+     "valor": [
+      149580,
+      0,
+      149580
+     ]
+    }
+   ]
+  },
+  {
+   "disciplina": "Tenis de mesa mujeres",
+   "prendas": [
+    50,
+    10,
+    50
+   ],
+   "valor": [
+    768910,
+    184030,
+    768910
+   ],
+   "lineas": [
+    {
+     "prenda": "Camiseta juego visita TMM",
+     "producto": "Polera de competencia tenis y tenis de mesa",
+     "canasta": true,
+     "precio": 14202,
      "prendas": [
       10,
       0,
       10
      ],
      "valor": [
-      133610,
+      142020,
       0,
-      133610
-     ],
-     "precio": [
-      13361,
-      13361
+      142020
      ]
     },
     {
-     "producto": "Camiseta de juego balonmano reforzada",
-     "prendas": [
-      80,
-      80,
-      40
-     ],
-     "valor": [
-      1203360,
-      1203360,
-      618480
-     ],
-     "precio": [
-      14202,
-      15882
-     ]
-    },
-    {
+     "prenda": "Falda de juego",
      "producto": "Falda de juego",
+     "canasta": true,
+     "precio": 15882,
      "prendas": [
       10,
       0,
@@ -858,218 +1114,2619 @@
       158820,
       0,
       158820
-     ],
-     "precio": [
-      15882,
-      15882
      ]
     },
     {
-     "producto": "Falda de juego con calza interior",
+     "prenda": "Polera de presentación M",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
      "prendas": [
-      55,
+      10,
+      10,
+      10
+     ],
+     "valor": [
+      184030,
+      184030,
+      184030
+     ]
+    },
+    {
+     "prenda": "Calcetas de juego cortas",
+     "producto": "Calcetas cortas de juego",
+     "canasta": false,
+     "precio": 14202,
+     "prendas": [
+      20,
       0,
-      15
+      20
      ],
      "valor": [
-      907150,
+      284040,
       0,
-      238230
-     ],
-     "precio": [
-      15882,
-      16723
-     ]
-    },
-    {
-     "producto": "Pantalón largo de arquero",
-     "prendas": [
-      32,
-      16,
-      16
-     ],
-     "valor": [
-      508224,
-      254112,
-      254112
-     ],
-     "precio": [
-      15882,
-      15882
-     ]
-    },
-    {
-     "producto": "Polera de algodón escalada",
-     "prendas": [
-      40,
-      40,
-      0
-     ],
-     "valor": [
-      500840,
-      500840,
-      0
-     ],
-     "precio": [
-      12521,
-      12521
-     ]
-    },
-    {
-     "producto": "Polera de arquero manga larga",
-     "prendas": [
-      48,
-      32,
-      16
-     ],
-     "valor": [
-      742176,
-      488064,
-      254112
-     ],
-     "precio": [
-      14202,
-      15882
+      284040
      ]
     }
    ]
   },
   {
-   "lote": "Fuera de la canasta del Anexo 5",
+   "disciplina": "Gimnasia artística hombres",
    "prendas": [
-    3402,
-    2626,
-    3196
+    20,
+    20,
+    20
    ],
    "valor": [
-    63199850,
-    50001154,
-    54894436
+    368060,
+    368060,
+    368060
    ],
-   "productos": [
+   "lineas": [
     {
-     "producto": "Bolso deportivo",
+     "prenda": "Polera de presentación H",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
      "prendas": [
-      600,
-      600,
-      600
-     ],
-     "valor": [
-      11546400,
-      11546400,
-      11546400
-     ],
-     "precio": [
-      19244,
-      19244
-     ]
-    },
-    {
-     "producto": "Calcetas cortas de juego",
-     "prendas": [
-      340,
-      40,
-      340
-     ],
-     "valor": [
-      2677320,
-      299160,
-      2677320
-     ],
-     "precio": [
-      7479,
-      14202
-     ]
-    },
-    {
-     "producto": "Medias de juego",
-     "prendas": [
-      352,
-      116,
-      336
-     ],
-     "valor": [
-      2666220,
-      867564,
-      2546556
-     ],
-     "precio": [
-      7479,
-      15882
-     ]
-    },
-    {
-     "producto": "Mochila",
-     "prendas": [
-      600,
-      600,
-      600
-     ],
-     "valor": [
-      13059000,
-      13059000,
-      13059000
-     ],
-     "precio": [
-      21765,
-      21765
-     ]
-    },
-    {
-     "producto": "Parka de presentación",
-     "prendas": [
-      200,
+      20,
       20,
       20
      ],
      "valor": [
-      8890800,
-      889080,
-      889080
-     ],
-     "precio": [
-      44454,
-      44454
-     ]
-    },
-    {
-     "producto": "Polera de presentación piqué",
-     "prendas": [
-      1210,
-      1150,
-      1200
-     ],
-     "valor": [
-      22183610,
-      21163450,
-      21999580
-     ],
-     "precio": [
-      14202,
-      18403
-     ]
-    },
-    {
-     "producto": "Polerón canguro",
-     "prendas": [
-      100,
-      100,
-      100
-     ],
-     "valor": [
-      2176500,
-      2176500,
-      2176500
-     ],
-     "precio": [
-      21765,
-      21765
+      368060,
+      368060,
+      368060
      ]
     }
    ]
   },
   {
-   "lote": null,
+   "disciplina": "Gimnasia artística mujeres",
+   "prendas": [
+    20,
+    20,
+    20
+   ],
+   "valor": [
+    368060,
+    368060,
+    368060
+   ],
+   "lineas": [
+    {
+     "prenda": "Polera de presentación M",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      20,
+      20,
+      20
+     ],
+     "valor": [
+      368060,
+      368060,
+      368060
+     ]
+    }
+   ]
+  },
+  {
+   "disciplina": "Vóleibol playa hombres",
+   "prendas": [
+    30,
+    0,
+    30
+   ],
+   "valor": [
+    459660,
+    0,
+    459660
+   ],
+   "lineas": [
+    {
+     "prenda": "Camiseta juego local",
+     "producto": "Camiseta de juego vóleibol playa",
+     "canasta": true,
+     "precio": 15042,
+     "prendas": [
+      10,
+      0,
+      10
+     ],
+     "valor": [
+      150420,
+      0,
+      150420
+     ]
+    },
+    {
+     "prenda": "Short de juego",
+     "producto": "Short de juego vóleibol playa",
+     "canasta": true,
+     "precio": 12521,
+     "prendas": [
+      10,
+      0,
+      10
+     ],
+     "valor": [
+      125210,
+      0,
+      125210
+     ]
+    },
+    {
+     "prenda": "Polera de presentación H",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      10,
+      0,
+      10
+     ],
+     "valor": [
+      184030,
+      0,
+      184030
+     ]
+    }
+   ]
+  },
+  {
+   "disciplina": "Vóleibol playa mujeres",
+   "prendas": [
+    30,
+    0,
+    30
+   ],
+   "valor": [
+    468060,
+    0,
+    468060
+   ],
+   "lineas": [
+    {
+     "prenda": "Top de juego local",
+     "producto": "Camiseta de juego vóleibol playa",
+     "canasta": true,
+     "precio": 15042,
+     "prendas": [
+      10,
+      0,
+      10
+     ],
+     "valor": [
+      150420,
+      0,
+      150420
+     ]
+    },
+    {
+     "prenda": "Calzón juego local",
+     "producto": "Calzón de juego vóleibol playa",
+     "canasta": true,
+     "precio": 13361,
+     "prendas": [
+      10,
+      0,
+      10
+     ],
+     "valor": [
+      133610,
+      0,
+      133610
+     ]
+    },
+    {
+     "prenda": "Polera de presentación M",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      10,
+      0,
+      10
+     ],
+     "valor": [
+      184030,
+      0,
+      184030
+     ]
+    }
+   ]
+  },
+  {
+   "disciplina": "Atletismo hombres",
+   "prendas": [
+    150,
+    150,
+    50
+   ],
+   "valor": [
+    2382350,
+    2382350,
+    920150
+   ],
+   "lineas": [
+    {
+     "prenda": "Camiseta juego local atletismo H",
+     "producto": "Camiseta de competencia atletismo",
+     "canasta": true,
+     "precio": 15042,
+     "prendas": [
+      50,
+      50,
+      0
+     ],
+     "valor": [
+      752100,
+      752100,
+      0
+     ]
+    },
+    {
+     "prenda": "Calza local atletismo H",
+     "producto": "Calza de competencia",
+     "canasta": true,
+     "precio": 14202,
+     "prendas": [
+      50,
+      50,
+      0
+     ],
+     "valor": [
+      710100,
+      710100,
+      0
+     ]
+    },
+    {
+     "prenda": "Polera de presentación H",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      50,
+      50,
+      50
+     ],
+     "valor": [
+      920150,
+      920150,
+      920150
+     ]
+    }
+   ]
+  },
+  {
+   "disciplina": "Atletismo mujeres",
+   "prendas": [
+    150,
+    150,
+    50
+   ],
+   "valor": [
+    2382350,
+    2382350,
+    920150
+   ],
+   "lineas": [
+    {
+     "prenda": "Camiseta juego local atletismo M",
+     "producto": "Camiseta de competencia atletismo",
+     "canasta": true,
+     "precio": 15042,
+     "prendas": [
+      50,
+      50,
+      0
+     ],
+     "valor": [
+      752100,
+      752100,
+      0
+     ]
+    },
+    {
+     "prenda": "Calza local atletismo M",
+     "producto": "Calza de competencia",
+     "canasta": true,
+     "precio": 14202,
+     "prendas": [
+      50,
+      50,
+      0
+     ],
+     "valor": [
+      710100,
+      710100,
+      0
+     ]
+    },
+    {
+     "prenda": "Polera de presentación M",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      50,
+      50,
+      50
+     ],
+     "valor": [
+      920150,
+      920150,
+      920150
+     ]
+    }
+   ]
+  },
+  {
+   "disciplina": "Básquetbol hombres",
+   "prendas": [
+    140,
+    20,
+    140
+   ],
+   "valor": [
+    1836940,
+    368060,
+    1836940
+   ],
+   "lineas": [
+    {
+     "prenda": "Kit uniforme local H, polera",
+     "producto": "Camiseta de juego básquetbol",
+     "canasta": true,
+     "precio": 15882,
+     "prendas": [
+      20,
+      0,
+      20
+     ],
+     "valor": [
+      317640,
+      0,
+      317640
+     ]
+    },
+    {
+     "prenda": "Kit uniforme local H, short",
+     "producto": "Short de juego básquetbol",
+     "canasta": true,
+     "precio": 13361,
+     "prendas": [
+      20,
+      0,
+      20
+     ],
+     "valor": [
+      267220,
+      0,
+      267220
+     ]
+    },
+    {
+     "prenda": "Kit uniforme visita H, polera",
+     "producto": "Camiseta de juego básquetbol",
+     "canasta": true,
+     "precio": 15882,
+     "prendas": [
+      20,
+      0,
+      20
+     ],
+     "valor": [
+      317640,
+      0,
+      317640
+     ]
+    },
+    {
+     "prenda": "Kit uniforme visita H, short",
+     "producto": "Short de juego básquetbol",
+     "canasta": true,
+     "precio": 13361,
+     "prendas": [
+      20,
+      0,
+      20
+     ],
+     "valor": [
+      267220,
+      0,
+      267220
+     ]
+    },
+    {
+     "prenda": "Polera de presentación H",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      20,
+      20,
+      20
+     ],
+     "valor": [
+      368060,
+      368060,
+      368060
+     ]
+    },
+    {
+     "prenda": "Calcetas de juego cortas",
+     "producto": "Calcetas cortas de juego",
+     "canasta": false,
+     "precio": 7479,
+     "prendas": [
+      40,
+      0,
+      40
+     ],
+     "valor": [
+      299160,
+      0,
+      299160
+     ]
+    }
+   ]
+  },
+  {
+   "disciplina": "Básquetbol mujeres",
+   "prendas": [
+    140,
+    20,
+    140
+   ],
+   "valor": [
+    1836940,
+    368060,
+    1836940
+   ],
+   "lineas": [
+    {
+     "prenda": "Kit uniforme local M, polera",
+     "producto": "Camiseta de juego básquetbol",
+     "canasta": true,
+     "precio": 15882,
+     "prendas": [
+      20,
+      0,
+      20
+     ],
+     "valor": [
+      317640,
+      0,
+      317640
+     ]
+    },
+    {
+     "prenda": "Kit uniforme local M, short",
+     "producto": "Short de juego básquetbol",
+     "canasta": true,
+     "precio": 13361,
+     "prendas": [
+      20,
+      0,
+      20
+     ],
+     "valor": [
+      267220,
+      0,
+      267220
+     ]
+    },
+    {
+     "prenda": "Kit uniforme visita M, polera",
+     "producto": "Camiseta de juego básquetbol",
+     "canasta": true,
+     "precio": 15882,
+     "prendas": [
+      20,
+      0,
+      20
+     ],
+     "valor": [
+      317640,
+      0,
+      317640
+     ]
+    },
+    {
+     "prenda": "Kit uniforme visita M, short",
+     "producto": "Short de juego básquetbol",
+     "canasta": true,
+     "precio": 13361,
+     "prendas": [
+      20,
+      0,
+      20
+     ],
+     "valor": [
+      267220,
+      0,
+      267220
+     ]
+    },
+    {
+     "prenda": "Polera de presentación M",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      20,
+      20,
+      20
+     ],
+     "valor": [
+      368060,
+      368060,
+      368060
+     ]
+    },
+    {
+     "prenda": "Calcetas de juego cortas",
+     "producto": "Calcetas cortas de juego",
+     "canasta": false,
+     "precio": 7479,
+     "prendas": [
+      40,
+      0,
+      40
+     ],
+     "valor": [
+      299160,
+      0,
+      299160
+     ]
+    }
+   ]
+  },
+  {
+   "disciplina": "Básquetbol 3x3 mujeres",
+   "prendas": [
+    105,
+    15,
+    105
+   ],
+   "valor": [
+    1377705,
+    276045,
+    1377705
+   ],
+   "lineas": [
+    {
+     "prenda": "Kit uniforme local M, polera",
+     "producto": "Camiseta de juego básquetbol",
+     "canasta": true,
+     "precio": 15882,
+     "prendas": [
+      15,
+      0,
+      15
+     ],
+     "valor": [
+      238230,
+      0,
+      238230
+     ]
+    },
+    {
+     "prenda": "Kit uniforme local M, short",
+     "producto": "Short de juego básquetbol",
+     "canasta": true,
+     "precio": 13361,
+     "prendas": [
+      15,
+      0,
+      15
+     ],
+     "valor": [
+      200415,
+      0,
+      200415
+     ]
+    },
+    {
+     "prenda": "Kit uniforme visita M, polera",
+     "producto": "Camiseta de juego básquetbol",
+     "canasta": true,
+     "precio": 15882,
+     "prendas": [
+      15,
+      0,
+      15
+     ],
+     "valor": [
+      238230,
+      0,
+      238230
+     ]
+    },
+    {
+     "prenda": "Kit uniforme visita M, short",
+     "producto": "Short de juego básquetbol",
+     "canasta": true,
+     "precio": 13361,
+     "prendas": [
+      15,
+      0,
+      15
+     ],
+     "valor": [
+      200415,
+      0,
+      200415
+     ]
+    },
+    {
+     "prenda": "Polera de presentación M",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      15,
+      15,
+      15
+     ],
+     "valor": [
+      276045,
+      276045,
+      276045
+     ]
+    },
+    {
+     "prenda": "Calcetas de juego cortas",
+     "producto": "Calcetas cortas de juego",
+     "canasta": false,
+     "precio": 7479,
+     "prendas": [
+      30,
+      0,
+      30
+     ],
+     "valor": [
+      224370,
+      0,
+      224370
+     ]
+    }
+   ]
+  },
+  {
+   "disciplina": "Básquetbol 3x3 hombres",
+   "prendas": [
+    105,
+    15,
+    105
+   ],
+   "valor": [
+    1377705,
+    276045,
+    1377705
+   ],
+   "lineas": [
+    {
+     "prenda": "Kit uniforme local M, polera",
+     "producto": "Camiseta de juego básquetbol",
+     "canasta": true,
+     "precio": 15882,
+     "prendas": [
+      15,
+      0,
+      15
+     ],
+     "valor": [
+      238230,
+      0,
+      238230
+     ]
+    },
+    {
+     "prenda": "Kit uniforme local M, short",
+     "producto": "Short de juego básquetbol",
+     "canasta": true,
+     "precio": 13361,
+     "prendas": [
+      15,
+      0,
+      15
+     ],
+     "valor": [
+      200415,
+      0,
+      200415
+     ]
+    },
+    {
+     "prenda": "Kit uniforme visita M, polera",
+     "producto": "Camiseta de juego básquetbol",
+     "canasta": true,
+     "precio": 15882,
+     "prendas": [
+      15,
+      0,
+      15
+     ],
+     "valor": [
+      238230,
+      0,
+      238230
+     ]
+    },
+    {
+     "prenda": "Kit uniforme visita M, short",
+     "producto": "Short de juego básquetbol",
+     "canasta": true,
+     "precio": 13361,
+     "prendas": [
+      15,
+      0,
+      15
+     ],
+     "valor": [
+      200415,
+      0,
+      200415
+     ]
+    },
+    {
+     "prenda": "Polera de presentación H",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      15,
+      15,
+      15
+     ],
+     "valor": [
+      276045,
+      276045,
+      276045
+     ]
+    },
+    {
+     "prenda": "Calcetas de juego cortas",
+     "producto": "Calcetas cortas de juego",
+     "canasta": false,
+     "precio": 7479,
+     "prendas": [
+      30,
+      0,
+      30
+     ],
+     "valor": [
+      224370,
+      0,
+      224370
+     ]
+    }
+   ]
+  },
+  {
+   "disciplina": "Fútbol hombres",
+   "prendas": [
+    199,
+    199,
+    75
+   ],
+   "valor": [
+    2457231,
+    2457231,
+    834025
+   ],
+   "lineas": [
+    {
+     "prenda": "Camiseta juego local fútbol H",
+     "producto": "Camiseta de juego sublimada",
+     "canasta": true,
+     "precio": 14202,
+     "prendas": [
+      25,
+      25,
+      0
+     ],
+     "valor": [
+      355050,
+      355050,
+      0
+     ]
+    },
+    {
+     "prenda": "Camiseta juego visita",
+     "producto": "Camiseta de juego sublimada",
+     "canasta": true,
+     "precio": 14202,
+     "prendas": [
+      25,
+      25,
+      0
+     ],
+     "valor": [
+      355050,
+      355050,
+      0
+     ]
+    },
+    {
+     "prenda": "Short de juego local H",
+     "producto": "Short de juego",
+     "canasta": true,
+     "precio": 12521,
+     "prendas": [
+      25,
+      25,
+      0
+     ],
+     "valor": [
+      313025,
+      313025,
+      0
+     ]
+    },
+    {
+     "prenda": "Short de juego visita H",
+     "producto": "Short de juego",
+     "canasta": true,
+     "precio": 12521,
+     "prendas": [
+      25,
+      25,
+      0
+     ],
+     "valor": [
+      313025,
+      313025,
+      0
+     ]
+    },
+    {
+     "prenda": "Medias local",
+     "producto": "Medias de juego",
+     "canasta": false,
+     "precio": 7479,
+     "prendas": [
+      25,
+      25,
+      25
+     ],
+     "valor": [
+      186975,
+      186975,
+      186975
+     ]
+    },
+    {
+     "prenda": "Medias visita",
+     "producto": "Medias de juego",
+     "canasta": false,
+     "precio": 7479,
+     "prendas": [
+      25,
+      25,
+      25
+     ],
+     "valor": [
+      186975,
+      186975,
+      186975
+     ]
+    },
+    {
+     "prenda": "Kit portero local, polera",
+     "producto": "Polera de arquero manga larga",
+     "canasta": true,
+     "precio": 15882,
+     "prendas": [
+      4,
+      4,
+      0
+     ],
+     "valor": [
+      63528,
+      63528,
+      0
+     ]
+    },
+    {
+     "prenda": "Kit portero local, short",
+     "producto": "Short de juego",
+     "canasta": true,
+     "precio": 12521,
+     "prendas": [
+      4,
+      4,
+      0
+     ],
+     "valor": [
+      50084,
+      50084,
+      0
+     ]
+    },
+    {
+     "prenda": "Kit portero local, medias",
+     "producto": "Medias de juego",
+     "canasta": false,
+     "precio": 7479,
+     "prendas": [
+      4,
+      4,
+      0
+     ],
+     "valor": [
+      29916,
+      29916,
+      0
+     ]
+    },
+    {
+     "prenda": "Kit portero visita, polera",
+     "producto": "Polera de arquero manga larga",
+     "canasta": true,
+     "precio": 15882,
+     "prendas": [
+      4,
+      4,
+      0
+     ],
+     "valor": [
+      63528,
+      63528,
+      0
+     ]
+    },
+    {
+     "prenda": "Kit portero visita, short",
+     "producto": "Short de juego",
+     "canasta": true,
+     "precio": 12521,
+     "prendas": [
+      4,
+      4,
+      0
+     ],
+     "valor": [
+      50084,
+      50084,
+      0
+     ]
+    },
+    {
+     "prenda": "Kit portero visita, medias",
+     "producto": "Medias de juego",
+     "canasta": false,
+     "precio": 7479,
+     "prendas": [
+      4,
+      4,
+      0
+     ],
+     "valor": [
+      29916,
+      29916,
+      0
+     ]
+    },
+    {
+     "prenda": "Polera de presentación H",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      25,
+      25,
+      25
+     ],
+     "valor": [
+      460075,
+      460075,
+      460075
+     ]
+    }
+   ]
+  },
+  {
+   "disciplina": "Fútbol mujeres",
+   "prendas": [
+    199,
+    199,
+    75
+   ],
+   "valor": [
+    2457231,
+    2457231,
+    834025
+   ],
+   "lineas": [
+    {
+     "prenda": "Camiseta juego local",
+     "producto": "Camiseta de juego sublimada",
+     "canasta": true,
+     "precio": 14202,
+     "prendas": [
+      25,
+      25,
+      0
+     ],
+     "valor": [
+      355050,
+      355050,
+      0
+     ]
+    },
+    {
+     "prenda": "Camiseta juego visita",
+     "producto": "Camiseta de juego sublimada",
+     "canasta": true,
+     "precio": 14202,
+     "prendas": [
+      25,
+      25,
+      0
+     ],
+     "valor": [
+      355050,
+      355050,
+      0
+     ]
+    },
+    {
+     "prenda": "Short de juego local",
+     "producto": "Short de juego",
+     "canasta": true,
+     "precio": 12521,
+     "prendas": [
+      25,
+      25,
+      0
+     ],
+     "valor": [
+      313025,
+      313025,
+      0
+     ]
+    },
+    {
+     "prenda": "Short de juego visita",
+     "producto": "Short de juego",
+     "canasta": true,
+     "precio": 12521,
+     "prendas": [
+      25,
+      25,
+      0
+     ],
+     "valor": [
+      313025,
+      313025,
+      0
+     ]
+    },
+    {
+     "prenda": "Medias local",
+     "producto": "Medias de juego",
+     "canasta": false,
+     "precio": 7479,
+     "prendas": [
+      25,
+      25,
+      25
+     ],
+     "valor": [
+      186975,
+      186975,
+      186975
+     ]
+    },
+    {
+     "prenda": "Medias visita",
+     "producto": "Medias de juego",
+     "canasta": false,
+     "precio": 7479,
+     "prendas": [
+      25,
+      25,
+      25
+     ],
+     "valor": [
+      186975,
+      186975,
+      186975
+     ]
+    },
+    {
+     "prenda": "Kit portero local, polera",
+     "producto": "Polera de arquero manga larga",
+     "canasta": true,
+     "precio": 15882,
+     "prendas": [
+      4,
+      4,
+      0
+     ],
+     "valor": [
+      63528,
+      63528,
+      0
+     ]
+    },
+    {
+     "prenda": "Kit portero local, short",
+     "producto": "Short de juego",
+     "canasta": true,
+     "precio": 12521,
+     "prendas": [
+      4,
+      4,
+      0
+     ],
+     "valor": [
+      50084,
+      50084,
+      0
+     ]
+    },
+    {
+     "prenda": "Kit portero local, medias",
+     "producto": "Medias de juego",
+     "canasta": false,
+     "precio": 7479,
+     "prendas": [
+      4,
+      4,
+      0
+     ],
+     "valor": [
+      29916,
+      29916,
+      0
+     ]
+    },
+    {
+     "prenda": "Kit portero visita, polera",
+     "producto": "Polera de arquero manga larga",
+     "canasta": true,
+     "precio": 15882,
+     "prendas": [
+      4,
+      4,
+      0
+     ],
+     "valor": [
+      63528,
+      63528,
+      0
+     ]
+    },
+    {
+     "prenda": "Kit portero visita, short",
+     "producto": "Short de juego",
+     "canasta": true,
+     "precio": 12521,
+     "prendas": [
+      4,
+      4,
+      0
+     ],
+     "valor": [
+      50084,
+      50084,
+      0
+     ]
+    },
+    {
+     "prenda": "Kit portero visita, medias",
+     "producto": "Medias de juego",
+     "canasta": false,
+     "precio": 7479,
+     "prendas": [
+      4,
+      4,
+      0
+     ],
+     "valor": [
+      29916,
+      29916,
+      0
+     ]
+    },
+    {
+     "prenda": "Polera de presentación M",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      25,
+      25,
+      25
+     ],
+     "valor": [
+      460075,
+      460075,
+      460075
+     ]
+    }
+   ]
+  },
+  {
+   "disciplina": "Natación hombres",
+   "prendas": [
+    25,
+    25,
+    25
+   ],
+   "valor": [
+    460075,
+    460075,
+    460075
+   ],
+   "lineas": [
+    {
+     "prenda": "Polera de presentación H",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      25,
+      25,
+      25
+     ],
+     "valor": [
+      460075,
+      460075,
+      460075
+     ]
+    }
+   ]
+  },
+  {
+   "disciplina": "Natación mujeres",
+   "prendas": [
+    25,
+    25,
+    25
+   ],
+   "valor": [
+    460075,
+    460075,
+    460075
+   ],
+   "lineas": [
+    {
+     "prenda": "Polera de presentación M",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      25,
+      25,
+      25
+     ],
+     "valor": [
+      460075,
+      460075,
+      460075
+     ]
+    }
+   ]
+  },
+  {
+   "disciplina": "Tenis hombres",
+   "prendas": [
+    60,
+    10,
+    60
+   ],
+   "valor": [
+    772270,
+    184030,
+    772270
+   ],
+   "lineas": [
+    {
+     "prenda": "Camiseta juego local tenis H",
+     "producto": "Polera de competencia tenis y tenis de mesa",
+     "canasta": true,
+     "precio": 15042,
+     "prendas": [
+      15,
+      0,
+      15
+     ],
+     "valor": [
+      225630,
+      0,
+      225630
+     ]
+    },
+    {
+     "prenda": "Short de juego (con bolsillos)",
+     "producto": "Short de juego tenis con bolsillos",
+     "canasta": true,
+     "precio": 14202,
+     "prendas": [
+      15,
+      0,
+      15
+     ],
+     "valor": [
+      213030,
+      0,
+      213030
+     ]
+    },
+    {
+     "prenda": "Polera de presentación H",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      10,
+      10,
+      10
+     ],
+     "valor": [
+      184030,
+      184030,
+      184030
+     ]
+    },
+    {
+     "prenda": "Calcetas de juego cortas",
+     "producto": "Calcetas cortas de juego",
+     "canasta": false,
+     "precio": 7479,
+     "prendas": [
+      20,
+      0,
+      20
+     ],
+     "valor": [
+      149580,
+      0,
+      149580
+     ]
+    }
+   ]
+  },
+  {
+   "disciplina": "Tenis mujeres",
+   "prendas": [
+    60,
+    10,
+    60
+   ],
+   "valor": [
+    797470,
+    184030,
+    797470
+   ],
+   "lineas": [
+    {
+     "prenda": "Camiseta juego local tenis M",
+     "producto": "Polera de competencia tenis y tenis de mesa",
+     "canasta": true,
+     "precio": 15042,
+     "prendas": [
+      15,
+      0,
+      15
+     ],
+     "valor": [
+      225630,
+      0,
+      225630
+     ]
+    },
+    {
+     "prenda": "Falda de juego con calza",
+     "producto": "Falda de juego con calza interior",
+     "canasta": true,
+     "precio": 15882,
+     "prendas": [
+      15,
+      0,
+      15
+     ],
+     "valor": [
+      238230,
+      0,
+      238230
+     ]
+    },
+    {
+     "prenda": "Polera de presentación M",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      10,
+      10,
+      10
+     ],
+     "valor": [
+      184030,
+      184030,
+      184030
+     ]
+    },
+    {
+     "prenda": "Calcetas de juego cortas",
+     "producto": "Calcetas cortas de juego",
+     "canasta": false,
+     "precio": 7479,
+     "prendas": [
+      20,
+      0,
+      20
+     ],
+     "valor": [
+      149580,
+      0,
+      149580
+     ]
+    }
+   ]
+  },
+  {
+   "disciplina": "Fútbol sala hombres",
+   "prendas": [
+    164,
+    20,
+    164
+   ],
+   "valor": [
+    2083696,
+    368060,
+    2083696
+   ],
+   "lineas": [
+    {
+     "prenda": "Camiseta juego local",
+     "producto": "Camiseta de juego sublimada",
+     "canasta": true,
+     "precio": 14202,
+     "prendas": [
+      20,
+      0,
+      20
+     ],
+     "valor": [
+      284040,
+      0,
+      284040
+     ]
+    },
+    {
+     "prenda": "Camiseta juego visita",
+     "producto": "Camiseta de juego sublimada",
+     "canasta": true,
+     "precio": 14202,
+     "prendas": [
+      20,
+      0,
+      20
+     ],
+     "valor": [
+      284040,
+      0,
+      284040
+     ]
+    },
+    {
+     "prenda": "Short de juego local",
+     "producto": "Short de juego",
+     "canasta": true,
+     "precio": 12521,
+     "prendas": [
+      20,
+      0,
+      20
+     ],
+     "valor": [
+      250420,
+      0,
+      250420
+     ]
+    },
+    {
+     "prenda": "Short de juego visita",
+     "producto": "Short de juego",
+     "canasta": true,
+     "precio": 12521,
+     "prendas": [
+      20,
+      0,
+      20
+     ],
+     "valor": [
+      250420,
+      0,
+      250420
+     ]
+    },
+    {
+     "prenda": "Medias local",
+     "producto": "Medias de juego",
+     "canasta": false,
+     "precio": 7479,
+     "prendas": [
+      20,
+      0,
+      20
+     ],
+     "valor": [
+      149580,
+      0,
+      149580
+     ]
+    },
+    {
+     "prenda": "Medias visita",
+     "producto": "Medias de juego",
+     "canasta": false,
+     "precio": 7479,
+     "prendas": [
+      20,
+      0,
+      20
+     ],
+     "valor": [
+      149580,
+      0,
+      149580
+     ]
+    },
+    {
+     "prenda": "Kit portero local, polera",
+     "producto": "Polera de arquero manga larga",
+     "canasta": true,
+     "precio": 15882,
+     "prendas": [
+      4,
+      0,
+      4
+     ],
+     "valor": [
+      63528,
+      0,
+      63528
+     ]
+    },
+    {
+     "prenda": "Kit portero local, pantalón",
+     "producto": "Pantalón largo de arquero",
+     "canasta": true,
+     "precio": 15882,
+     "prendas": [
+      4,
+      0,
+      4
+     ],
+     "valor": [
+      63528,
+      0,
+      63528
+     ]
+    },
+    {
+     "prenda": "Kit portero local, medias",
+     "producto": "Medias de juego",
+     "canasta": false,
+     "precio": 15882,
+     "prendas": [
+      4,
+      0,
+      4
+     ],
+     "valor": [
+      63528,
+      0,
+      63528
+     ]
+    },
+    {
+     "prenda": "Kit portero visita, polera",
+     "producto": "Polera de arquero manga larga",
+     "canasta": true,
+     "precio": 15882,
+     "prendas": [
+      4,
+      0,
+      4
+     ],
+     "valor": [
+      63528,
+      0,
+      63528
+     ]
+    },
+    {
+     "prenda": "Kit portero visita, pantalón",
+     "producto": "Pantalón largo de arquero",
+     "canasta": true,
+     "precio": 15882,
+     "prendas": [
+      4,
+      0,
+      4
+     ],
+     "valor": [
+      63528,
+      0,
+      63528
+     ]
+    },
+    {
+     "prenda": "Kit portero visita, medias",
+     "producto": "Medias de juego",
+     "canasta": false,
+     "precio": 7479,
+     "prendas": [
+      4,
+      0,
+      4
+     ],
+     "valor": [
+      29916,
+      0,
+      29916
+     ]
+    },
+    {
+     "prenda": "Polera de presentación H",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      20,
+      20,
+      20
+     ],
+     "valor": [
+      368060,
+      368060,
+      368060
+     ]
+    }
+   ]
+  },
+  {
+   "disciplina": "Fútbol sala mujeres",
+   "prendas": [
+    164,
+    20,
+    164
+   ],
+   "valor": [
+    2050084,
+    368060,
+    2050084
+   ],
+   "lineas": [
+    {
+     "prenda": "Camiseta juego local",
+     "producto": "Camiseta de juego sublimada",
+     "canasta": true,
+     "precio": 14202,
+     "prendas": [
+      20,
+      0,
+      20
+     ],
+     "valor": [
+      284040,
+      0,
+      284040
+     ]
+    },
+    {
+     "prenda": "Camiseta juego visita futsal M",
+     "producto": "Camiseta de juego sublimada",
+     "canasta": true,
+     "precio": 14202,
+     "prendas": [
+      20,
+      0,
+      20
+     ],
+     "valor": [
+      284040,
+      0,
+      284040
+     ]
+    },
+    {
+     "prenda": "Short de juego local",
+     "producto": "Short de juego",
+     "canasta": true,
+     "precio": 12521,
+     "prendas": [
+      20,
+      0,
+      20
+     ],
+     "valor": [
+      250420,
+      0,
+      250420
+     ]
+    },
+    {
+     "prenda": "Short de juego visita M",
+     "producto": "Short de juego",
+     "canasta": true,
+     "precio": 12521,
+     "prendas": [
+      20,
+      0,
+      20
+     ],
+     "valor": [
+      250420,
+      0,
+      250420
+     ]
+    },
+    {
+     "prenda": "Medias local",
+     "producto": "Medias de juego",
+     "canasta": false,
+     "precio": 7479,
+     "prendas": [
+      20,
+      0,
+      20
+     ],
+     "valor": [
+      149580,
+      0,
+      149580
+     ]
+    },
+    {
+     "prenda": "Medias visita",
+     "producto": "Medias de juego",
+     "canasta": false,
+     "precio": 7479,
+     "prendas": [
+      20,
+      0,
+      20
+     ],
+     "valor": [
+      149580,
+      0,
+      149580
+     ]
+    },
+    {
+     "prenda": "Kit portero local, polera",
+     "producto": "Polera de arquero manga larga",
+     "canasta": true,
+     "precio": 15882,
+     "prendas": [
+      4,
+      0,
+      4
+     ],
+     "valor": [
+      63528,
+      0,
+      63528
+     ]
+    },
+    {
+     "prenda": "Kit portero local, pantalón",
+     "producto": "Pantalón largo de arquero",
+     "canasta": true,
+     "precio": 15882,
+     "prendas": [
+      4,
+      0,
+      4
+     ],
+     "valor": [
+      63528,
+      0,
+      63528
+     ]
+    },
+    {
+     "prenda": "Kit portero local, medias",
+     "producto": "Medias de juego",
+     "canasta": false,
+     "precio": 7479,
+     "prendas": [
+      4,
+      0,
+      4
+     ],
+     "valor": [
+      29916,
+      0,
+      29916
+     ]
+    },
+    {
+     "prenda": "Kit portero visita, polera",
+     "producto": "Polera de arquero manga larga",
+     "canasta": true,
+     "precio": 15882,
+     "prendas": [
+      4,
+      0,
+      4
+     ],
+     "valor": [
+      63528,
+      0,
+      63528
+     ]
+    },
+    {
+     "prenda": "Kit portero visita, pantalón",
+     "producto": "Pantalón largo de arquero",
+     "canasta": true,
+     "precio": 15882,
+     "prendas": [
+      4,
+      0,
+      4
+     ],
+     "valor": [
+      63528,
+      0,
+      63528
+     ]
+    },
+    {
+     "prenda": "Kit portero visita, medias",
+     "producto": "Medias de juego",
+     "canasta": false,
+     "precio": 7479,
+     "prendas": [
+      4,
+      0,
+      4
+     ],
+     "valor": [
+      29916,
+      0,
+      29916
+     ]
+    },
+    {
+     "prenda": "Polera de presentación M",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      20,
+      20,
+      20
+     ],
+     "valor": [
+      368060,
+      368060,
+      368060
+     ]
+    }
+   ]
+  },
+  {
+   "disciplina": "Judo hombres",
+   "prendas": [
+    20,
+    20,
+    20
+   ],
+   "valor": [
+    368060,
+    368060,
+    368060
+   ],
+   "lineas": [
+    {
+     "prenda": "Polera de presentación H",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      20,
+      20,
+      20
+     ],
+     "valor": [
+      368060,
+      368060,
+      368060
+     ]
+    }
+   ]
+  },
+  {
+   "disciplina": "Judo mujeres",
+   "prendas": [
+    20,
+    20,
+    20
+   ],
+   "valor": [
+    368060,
+    368060,
+    368060
+   ],
+   "lineas": [
+    {
+     "prenda": "Polera de presentación M",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      20,
+      20,
+      20
+     ],
+     "valor": [
+      368060,
+      368060,
+      368060
+     ]
+    }
+   ]
+  },
+  {
+   "disciplina": "Karate hombres",
+   "prendas": [
+    20,
+    20,
+    20
+   ],
+   "valor": [
+    368060,
+    368060,
+    368060
+   ],
+   "lineas": [
+    {
+     "prenda": "Polera de presentación H",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      20,
+      20,
+      20
+     ],
+     "valor": [
+      368060,
+      368060,
+      368060
+     ]
+    }
+   ]
+  },
+  {
+   "disciplina": "Karate mujeres",
+   "prendas": [
+    20,
+    20,
+    20
+   ],
+   "valor": [
+    368060,
+    368060,
+    368060
+   ],
+   "lineas": [
+    {
+     "prenda": "Polera de presentación M",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      20,
+      20,
+      20
+     ],
+     "valor": [
+      368060,
+      368060,
+      368060
+     ]
+    }
+   ]
+  },
+  {
+   "disciplina": "Gimnasia rítmica mujeres",
+   "prendas": [
+    20,
+    20,
+    20
+   ],
+   "valor": [
+    368060,
+    368060,
+    368060
+   ],
+   "lineas": [
+    {
+     "prenda": "Polera de presentación M",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      20,
+      20,
+      20
+     ],
+     "valor": [
+      368060,
+      368060,
+      368060
+     ]
+    }
+   ]
+  },
+  {
+   "disciplina": "Vóleibol hombres",
+   "prendas": [
+    140,
+    20,
+    140
+   ],
+   "valor": [
+    1769740,
+    368060,
+    1769740
+   ],
+   "lineas": [
+    {
+     "prenda": "Camiseta juego local",
+     "producto": "Camiseta de juego sublimada",
+     "canasta": true,
+     "precio": 14202,
+     "prendas": [
+      20,
+      0,
+      20
+     ],
+     "valor": [
+      284040,
+      0,
+      284040
+     ]
+    },
+    {
+     "prenda": "Camiseta juego visita",
+     "producto": "Camiseta de juego sublimada",
+     "canasta": true,
+     "precio": 14202,
+     "prendas": [
+      20,
+      0,
+      20
+     ],
+     "valor": [
+      284040,
+      0,
+      284040
+     ]
+    },
+    {
+     "prenda": "Short de juego local",
+     "producto": "Short de juego",
+     "canasta": true,
+     "precio": 13361,
+     "prendas": [
+      20,
+      0,
+      20
+     ],
+     "valor": [
+      267220,
+      0,
+      267220
+     ]
+    },
+    {
+     "prenda": "Short de juego visita",
+     "producto": "Short de juego",
+     "canasta": true,
+     "precio": 13361,
+     "prendas": [
+      20,
+      0,
+      20
+     ],
+     "valor": [
+      267220,
+      0,
+      267220
+     ]
+    },
+    {
+     "prenda": "Polera de presentación H",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      20,
+      20,
+      20
+     ],
+     "valor": [
+      368060,
+      368060,
+      368060
+     ]
+    },
+    {
+     "prenda": "Calcetas de juego cortas",
+     "producto": "Calcetas cortas de juego",
+     "canasta": false,
+     "precio": 7479,
+     "prendas": [
+      40,
+      0,
+      40
+     ],
+     "valor": [
+      299160,
+      0,
+      299160
+     ]
+    }
+   ]
+  },
+  {
+   "disciplina": "Vóleibol mujeres",
+   "prendas": [
+    120,
+    20,
+    120
+   ],
+   "valor": [
+    1552940,
+    368060,
+    1552940
+   ],
+   "lineas": [
+    {
+     "prenda": "Camiseta juego local vóleibol M",
+     "producto": "Camiseta de juego sublimada",
+     "canasta": true,
+     "precio": 15042,
+     "prendas": [
+      20,
+      0,
+      20
+     ],
+     "valor": [
+      300840,
+      0,
+      300840
+     ]
+    },
+    {
+     "prenda": "Camiseta juego visita vóleibol M",
+     "producto": "Camiseta de juego sublimada",
+     "canasta": true,
+     "precio": 15042,
+     "prendas": [
+      20,
+      0,
+      20
+     ],
+     "valor": [
+      300840,
+      0,
+      300840
+     ]
+    },
+    {
+     "prenda": "Calza local vóleibol M",
+     "producto": "Calza de competencia",
+     "canasta": true,
+     "precio": 14202,
+     "prendas": [
+      20,
+      0,
+      20
+     ],
+     "valor": [
+      284040,
+      0,
+      284040
+     ]
+    },
+    {
+     "prenda": "Polera de presentación M",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      20,
+      20,
+      20
+     ],
+     "valor": [
+      368060,
+      368060,
+      368060
+     ]
+    },
+    {
+     "prenda": "Calcetas de juego cortas",
+     "producto": "Calcetas cortas de juego",
+     "canasta": false,
+     "precio": 7479,
+     "prendas": [
+      40,
+      0,
+      40
+     ],
+     "valor": [
+      299160,
+      0,
+      299160
+     ]
+    }
+   ]
+  },
+  {
+   "disciplina": "Escalada hombres",
+   "prendas": [
+    55,
+    55,
+    15
+   ],
+   "valor": [
+    776885,
+    776885,
+    276045
+   ],
+   "lineas": [
+    {
+     "prenda": "Polera algodón H",
+     "producto": "Polera de algodón escalada",
+     "canasta": true,
+     "precio": 12521,
+     "prendas": [
+      20,
+      20,
+      0
+     ],
+     "valor": [
+      250420,
+      250420,
+      0
+     ]
+    },
+    {
+     "prenda": "Short de juego local",
+     "producto": "Short de juego",
+     "canasta": true,
+     "precio": 12521,
+     "prendas": [
+      20,
+      20,
+      0
+     ],
+     "valor": [
+      250420,
+      250420,
+      0
+     ]
+    },
+    {
+     "prenda": "Polera de presentación H",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      15,
+      15,
+      15
+     ],
+     "valor": [
+      276045,
+      276045,
+      276045
+     ]
+    }
+   ]
+  },
+  {
+   "disciplina": "Escalada mujeres",
+   "prendas": [
+    55,
+    55,
+    15
+   ],
+   "valor": [
+    810505,
+    810505,
+    276045
+   ],
+   "lineas": [
+    {
+     "prenda": "Polera algodón M",
+     "producto": "Polera de algodón escalada",
+     "canasta": true,
+     "precio": 12521,
+     "prendas": [
+      20,
+      20,
+      0
+     ],
+     "valor": [
+      250420,
+      250420,
+      0
+     ]
+    },
+    {
+     "prenda": "Calza local M",
+     "producto": "Calza de competencia",
+     "canasta": true,
+     "precio": 14202,
+     "prendas": [
+      20,
+      20,
+      0
+     ],
+     "valor": [
+      284040,
+      284040,
+      0
+     ]
+    },
+    {
+     "prenda": "Polera de presentación M",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      15,
+      15,
+      15
+     ],
+     "valor": [
+      276045,
+      276045,
+      276045
+     ]
+    }
+   ]
+  },
+  {
+   "disciplina": "Halterofilia hombres",
+   "prendas": [
+    20,
+    20,
+    20
+   ],
+   "valor": [
+    368060,
+    368060,
+    368060
+   ],
+   "lineas": [
+    {
+     "prenda": "Polera de presentación H",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      20,
+      20,
+      20
+     ],
+     "valor": [
+      368060,
+      368060,
+      368060
+     ]
+    }
+   ]
+  },
+  {
+   "disciplina": "Halterofilia mujeres",
+   "prendas": [
+    20,
+    20,
+    20
+   ],
+   "valor": [
+    368060,
+    368060,
+    368060
+   ],
+   "lineas": [
+    {
+     "prenda": "Polera de presentación M",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      20,
+      20,
+      20
+     ],
+     "valor": [
+      368060,
+      368060,
+      368060
+     ]
+    }
+   ]
+  },
+  {
+   "disciplina": "Taekwondo hombres",
+   "prendas": [
+    20,
+    20,
+    20
+   ],
+   "valor": [
+    368060,
+    368060,
+    368060
+   ],
+   "lineas": [
+    {
+     "prenda": "Polera de presentación H",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      20,
+      20,
+      20
+     ],
+     "valor": [
+      368060,
+      368060,
+      368060
+     ]
+    }
+   ]
+  },
+  {
+   "disciplina": "Taekwondo mujeres",
+   "prendas": [
+    20,
+    20,
+    20
+   ],
+   "valor": [
+    368060,
+    368060,
+    368060
+   ],
+   "lineas": [
+    {
+     "prenda": "Polera de presentación M",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      20,
+      20,
+      20
+     ],
+     "valor": [
+      368060,
+      368060,
+      368060
+     ]
+    }
+   ]
+  },
+  {
+   "disciplina": "Esport mixto",
+   "prendas": [
+    20,
+    0,
+    20
+   ],
+   "valor": [
+    368060,
+    0,
+    368060
+   ],
+   "lineas": [
+    {
+     "prenda": "Polera de presentación H",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      10,
+      0,
+      10
+     ],
+     "valor": [
+      184030,
+      0,
+      184030
+     ]
+    },
+    {
+     "prenda": "Polera de presentación M",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      10,
+      0,
+      10
+     ],
+     "valor": [
+      184030,
+      0,
+      184030
+     ]
+    }
+   ]
+  },
+  {
+   "disciplina": "Grupos selectivos",
+   "prendas": [
+    150,
+    150,
+    150
+   ],
+   "valor": [
+    2760450,
+    2760450,
+    2760450
+   ],
+   "lineas": [
+    {
+     "prenda": "Polera de presentación H",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      75,
+      75,
+      75
+     ],
+     "valor": [
+      1380225,
+      1380225,
+      1380225
+     ]
+    },
+    {
+     "prenda": "Polera de presentación M",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      75,
+      75,
+      75
+     ],
+     "valor": [
+      1380225,
+      1380225,
+      1380225
+     ]
+    }
+   ]
+  },
+  {
+   "disciplina": "Selecciones no tradicionales",
    "prendas": [
     50,
     0,
@@ -1080,9 +3737,12 @@
     0,
     0
    ],
-   "productos": [
+   "lineas": [
     {
-     "producto": "Sin prenda indicada (Selecciones no tradicionales)",
+     "prenda": "(sin descripción)",
+     "producto": null,
+     "canasta": null,
+     "precio": null,
      "prendas": [
       50,
       0,
@@ -1092,8 +3752,197 @@
       0,
       0,
       0
+     ]
+    }
+   ]
+  },
+  {
+   "disciplina": "Selecciones (todas)",
+   "prendas": [
+    2400,
+    1700,
+    1600
+   ],
+   "valor": [
+    58286400,
+    37252600,
+    33059300
+   ],
+   "lineas": [
+    {
+     "prenda": "Buzo completo",
+     "producto": "Buzo institucional (chaqueta y pantalón)",
+     "canasta": true,
+     "precio": 41933,
+     "prendas": [
+      600,
+      200,
+      100
      ],
-     "precio": null
+     "valor": [
+      25159800,
+      8386600,
+      4193300
+     ]
+    },
+    {
+     "prenda": "Bolso deportivo",
+     "producto": "Bolso deportivo",
+     "canasta": false,
+     "precio": 19244,
+     "prendas": [
+      600,
+      600,
+      600
+     ],
+     "valor": [
+      11546400,
+      11546400,
+      11546400
+     ]
+    },
+    {
+     "prenda": "Mochila",
+     "producto": "Mochila",
+     "canasta": false,
+     "precio": 21765,
+     "prendas": [
+      600,
+      600,
+      600
+     ],
+     "valor": [
+      13059000,
+      13059000,
+      13059000
+     ]
+    },
+    {
+     "prenda": "Poleras de entrenamiento",
+     "producto": "Polera de entrenamiento",
+     "canasta": true,
+     "precio": 14202,
+     "prendas": [
+      600,
+      300,
+      300
+     ],
+     "valor": [
+      8521200,
+      4260600,
+      4260600
+     ]
+    }
+   ]
+  },
+  {
+   "disciplina": "Staff (profesores, entrenadores y funcionarios)",
+   "prendas": [
+    500,
+    320,
+    320
+   ],
+   "valor": [
+    14747900,
+    6746180,
+    6746180
+   ],
+   "lineas": [
+    {
+     "prenda": "Polera de presentación H",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      100,
+      100,
+      100
+     ],
+     "valor": [
+      1840300,
+      1840300,
+      1840300
+     ]
+    },
+    {
+     "prenda": "Polera de presentación M",
+     "producto": "Polera de presentación piqué",
+     "canasta": false,
+     "precio": 18403,
+     "prendas": [
+      100,
+      100,
+      100
+     ],
+     "valor": [
+      1840300,
+      1840300,
+      1840300
+     ]
+    },
+    {
+     "prenda": "Parka de presentación unisex",
+     "producto": "Parka de presentación",
+     "canasta": false,
+     "precio": 44454,
+     "prendas": [
+      100,
+      20,
+      20
+     ],
+     "valor": [
+      4445400,
+      889080,
+      889080
+     ]
+    },
+    {
+     "prenda": "Polerón modelo canguro unisex",
+     "producto": "Polerón canguro",
+     "canasta": false,
+     "precio": 21765,
+     "prendas": [
+      100,
+      100,
+      100
+     ],
+     "valor": [
+      2176500,
+      2176500,
+      2176500
+     ]
+    },
+    {
+     "prenda": "Parka de presentación hombre (adicionales)",
+     "producto": "Parka de presentación",
+     "canasta": false,
+     "precio": 44454,
+     "prendas": [
+      50,
+      0,
+      0
+     ],
+     "valor": [
+      2222700,
+      0,
+      0
+     ]
+    },
+    {
+     "prenda": "Parka de presentación mujer (adicionales)",
+     "producto": "Parka de presentación",
+     "canasta": false,
+     "precio": 44454,
+     "prendas": [
+      50,
+      0,
+      0
+     ],
+     "valor": [
+      2222700,
+      0,
+      0
+     ]
     }
    ]
   }
