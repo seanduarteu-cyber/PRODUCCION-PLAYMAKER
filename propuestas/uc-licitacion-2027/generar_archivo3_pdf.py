@@ -27,6 +27,8 @@ from generar_anexos_pdf import pesos as _pesos
 AQUI = Path(__file__).resolve().parent
 DATOS = AQUI / "presentacion" / "datos_presentacion.json"
 SALIDA = AQUI / "entrega" / "Playmaker_UC_Archivo3_Propuesta_Economica.pdf"
+SALIDA_A5 = AQUI / "entrega" / "anexos" / "Playmaker_UC_Anexo_5_Oferta_Economica.pdf"
+PIE_A5 = "Playmaker SpA. Anexo 5: Oferta económica, canje y patrocinio. Licitación UC 2027 a 2029"
 FECHA = "15 de diciembre de 2026"
 REP_LEGAL = "Silvia Emilia Urbina Sánchez"
 PIE = "Playmaker SpA. Archivo 3: Propuesta económica, canje y patrocinio. Licitación UC 2027 a 2029"
@@ -92,6 +94,18 @@ table.det tr.sub td { font-size: 7pt; }
 """
 
 
+CSS_A5_SUELTO = """
+.cab { margin-bottom: 4mm; }
+.a5 { line-height: 1.35; }
+.a5 h1 { font-size: 19pt; margin-bottom: 1.5mm; }
+.a5 .lead { font-size: 8.4pt; }
+.a5 h2 { margin: 3.5mm 0 1.6mm; }
+.a5 td { padding-top: 0.6mm; padding-bottom: 0.6mm; }
+.a5 th { padding-top: 1.4mm; padding-bottom: 1.4mm; }
+.a5 p { margin-bottom: 1.2mm; }
+.a5 .firma { margin-top: 5mm; }
+"""
+
 def leer_anexo5():
     """Textos y valores del Anexo 5 del Excel, buscados por la etiqueta de la columna B."""
     wb = openpyxl.load_workbook(EXCEL, data_only=True)
@@ -134,7 +148,8 @@ def firma():
 </div>"""
 
 
-def html(d, a5):
+def html(d, a5, solo_anexo5=False):
+    """Archivo 3 completo o, con solo_anexo5, el Anexo 5 suelto para firmar."""
     k, c = d["contrato"], d["canasta"]
     plazo = f"{d['plazoIni']} días hábiles"
     repos = f"{d['plazoRep']} días hábiles"
@@ -358,23 +373,32 @@ temporada está en la sección 3.{nota_sp}</p>
 {firma()}
 </section>"""
 
+    titulo = "Playmaker UC Archivo 3 Propuesta Económica"
     cuerpo = portada + anexo5 + descuentos + valorizacion + precios + cierre
+    if solo_anexo5:
+        titulo = "Playmaker UC Anexo 5 Oferta Económica"
+        cuerpo = (anexo5.replace('<section class="nueva a5">', '<section class="a5">', 1)
+                  .replace('<div class="eyebrow">1. Anexo 5</div>', '<div class="eyebrow">Anexo 5</div>', 1)
+                  .replace("(detalle en la sección 4)", "(detalle en el Archivo 3)", 1)
+                  .replace("Es la opción 2 de la sección 2:", "Es la opción 2 de la sección 2 del Archivo 3:", 1))
+    compacto = CSS_A5_SUELTO if solo_anexo5 else ""
     return f"""<!doctype html><html lang="es"><head><meta charset="utf-8">
-<title>Playmaker UC Archivo 3 Propuesta Económica</title>
-<style>{css()}{EXTRA_CSS}</style></head><body>{cabecera()}{cuerpo}</body></html>"""
+<title>{titulo}</title>
+<style>{css()}{EXTRA_CSS}{compacto}</style></head><body>{cabecera()}{cuerpo}</body></html>"""
 
 
 def main():
     subprocess.run([sys.executable, str(AQUI / "presentacion" / "exportar_datos.py")], check=True)
     d = json.loads(DATOS.read_text())
     a5 = leer_anexo5()
-    SALIDA.parent.mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory() as tmp:
-        h = Path(tmp) / "archivo3.html"
-        h.write_text(html(d, a5), encoding="utf-8")
-        subprocess.run(["node", "-e", NODE_CARTA, json.dumps({"html": str(h), "pdf": str(SALIDA), "pie": PIE})],
-                       check=True)
-    print(SALIDA.relative_to(AQUI))
+    for salida, pie, solo in [(SALIDA, PIE, False), (SALIDA_A5, PIE_A5, True)]:
+        salida.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory() as tmp:
+            h = Path(tmp) / "archivo3.html"
+            h.write_text(html(d, a5, solo), encoding="utf-8")
+            subprocess.run(["node", "-e", NODE_CARTA, json.dumps({"html": str(h), "pdf": str(salida), "pie": pie})],
+                           check=True)
+        print(salida.relative_to(AQUI))
 
 
 if __name__ == "__main__":
