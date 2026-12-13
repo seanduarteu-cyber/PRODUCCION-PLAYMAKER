@@ -30,7 +30,6 @@ SUELTOS = {  # Anexos que también salen en un PDF propio, para firmar por separ
     3: ("Playmaker_UC_Anexo_3_Integridad_y_Probidad.pdf", "Anexo 3: Conflictos de interés, integridad y probidad"),
     4: ("Playmaker_UC_Anexo_4_Experiencia_y_Capacidad.pdf", "Anexo 4: Experiencia comercial y capacidad operativa"),
 }
-COMPACTOS = {4}  # sueltos que necesitan espaciado menor para caber en una página con la firma
 PRIVADO = AQUI / "privado" / "archivo1.json"
 PIE = "Playmaker SpA. Archivo 1: Antecedentes administrativos y requisitos de participación. Licitación UC 2027 a 2029"
 
@@ -74,9 +73,9 @@ OFERENTE = {
                    "comercial en Chiloé 1240, Santiago, con el Gerente General como contacto directo.",
     # Anexo 4, capacidad operativa
     "capacidad": "6.000 prendas por mes",
-    "talleres": "Talleres propios de Playmaker SpA, con un equipo de aproximadamente 15 confeccionistas y una "
-                "diseñadora de vestuario, y más de 30 máquinas de costura.",
-    "bodega": P("dirección de la bodega en Santiago"),
+    "talleres": "Fábrica propia de Playmaker SpA en Chiloé 1240, Santiago, con un equipo de aproximadamente 15 "
+                "confeccionistas y una diseñadora de vestuario, y más de 30 máquinas de costura.",
+    "bodega": "Chiloé 1240, Santiago, en el mismo recinto de la fábrica",
     "importacion": "No aplica: fabricación en Chile, en talleres propios.",
 }
 REFERENCIAS = [cargar(r) for r in PRIV.get("referencias", [])] or [
@@ -98,9 +97,13 @@ CSS_A1 = """
 .a1 .docs td:nth-child(2) { width: 53%; color: var(--navy); font-weight: 600; }
 .a1 .docs td:last-child { color: var(--suave); font-weight: 400; }
 .blanco { white-space: normal; }
-.compacto td { padding-top: 1.2mm; padding-bottom: 1.2mm; }
-.compacto h2 { margin: 5mm 0 2mm; }
-.compacto .firma { margin-top: 9mm; }
+.compacto td { padding-top: 1mm; padding-bottom: 1mm; line-height: 1.36; }
+.compacto table.ref td { font-size: 7.6pt; }
+.compacto .kv td { font-size: 8pt; }
+.compacto .kv td:first-child { width: 33%; }
+.compacto p.intro { margin: 2mm 0 2mm; }
+.compacto h2 { margin: 4.5mm 0 1.8mm; }
+.compacto .firma { margin-top: 8mm; }
 """
 
 
@@ -113,9 +116,9 @@ def v(x):
     return e(x)
 
 
-def anexo(n, titulo, cuerpo):
+def anexo(n, titulo, cuerpo, clase=""):
     return f"""
-<section class="nueva a1">
+<section class="nueva a1{clase}">
 <div class="eyebrow">Anexo {n}</div>
 <h1>{e(titulo)}</h1>
 {cuerpo}
@@ -220,11 +223,11 @@ el suministro de indumentaria deportiva de sus selecciones por 36 meses.</p>
     contingencia = ("Reserva local de 15% de las cantidades del año para reponer en 10 días hábiles; reposición de "
                     "prendas rechazadas en 3 días hábiles, sin costo para la UC; confirmación de cada orden de compra "
                     "en 2 días hábiles; y aviso a la UC dentro de 48 horas ante caso fortuito o fuerza mayor.")
-    a4 = anexo(4, "Experiencia comercial y capacidad operativa", f"""
+    a4 = anexo(4, "Experiencia comercial y capacidad operativa", clase=" compacto", cuerpo=f"""
 <p class="intro">El oferente adjunta la acreditación de suministros de indumentaria deportiva comparables en los
 últimos 5 años:</p>
 <table class="ref">
-<colgroup><col style="width:20%"><col style="width:38%"><col style="width:16%"><col style="width:26%"></colgroup>
+<colgroup><col style="width:19%"><col style="width:37%"><col style="width:14%"><col style="width:30%"></colgroup>
 <thead><tr><th>Cliente o institución</th><th>Objeto del contrato y número de prendas</th><th>Período de
 ejecución</th><th>Contacto verificable (nombre, cargo, teléfono o correo)</th></tr></thead>
 {filas}</table>
@@ -233,7 +236,7 @@ ejecución</th><th>Contacto verificable (nombre, cargo, teléfono o correo)</th>
         ("Capacidad mensual de confección y personalización (prendas por mes)", v(o["capacidad"])),
         ("Talleres o fábricas de confección principales", v(o["talleres"])),
         ("Stock permanente o reserva local declarada (lugar de almacenamiento)",
-         "Reserva de 15% de las cantidades anuales de la UC, en bodega en Santiago: " + v(o["bodega"])),
+         "Reserva de 15% de las cantidades anuales de la UC, en bodega propia: " + v(o["bodega"]) + "."),
         ("Tiempos promedio de importación y tránsito (días hábiles)", v(o["importacion"])),
         ("Plan de contingencia ante quiebres de stock o emergencias logísticas", e(contingencia)),
     ])}""")
@@ -283,8 +286,7 @@ def main():
     orden = ["portada", 1, 2, 3, 4, "documentos"]
     a_pdf(documento("".join(s[k] for k in orden), "Playmaker UC Archivo 1 Antecedentes Administrativos"), SALIDA, PIE)
     for n, (nombre, titulo) in SUELTOS.items():
-        clase = "a1 compacto" if n in COMPACTOS else "a1"  # sin page-break inicial; el 4 más apretado, en 1 página
-        cuerpo = s[n].replace('<section class="nueva a1">', f'<section class="{clase}">', 1)
+        cuerpo = s[n].replace('<section class="nueva ', '<section class="', 1)  # sin salto de página inicial
         a_pdf(documento(cuerpo, "Playmaker UC " + titulo), ANEXOS / nombre,
               f"Playmaker SpA. {titulo}. Licitación UC 2027 a 2029")
     faltan = pendientes()
