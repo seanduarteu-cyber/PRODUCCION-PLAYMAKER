@@ -9,13 +9,15 @@ Stade Français, Los Leones y Colo-Colo:
   - RESUMEN: prendas y valor por año (neto, descuento incondicional, IVA y total), por lote del Anexo 5 y por
     disciplina, con los compromisos de la oferta. Vínculo GENERAR PDF PARA LA UC (macro): exporta todas las hojas
     menos las de uso interno (CONFIGURACIÓN, EVALUACIÓN, SIMULACIÓN NEGOCIO y COSTOS).
-  - CANASTA ANEXO 5: la tabla del Anexo 5 de las bases (seis lotes, cantidad referencial anual, precio unitario neto y
-    subtotal; total neto, IVA y total), los compromisos de plazo y stock, canje y patrocinio e incentivos. Las prendas
-    de la planilla que no calzan en ningún lote van aparte, para confirmarlas con la UC.
+  - CANASTA ANEXO 5: el Anexo 5 de las bases tal como lo piden (seis lotes con cantidad referencial anual, precio
+    unitario neto y subtotal; total neto, IVA y total; descuento, plazo, stock y reposición), el precio de la canasta
+    que se evalúa, las condiciones de la oferta (precio único sin importar el volumen, plazo por tamaño de la orden),
+    la propuesta opcional de patrocinio (royalty a la UC en crédito para el año siguiente) e incentivos. Al final, las
+    prendas de la planilla fuera de la canasta y el detalle de las prendas que forman cada lote.
   - PRECIOS: la única lista de precios, ordenada por deporte como la planilla de la UC (una fila por prenda; los kits
     se separan en sus prendas) y sin cantidades: producto Playmaker (lista desplegable) y su lote, precio neto XXS a
-    XXL (se ingresa a mano), tallas XXXL y XXXXL, reposición de bajo volumen y con IVA. Al final, el peto y la
-    camiseta de líbero, que piden las bases y no están en la planilla.
+    XXL (se ingresa a mano), tallas XXXL y XXXXL y con IVA. Precio único: no cambia con el volumen ni con el tamaño de
+    la orden. Al final, el peto y la camiseta de líbero, que piden las bases y no están en la planilla.
   - REQUERIMIENTO 2027-2029: la planilla de la UC línea por línea, con el producto y el precio de PRECIOS, su lote,
     cantidades por año y valor neto. Los kits se separan en sus prendas (polera y short, polera y pantalón).
   - EVALUACIÓN (uso interno): simulador del puntaje de la sección 8 de las bases contra un competidor supuesto, con la
@@ -170,6 +172,8 @@ def leer_previo():
                 col = c.font.color.rgb if c.font is not None and c.font.color is not None else None
                 if isinstance(col, str) and col[-6:] == "0000FF" and c.value is not None:
                     previo[(ws.title, c.coordinate)] = c.value
+                    if ws.title == HOJA_CONF and c.column == 3:  # CONFIGURACIÓN: por nombre del parámetro
+                        previo[("CONF", ws.cell(c.row, 2).value)] = c.value
     return previo
 
 
@@ -359,21 +363,26 @@ for clave_c, txt, v, fmt, uso in [
     ("iva", "IVA", 0.19, "0%", "Todas las hojas"),
     ("desc", "Descuento incondicional ofrecido sobre la canasta", 0.0, "0.0%",
      "Cuenta para el ranking (sección 9). CANASTA ANEXO 5, RESUMEN y EVALUACIÓN"),
-    ("plazo_ini", "Plazo de entrega inicial comprometido", 45, DIAS,
+    ("plazo_ini", "Plazo de entrega inicial comprometido (compra anual completa)", 45, DIAS,
      "Puntaje = 100 por el plazo más breve dividido por el ofertado (10%). Multa 0,5% diario por atraso"),
     ("stock", "Stock en reserva local acreditado (% de las cantidades anuales)", 0.15, "0%",
      "100 puntos con 15% o más y reposición en 10 días o menos (15%)"),
     ("plazo_rep", "Plazo de reposición garantizado", 10, DIAS, "Ver la fila anterior"),
     ("incentivo", "Incentivos a deportistas (% del costo anual de la canasta, en prendas garantizadas)", 0.01, "0.0%",
      "100 puntos con 1% o más; 50 si es menos; 0 si no hay (5%)"),
-    ("patrocinio", "Prendas aportadas a título de patrocinio al año (valor neto, opcional)", 0, PESOS,
-     "Sección 9: va aparte y no suma puntaje"),
-    ("PRECIOS POR TALLA Y REPOSICIÓN", None, None, None, None),
+    ("royalty", "Royalty a favor de la UC sobre sus compras netas del año (patrocinio, opcional)", 0.03, "0.0%",
+     "Crédito en las órdenes del año siguiente; el de 2029, en prendas antes del término. Sección 9: no suma puntaje"),
+    ("PLAZO DE ENTREGA POR TAMAÑO DE LA ORDEN", None, None, None, None),
+    ("tramo1", "Tramo 1: órdenes de hasta", 500, '#,##0" prendas"', "Órdenes más chicas, plazo menor. CANASTA ANEXO 5"),
+    ("dias1", "Tramo 1: plazo de entrega", 15, DIAS, None),
+    ("tramo2", "Tramo 2: órdenes de hasta", 1500, '#,##0" prendas"', None),
+    ("dias2", "Tramo 2: plazo de entrega", 25, DIAS, None),
+    ("tramo3", "Tramo 3: órdenes de hasta", 3000, '#,##0" prendas"', None),
+    ("dias3", "Tramo 3: plazo de entrega", 35, DIAS,
+     "Órdenes mayores, incluida la compra anual completa: el plazo de entrega inicial comprometido"),
+    ("PRECIOS POR TALLA", None, None, None, None),
     ("rec_talla", "Recargo tallas XXXL y XXXXL sobre el precio XXS a XXL", 0.10, "0%",
-     "Las bases piden precios por categoría y talla. PRECIOS"),
-    ("rec_bv", "Recargo de reposición de bajo volumen", 0.15, "0%", "Las bases piden tarifas de reposición de "
-                                                                     "bajo volumen. PRECIOS"),
-    ("umbral_bv", "Bajo volumen: órdenes de menos de (unidades por prenda)", 10, NUM, "PRECIOS"),
+     "Las bases piden precios por categoría y talla. PRECIOS. No hay recargo por volumen: precio único"),
     ("CONTRATO", None, None, None, None),
     ("garantia", "Garantía de fiel cumplimiento (% del valor neto del primer año)", 0.05, "0%",
      "Sección 11: boleta o póliza a primer requerimiento por 36 meses más 90 días"),
@@ -393,7 +402,7 @@ for clave_c, txt, v, fmt, uso in [
         subtitulo(cf, r, clave_c, "B", "D")
     else:
         celda(cf, f"B{r}", txt, alinear=izq)
-        entrada(cf, f"C{r}", v, fmt)
+        celda(cf, f"C{r}", PREVIO.get(("CONF", txt), v), f_input, fmt, r_input)
         celda(cf, f"D{r}", uso, f_nota, alinear=izq)
         CONF[clave_c] = f"{q(HOJA_CONF)}!$C${r}"
     r += 1
@@ -406,10 +415,9 @@ encabezado(pr, "LISTA DE PRECIOS UNITARIOS NETOS POR DEPORTE",
            "disciplina, categoría y talla, flete y seguro hasta Campus San Joaquín. Precios fijos los primeros 12 meses "
            "y luego reajuste anual por IPC.")
 for f, (txt, v, fmt) in enumerate([("Recargo tallas XXXL y XXXXL", f"={CONF['rec_talla']}", "0%"),
-                                   ("Recargo reposición de bajo volumen", f"={CONF['rec_bv']}", "0%"),
-                                   ("Bajo volumen: órdenes de menos de", f"={CONF['umbral_bv']}",
-                                    '0" unidades por prenda"'),
-                                   ("IVA", f"={CONF['iva']}", "0%")], start=4):
+                                   ("IVA", f"={CONF['iva']}", "0%"),
+                                   ("Precio único", "El mismo precio para cualquier cantidad: sin mínimo por orden ni "
+                                                    "recargo por reposición de bajo volumen", None)], start=4):
     celda(pr, f"C{f}", txt, f_tot, alinear=izq)
     celda(pr, f"D{f}", v, formato=fmt, alinear=izq)
 PR1 = PR0 + len(REQ) + len(EXTRAS) - 1
@@ -418,10 +426,9 @@ for f, (txt, v) in enumerate([("Líneas de la planilla de la UC", f"=MAX(B{PR0}:
                               ("Prendas sin precio", f"=COUNTBLANK(G{PR0}:G{PR1})")], start=4):
     celda(pr, f"F{f}", txt, f_tot, alinear=izq)
     celda(pr, f"G{f}", v, f_tot, NUM)
-cabecera(pr, 8, 2, ["N°", "DISCIPLINA", "PRENDA EN LA PLANILLA DE LA UC", "PRODUCTO PLAYMAKER", "LOTE DEL ANEXO 5",
-                    "PRECIO NETO TALLAS XXS A XXL", "PRECIO NETO TALLAS XXXL Y XXXXL",
-                    "PRECIO NETO REPOSICIÓN DE BAJO VOLUMEN", "PRECIO CON IVA TALLAS XXS A XXL", "OBSERVACIONES"],
-         alto=48)
+cabecera(pr, 8, 2, ["N°", "DISCIPLINA", "PRENDA EN LA PLANILLA DE LA UC", "PRODUCTO PLAYMAKER",
+                    "LOTE DE LA CANASTA (ANEXO 5)", "PRECIO NETO TALLAS XXS A XXL", "PRECIO NETO TALLAS XXXL Y XXXXL",
+                    "PRECIO CON IVA TALLAS XXS A XXL", "OBSERVACIONES"], alto=48)
 LISTA_PRODUCTOS = f"{q(HOJA_CO)}!$B${CO0}:$B${CO1}"
 TABLA_LOTE = f"{q(HOJA_CO)}!$B${CO0}:$C${CO1}"
 PRR = lambda col: f"{q(HOJA_PR)}!${col}${PR0}:${col}${PR1}"  # noqa: E731
@@ -435,9 +442,8 @@ def fila_precio(r, n, disciplina, prenda, producto, obs):
     celda(pr, f"F{r}", f'=IF(E{r}="","",IFERROR(VLOOKUP(E{r},{TABLA_LOTE},2,0),""))', alinear=izq)
     entrada(pr, f"G{r}", None, PESOS)
     celda(pr, f"H{r}", f'=IF(G{r}="","",ROUND(G{r}*(1+$D$4)/100,0)*100)', formato=PESOS)
-    celda(pr, f"I{r}", f'=IF(G{r}="","",ROUND(G{r}*(1+$D$5)/100,0)*100)', formato=PESOS)
-    celda(pr, f"J{r}", f'=IF(G{r}="","",ROUND(G{r}*(1+$D$7),0))', formato=PESOS)
-    entrada(pr, f"K{r}", obs, alinear=izq)
+    celda(pr, f"I{r}", f'=IF(G{r}="","",ROUND(G{r}*(1+$D$5),0))', formato=PESOS)
+    entrada(pr, f"J{r}", obs, alinear=izq)
 
 
 FILA_PR_REQ = []  # fila de PRECIOS de cada línea de REQUERIMIENTO (mismo orden)
@@ -459,8 +465,8 @@ pr.conditional_formatting.add(f"G{PR0}:G{PR1}", FormulaRule(formula=[f'ISBLANK($
 celda(pr, f"B{r + 1}", "Las prendas fuera de la canasta del Anexo 5 son las que pide la planilla de reposición de la UC "
                        "y no calzan en ninguno de sus seis lotes: su lote queda por confirmar con la UC.",
       f_nota, alinear=nota, borde=False)
-pr.auto_filter.ref = f"B8:K{PR1}"
-anchos(pr, "BCDEFGHIJK", (6, 26, 44, 36, 30, 14, 14, 15, 14, 44))
+pr.auto_filter.ref = f"B8:J{PR1}"
+anchos(pr, "BCDEFGHIJ", (6, 26, 44, 36, 30, 14, 14, 14, 44))
 pr.freeze_panes = f"E{PR0}"
 pr.print_title_rows = "8:8"
 
@@ -503,20 +509,37 @@ RQR = lambda col: f"{q(HOJA_RQ)}!${col}${RQ0}:${col}${RQ1}"  # noqa: E731
 
 # ---------------------------------------------------------------- CANASTA ANEXO 5
 encabezado(ca, "ANEXO 5: OFERTA ECONÓMICA, CANJE Y PATROCINIO",
-           "Canasta principal de evaluación, suministro ordinario. Cantidad referencial anual: compra inicial 2027 de la "
-           "planilla de reposición de la UC, mientras el Anexo 6 no fije las cantidades. Pesos chilenos.")
+           "Formato del Anexo 5 de las bases. Cantidad referencial anual: compra inicial 2027 de la planilla de reposición "
+           "de la UC, mientras el Anexo 6 no fije las cantidades. Precio unitario neto de cada lote: promedio ponderado de "
+           "los precios de sus prendas en la hoja PRECIOS, redondeado al peso (detalle al final). Pesos chilenos.")
+
+
+def fila_dato(r, txt, v, fmt=None, fuente=f_tot, texto_largo=False):
+    """Concepto en B (combinado hasta D) y valor en E; un texto largo va en C:E."""
+    celda(ca, f"B{r}", txt, alinear=izq)
+    if texto_largo:
+        celda(ca, f"C{r}", v, alinear=izq)
+        celda(ca, f"D{r}", None)
+        celda(ca, f"E{r}", None)
+        ca.merge_cells(f"C{r}:E{r}")
+    else:
+        celda(ca, f"C{r}", None)
+        celda(ca, f"D{r}", None)
+        ca.merge_cells(f"B{r}:D{r}")
+        celda(ca, f"E{r}", v, fuente, fmt)
+
+
 celda(ca, "B5", "1. CANASTA PRINCIPAL DE EVALUACIÓN, SUMINISTRO ORDINARIO", f_sec, alinear=nota, borde=False)
-cabecera(ca, 6, 2, ["LOTE / CATEGORÍA DE PRENDA", "CANTIDAD REFERENCIAL ANUAL", "PRECIO UNITARIO NETO (PROMEDIO)",
-                    "SUBTOTAL NETO"], alto=40)
+cabecera(ca, 6, 2, ["LOTE / CATEGORÍA DE PRENDA", "CANTIDAD REFERENCIAL ANUAL", "PRECIO UNITARIO NETO (CLP)",
+                    "SUBTOTAL NETO (CLP)"], alto=40)
 CA0 = 7
 r = CA0
-FILA_LOTE = {}
 for lote in LOTES:
-    FILA_LOTE[lote] = r
     celda(ca, f"B{r}", lote, alinear=izq)
     celda(ca, f"C{r}", f"=SUMIF({RQR('E')},B{r},{RQR('F')})", formato=NUM)
-    celda(ca, f"E{r}", f"=SUMIF({RQR('E')},B{r},{RQR('K')})", formato=PESOS)
-    celda(ca, f"D{r}", f"=IF(C{r}=0,IFERROR(AVERAGEIF({PRR('F')},B{r},{PRR('G')}),0),E{r}/C{r})", formato=PESOS)
+    celda(ca, f"D{r}", f"=IF(C{r}=0,ROUND(IFERROR(AVERAGEIF({PRR('F')},B{r},{PRR('G')}),0),0),"
+                       f"ROUND(SUMIF({RQR('E')},B{r},{RQR('K')})/C{r},0))", formato=PESOS)
+    celda(ca, f"E{r}", f"=C{r}*D{r}", formato=PESOS)
     r += 1
 CA1 = r - 1
 CA_TOT = r
@@ -525,32 +548,106 @@ celda(ca, f"C{r}", f"=SUM(C{CA0}:C{CA1})", f_tot, NUM, r_sub)
 celda(ca, f"D{r}", None, relleno=r_sub)
 celda(ca, f"E{r}", f"=SUM(E{CA0}:E{CA1})", f_tot, PESOS, r_sub)
 r += 1
-CA_DESC = r
-celda(ca, f"B{r}", "Descuento incondicional", alinear=izq)
-celda(ca, f"C{r}", None)
-celda(ca, f"D{r}", f"={CONF['desc']}", formato="0.0%")
-celda(ca, f"E{r}", f"=-ROUND(E{CA_TOT}*D{r},0)", formato=PESOS)
-r += 1
-CA_NETO = r
-celda(ca, f"B{r}", "TOTAL NETO CANASTA CON DESCUENTO (PRECIO QUE SE EVALÚA)", f_tot, relleno=r_sub, alinear=izq)
-celda(ca, f"C{r}", None, relleno=r_sub)
-celda(ca, f"D{r}", None, relleno=r_sub)
-celda(ca, f"E{r}", f"=E{CA_TOT}+E{CA_DESC}", f_tot, PESOS, r_sub)
-r += 1
 CA_IVA = r
 celda(ca, f"B{r}", "IVA", alinear=izq)
 celda(ca, f"C{r}", None)
 celda(ca, f"D{r}", f"={CONF['iva']}", formato="0%")
-celda(ca, f"E{r}", f"=ROUND(E{CA_NETO}*D{r},0)", formato=PESOS)
+celda(ca, f"E{r}", f"=ROUND(E{CA_TOT}*D{r},0)", formato=PESOS)
 r += 1
 CA_TOTAL = r
-celda(ca, f"B{r}", "TOTAL GENERAL CON IVA", f_gran, relleno=r_gran, alinear=izq)
+celda(ca, f"B{r}", "TOTAL GENERAL CON IVA (CLP)", f_gran, relleno=r_gran, alinear=izq)
 celda(ca, f"C{r}", None, relleno=r_gran)
 celda(ca, f"D{r}", None, relleno=r_gran)
-celda(ca, f"E{r}", f"=E{CA_NETO}+E{CA_IVA}", f_gran, PESOS, r_gran)
+celda(ca, f"E{r}", f"=E{CA_TOT}+E{CA_IVA}", f_gran, PESOS, r_gran)
 r += 2
-celda(ca, f"B{r}", "PRENDAS DE LA PLANILLA FUERA DE LA CANASTA DEL ANEXO 5 (LOTE POR CONFIRMAR CON LA UC)", f_sec,
+for txt, v, fmt in [("Descuento incondicional ofrecido (%)", f"={CONF['desc']}", "0.0%"),
+                    ("Plazo de entrega inicial comprometido (días hábiles)", f"={CONF['plazo_ini']}", DIAS),
+                    ("Porcentaje de stock en reserva local acreditado (%)", f"={CONF['stock']}", "0%"),
+                    ("Plazo de reposición garantizado (días hábiles)", f"={CONF['plazo_rep']}", DIAS)]:
+    fila_dato(r, txt, v, fmt)
+    r += 1
+r += 1
+celda(ca, f"B{r}", "PRECIO DE LA CANASTA QUE SE EVALÚA (30% DEL PUNTAJE)", f_sec, alinear=nota, borde=False)
+r += 1
+fila_dato(r, "Total neto canasta anual", f"=E{CA_TOT}", PESOS, f_norm)
+r += 1
+CA_DESC = r
+fila_dato(r, "Descuento incondicional", f"=-ROUND(E{CA_TOT}*{CONF['desc']},0)", PESOS, f_norm)
+r += 1
+CA_NETO = r
+celda(ca, f"B{r}", "PRECIO NETO DE LA CANASTA PARA LA EVALUACIÓN", f_gran, relleno=r_gran, alinear=izq)
+celda(ca, f"C{r}", None, relleno=r_gran)
+celda(ca, f"D{r}", None, relleno=r_gran)
+ca.merge_cells(f"B{r}:D{r}")
+celda(ca, f"E{r}", f"=E{CA_TOT}+E{CA_DESC}", f_gran, PESOS, r_gran)
+r += 1
+celda(ca, f"B{r}", "Las bases evalúan solo el precio neto de suministro ordinario y el descuento incondicional (sección 9): "
+                   "el royalty y los incentivos no cambian este precio.", f_nota, alinear=nota, borde=False)
+r += 2
+celda(ca, f"B{r}", "CONDICIONES DE LA OFERTA", f_sec, alinear=nota, borde=False)
+r += 1
+for txt, v, fmt, largo in [
+    ("Precio único por prenda", "Igual para cualquier volumen de compra y tamaño de orden: sin mínimo por orden y sin "
+                                "recargo por reposición de bajo volumen", None, True),
+    ("Recargo tallas XXXL y XXXXL sobre el precio XXS a XXL", f"={CONF['rec_talla']}", "0%", False),
+    ("Stock en reserva local: prendas, sobre la cantidad referencial anual de la canasta",
+     f"=ROUND(C{CA_TOT}*{CONF['stock']},0)", NUM, False),
+    ("Stock en reserva local: prendas, sobre la compra 2027 de toda la planilla de la UC",
+     f"=ROUND({q(HOJA_RQ)}!F{RQ_TOT}*{CONF['stock']},0)", NUM, False),
+    ("Reposición de prendas rechazadas", 3, DIAS, False),
+    ("Garantía técnica por prenda (desde la recepción conforme)", "12 meses", None, False),
+    ("Vigencia de la oferta (desde el cierre de recepción)", "90 días corridos", None, False),
+]:
+    fila_dato(r, txt, v, fmt, texto_largo=largo)
+    r += 1
+r += 1
+celda(ca, f"B{r}", "PLAZO DE ENTREGA SEGÚN EL TAMAÑO DE LA ORDEN DE COMPRA", f_sec, alinear=nota, borde=False)
+r += 1
+cabecera(ca, r, 2, ["TAMAÑO DE LA ORDEN", "", "", "PLAZO DE ENTREGA"], alto=24)
+ca.merge_cells(f"B{r}:D{r}")
+r += 1
+t1, t2, t3 = CONF["tramo1"], CONF["tramo2"], CONF["tramo3"]
+for txt, v in [(f'="Hasta "&FIXED({t1},0)&" prendas"', CONF["dias1"]),
+               (f'="De "&FIXED({t1}+1,0)&" a "&FIXED({t2},0)&" prendas"', CONF["dias2"]),
+               (f'="De "&FIXED({t2}+1,0)&" a "&FIXED({t3},0)&" prendas"', CONF["dias3"]),
+               (f'="Más de "&FIXED({t3},0)&" prendas, incluida la compra anual completa"', CONF["plazo_ini"])]:
+    fila_dato(r, txt, f"={v}", DIAS)
+    r += 1
+celda(ca, f"B{r}", "Días hábiles desde la orden de compra con diseño y muestra aprobados (visto bueno de la UC).",
+      f_nota, alinear=nota, borde=False)
+r += 2
+celda(ca, f"B{r}", "2. PROPUESTA OPCIONAL DE CANJE / PATROCINIO PUBLICITARIO (NO CUENTA PARA EL RANKING)", f_sec,
       alinear=nota, borde=False)
+r += 1
+CA_ROY = r + 2
+for txt, v, fmt, largo in [
+    ("Royalty a favor de la UC sobre sus compras netas del año (%)", f"={CONF['royalty']}", "0.0%", False),
+    ("Forma de pago del royalty", "Crédito en las órdenes de compra del año siguiente: el de 2027 en 2028 y el de 2028 "
+                                  "en 2029; el de 2029, en prendas antes del término del contrato", None, True),
+    ("Valor monetario de prendas aportadas a título de patrocinio anual (CLP), sobre la canasta",
+     f"=ROUND(E{CA_NETO}*{CONF['royalty']},0)", PESOS, False),
+    ("Precio total con esquema de patrocinio/canje publicitario (CLP neto)", f"=E{CA_NETO}-E{CA_ROY}", PESOS, False),
+    ("Contraprestaciones publicitarias solicitadas a la UC", "Por definir con la UC (requiere aprobación escrita)",
+     None, True),
+    ("Valor asignado a cada espacio o contraprestación solicitada", "Por definir", None, True),
+]:
+    fila_dato(r, txt, v, fmt, texto_largo=largo)
+    r += 1
+r += 1
+celda(ca, f"B{r}", "PROGRAMA DE INCENTIVOS A DEPORTISTAS DESTACADOS", f_sec, alinear=nota, borde=False)
+r += 1
+CA_INC = r
+fila_dato(r, "Porcentaje del costo anual de la canasta", f"={CONF['incentivo']}", "0.0%")
+r += 1
+fila_dato(r, "Valor anual garantizado en prendas para seleccionados (neto)", f"=ROUND(E{CA_NETO}*E{CA_INC},-3)", PESOS)
+r += 1
+fila_dato(r, "Detalle del programa", "Prendas garantizadas, sin condiciones, para seleccionados y campeones nacionales "
+                                     "que defina la Dirección de Deportes UC", texto_largo=True)
+r += 3
+
+# prendas de la planilla que no forman parte de la canasta
+celda(ca, f"B{r}", "PRENDAS DE LA PLANILLA QUE NO FORMAN PARTE DE LA CANASTA (NO SE EVALÚAN; LOTE POR CONFIRMAR CON LA UC)",
+      f_sec, alinear=nota, borde=False)
 r += 1
 cabecera(ca, r, 2, ["PRENDA", "CANTIDAD 2027", "PRECIO UNITARIO NETO (PROMEDIO)", "SUBTOTAL NETO"], alto=30)
 r += 1
@@ -567,65 +664,51 @@ CF1 = r - 1
 CA_FUERA = r
 fila_total(ca, r, "Total neto fuera de la canasta", "CE", CF0, CF1, col_fin="E", formatos={"C": NUM})
 r += 1
-CA_REQ = r
-celda(ca, f"B{r}", "TOTAL NETO REQUERIMIENTO 2027 (CANASTA Y OTRAS PRENDAS, SIN DESCUENTO)", f_tot, relleno=r_sub,
-      alinear=izq)
+celda(ca, f"B{r}", "TOTAL NETO COMPRA 2027 DE LA PLANILLA (CANASTA Y OTRAS PRENDAS, SIN DESCUENTO)", f_tot,
+      relleno=r_sub, alinear=izq)
 celda(ca, f"C{r}", f"=C{CA_TOT}+C{CA_FUERA}", f_tot, NUM, r_sub)
 celda(ca, f"D{r}", None, relleno=r_sub)
 celda(ca, f"E{r}", f"=E{CA_TOT}+E{CA_FUERA}", f_tot, PESOS, r_sub)
-r += 2
-celda(ca, f"B{r}", "COMPROMISOS DE LA OFERTA", f_sec, alinear=nota, borde=False)
+r += 3
+
+# detalle: prendas de la planilla que forman cada lote de la canasta
+celda(ca, f"B{r}", "DETALLE DE LA CANASTA: PRENDAS DE LA PLANILLA QUE FORMAN CADA LOTE", f_sec, alinear=nota, borde=False)
 r += 1
-COMPROMISOS = [
-    ("Descuento incondicional ofrecido", f"={CONF['desc']}", "0.0%"),
-    ("Plazo de entrega inicial comprometido (desde la orden de compra)", f"={CONF['plazo_ini']}", DIAS),
-    ("Porcentaje de stock en reserva local acreditado", f"={CONF['stock']}", "0%"),
-    ("Plazo de reposición garantizado", f"={CONF['plazo_rep']}", DIAS),
-    ("Reposición de prendas rechazadas", 3, DIAS),
-    ("Garantía técnica por prenda (desde la recepción conforme)", "12 meses", None),
-    ("Vigencia de la oferta (desde el cierre de recepción)", "90 días corridos", None),
-]
-for txt, v, fmt in COMPROMISOS:
-    celda(ca, f"B{r}", txt, alinear=izq)
-    celda(ca, f"C{r}", None)
-    celda(ca, f"D{r}", None)
-    ca.merge_cells(f"B{r}:D{r}")
-    celda(ca, f"E{r}", v, f_tot, fmt)
+cabecera(ca, r, 2, ["LOTE, DISCIPLINA Y PRENDA", "CANTIDAD 2027", "PRECIO UNITARIO NETO", "SUBTOTAL NETO"], alto=30)
+r += 1
+SUB_LOTES = []
+for lote in LOTES:
+    subtitulo(ca, r, lote.upper(), "B", "E")
     r += 1
-r += 1
-celda(ca, f"B{r}", "2. PROPUESTA OPCIONAL DE CANJE Y PATROCINIO (NO CUENTA PARA EL RANKING)", f_sec, alinear=nota,
-      borde=False)
-r += 1
-CA_PAT = r
-for txt, v, fmt in [
-    ("Valor monetario de prendas aportadas a título de patrocinio anual (neto)", f"={CONF['patrocinio']}", PESOS),
-    ("Precio total con esquema de patrocinio (neto, canasta con descuento menos el aporte)",
-     f"=MAX(0,E{CA_NETO}-E{CA_PAT})", PESOS),
-    ("Contraprestaciones publicitarias solicitadas a la UC", "Por definir con la UC (requiere aprobación escrita)", None),
-]:
-    celda(ca, f"B{r}", txt, alinear=izq)
-    celda(ca, f"C{r}", None)
-    celda(ca, f"D{r}", None)
-    ca.merge_cells(f"B{r}:D{r}")
-    celda(ca, f"E{r}", v, f_tot, fmt, alinear=centro if fmt else izq)
+    d0 = r
+    for k, (disciplina, prenda, clave, comp, _cant, _obs) in enumerate(REQ):
+        if clave is None or PRODUCTOS[clave][1] != lote:
+            continue
+        celda(ca, f"B{r}", f"{disciplina}: {prenda}" + (f" ({comp})" if comp else ""), alinear=izq)
+        celda(ca, f"C{r}", f"=N({q(HOJA_RQ)}!F{RQ0 + k})", formato=NUM)
+        celda(ca, f"D{r}", f"=N({q(HOJA_PR)}!G{FILA_PR_REQ[k]})", formato=PESOS)
+        celda(ca, f"E{r}", f"=C{r}*D{r}", formato=PESOS)
+        r += 1
+    if r == d0:  # lote sin prendas en la planilla (peto): solo su precio de la lista
+        celda(ca, f"B{r}", "Sin prendas en la planilla de la UC: precio de la lista de precios", f_nota, alinear=izq)
+        celda(ca, f"C{r}", 0, formato=NUM)
+        celda(ca, f"D{r}", f"=D{CA0 + LOTES.index(lote)}", formato=PESOS)
+        celda(ca, f"E{r}", 0, formato=PESOS)
+        r += 1
+    SUB_LOTES.append(r)
+    celda(ca, f"B{r}", f"Subtotal: precio unitario del lote = subtotal / cantidad", f_tot, relleno=r_sub, alinear=izq)
+    celda(ca, f"C{r}", f"=SUM(C{d0}:C{r - 1})", f_tot, NUM, r_sub)
+    celda(ca, f"D{r}", f"=IF(C{r}=0,D{r - 1},ROUND(E{r}/C{r},0))", f_tot, PESOS, r_sub)
+    celda(ca, f"E{r}", f"=SUM(E{d0}:E{r - 1})", f_tot, PESOS, r_sub)
     r += 1
-r += 1
-celda(ca, f"B{r}", "PROGRAMA DE INCENTIVOS A DEPORTISTAS DESTACADOS", f_sec, alinear=nota, borde=False)
-r += 1
-CA_INC = r
-for txt, v, fmt in [
-    ("Porcentaje del costo anual de la canasta", f"={CONF['incentivo']}", "0.0%"),
-    ("Valor anual garantizado en prendas para seleccionados (neto)", f"=ROUND(E{CA_NETO}*E{CA_INC},-3)", PESOS),
-]:
-    celda(ca, f"B{r}", txt, alinear=izq)
-    celda(ca, f"C{r}", None)
-    celda(ca, f"D{r}", None)
-    ca.merge_cells(f"B{r}:D{r}")
-    celda(ca, f"E{r}", v, f_tot, fmt)
-    r += 1
-celda(ca, f"B{r + 1}", "Prendas garantizadas, sin condiciones, para seleccionados y campeones nacionales que defina la "
-                       "Dirección de Deportes UC.", f_nota, alinear=nota, borde=False)
+celda(ca, f"B{r}", "Control: diferencia entre el detalle y la canasta (cero, o unos pesos por el redondeo del precio "
+                   "unitario; si es mayor, se cambió el producto de alguna prenda a otro lote)", f_nota, alinear=izq)
+celda(ca, f"C{r}", None)
+celda(ca, f"D{r}", None)
+ca.merge_cells(f"B{r}:D{r}")
+celda(ca, f"E{r}", "=" + "+".join(f"E{x}" for x in SUB_LOTES) + f"-E{CA_TOT}", f_tot, PESOS)
 anchos(ca, "BCDE", (70, 16, 18, 20))
+ca.freeze_panes = "B7"
 
 # ---------------------------------------------------------------- COSTOS (uso interno)
 encabezado(co, "COSTOS Y MARGEN POR PRENDA (USO INTERNO, NO VA EN EL PDF)",
@@ -726,6 +809,19 @@ fila_total(rs, r, "TOTAL", "CDEFGHI", L0, r - 1, col_fin="I", formatos={c: NUM f
 r += 2
 celda(rs, f"B{r}", "COMPROMISOS DE LA OFERTA", f_sec, alinear=nota, borde=False)
 r += 1
+COMPROMISOS = [
+    ("Descuento incondicional ofrecido", f"={CONF['desc']}", "0.0%"),
+    ("Plazo de entrega inicial comprometido (compra anual completa, desde la orden de compra)", f"={CONF['plazo_ini']}",
+     DIAS),
+    ("Porcentaje de stock en reserva local acreditado", f"={CONF['stock']}", "0%"),
+    ("Plazo de reposición garantizado", f"={CONF['plazo_rep']}", DIAS),
+    ("Precio único: igual para cualquier volumen y tamaño de orden, sin recargo por bajo volumen", "Sí", None),
+    ("Reposición de prendas rechazadas", 3, DIAS),
+    ("Garantía técnica por prenda (desde la recepción conforme)", "12 meses", None),
+    ("Vigencia de la oferta (desde el cierre de recepción)", "90 días corridos", None),
+    ("Royalty a la UC sobre sus compras netas del año, en crédito para el año siguiente (opcional)",
+     f"={CONF['royalty']}", "0.0%"),
+]
 for txt, v, fmt in COMPROMISOS + [
     ("Incentivos a deportistas: prendas garantizadas al año (% del costo anual de la canasta)",
      f"={CONF['incentivo']}", "0.0%"),
@@ -902,7 +998,7 @@ filas_sim = [
     ("mb_pct", "Margen bruto %", PCT),
     ("otros", "Otros costos (nombre y número, embalaje, flete)", PESOS),
     ("inc", "Incentivos a deportistas (a costo)", PESOS),
-    ("pat", "Patrocinio en prendas (a costo)", PESOS),
+    ("pat", "Royalty a la UC (crédito sobre las compras del año)", PESOS),
     ("gar", "Costo de la garantía de fiel cumplimiento", PESOS),
     ("stk", "Costo financiero del stock en reserva", PESOS),
     ("res", "RESULTADO DEL NEGOCIO", PESOS),
@@ -930,7 +1026,7 @@ for clave_s, txt, fmt in filas_sim:
             "mb_pct": f"=IF({col}{S['venta']}=0,0,{col}{S['mb']}/{col}{S['venta']})",
             "otros": f"=-{col}{S['venta']}*{C['otros']}",
             "inc": f"=-{col}{S['venta']}*{C['incentivo']}*{ratio}",
-            "pat": f"=-{C['patrocinio']}*{ratio}",
+            "pat": f"=-{col}{S['venta']}*{C['royalty']}",
             "gar": f"=-$C${S['venta']}*{C['garantia']}*{C['costo_gar']}*{1.25 if n == 2 else 1}",
             "stk": f"=-{col}{S['costo']}*{C['stock']}*{C['costo_stock']}",
             "res": f"={col}{S['mb']}+SUM({col}{S['otros']}:{col}{S['stk']})",
@@ -959,8 +1055,9 @@ for txt, v, fmt in [
     celda(sn, f"B{r}", txt, alinear=izq)
     celda(sn, f"C{r}", v, f_tot, fmt)
     r += 1
-celda(sn, f"B{r + 1}", "Incentivos y patrocinio se valorizan a costo con la relación costo/venta del año. La garantía "
-                       "cubre 36 meses más 90 días: el tercer año carga 15 meses.", f_nota, alinear=nota, borde=False)
+celda(sn, f"B{r + 1}", "Incentivos a costo, con la relación costo/venta del año. Royalty a valor de venta: se descuenta "
+                       "de las órdenes del año siguiente. La garantía cubre 36 meses más 90 días: el tercer año carga 15 "
+                       "meses.", f_nota, alinear=nota, borde=False)
 anchos(sn, "BCDEF", (70, 18, 18, 18, 18))
 
 # ---------------------------------------------------------------- formato general y macros
