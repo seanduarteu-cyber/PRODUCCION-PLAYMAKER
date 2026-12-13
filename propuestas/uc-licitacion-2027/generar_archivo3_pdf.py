@@ -79,6 +79,17 @@ EXTRA_CSS = """
 table.val td:first-child { width: 44%; }
 .a5 h2 { margin-top: 4mm; }
 .a5 td { padding-top: 0.95mm; padding-bottom: 0.95mm; }
+table.canasta td { font-size: 8pt; }
+table.canasta th { font-size: 6.2pt; letter-spacing: 0.5px; padding-left: 1.6mm; padding-right: 1.6mm; }
+table.canasta td.n { padding-left: 1.2mm; padding-right: 1.6mm; }
+.a5 { line-height: 1.35; }
+.a5 h1 { font-size: 19pt; margin-bottom: 1.5mm; }
+.a5 .lead { font-size: 8.4pt; }
+.a5 h2 { margin: 3.5mm 0 1.6mm; }
+.a5 td { padding-top: 0.6mm; padding-bottom: 0.6mm; }
+.a5 th { padding-top: 1.4mm; padding-bottom: 1.4mm; }
+.a5 p { margin-bottom: 1.2mm; }
+.a5 .firma { margin-top: 5mm; }
 .a5 th.n { white-space: normal; }
 .a5 .campos td:first-child { width: 50%; }
 .a5 .firma { margin-top: 6mm; }
@@ -96,14 +107,6 @@ table.det tr.sub td { font-size: 7pt; }
 
 CSS_A5_SUELTO = """
 .cab { margin-bottom: 4mm; }
-.a5 { line-height: 1.35; }
-.a5 h1 { font-size: 19pt; margin-bottom: 1.5mm; }
-.a5 .lead { font-size: 8.4pt; }
-.a5 h2 { margin: 3.5mm 0 1.6mm; }
-.a5 td { padding-top: 0.6mm; padding-bottom: 0.6mm; }
-.a5 th { padding-top: 1.4mm; padding-bottom: 1.4mm; }
-.a5 p { margin-bottom: 1.2mm; }
-.a5 .firma { margin-top: 5mm; }
 """
 
 def leer_anexo5():
@@ -192,13 +195,13 @@ para el suministro de indumentaria deportiva de sus selecciones por 36 meses. Pr
     filas = []
     for l in d["lotes"]:
         cant = num(l["cantidad"]) if l["cantidad"] else "Sin cantidad"
-        filas.append(f"<tr><td>{e(l['lote'])}</td><td class='n'>{cant}</td><td class='n'>{pesos(l['precio'])}</td>"
+        filas.append(f"<tr><td>{e(l['lote'])}</td><td class='n'>{cant}</td><td class='n'>{pesos(l['lista'])}</td>"
+                     f"<td class='n'>{pesos(-l['descuento'])}</td><td class='n'><b>{pesos(l['precio'])}</b></td>"
                      f"<td class='n'>{pesos(l['subtotal'])}</td></tr>")
-    filas.append(f"<tr class='sub'><td>Total neto canasta anual</td><td class='n'>{num(c['cantidad'])}</td><td></td>"
-                 f"<td class='n'>{pesos(c['neto'])}</td></tr>")
-    filas.append(f"<tr class='iva'><td>{pct(d['iva'])} IVA</td><td class='n'>-</td><td class='n'>-</td>"
-                 f"<td class='n'>{pesos(c['iva'])}</td></tr>")
-    filas.append(f"<tr class='tot'><td>Total general con IVA (CLP)</td><td class='n'>-</td><td class='n'>-</td>"
+    filas.append(f"<tr class='sub'><td>Total neto canasta anual</td><td class='n'>{num(c['cantidad'])}</td>"
+                 f"<td colspan='3'></td><td class='n'>{pesos(c['neto'])}</td></tr>")
+    filas.append(f"<tr class='iva'><td colspan='5'>{pct(d['iva'])} IVA</td><td class='n'>{pesos(c['iva'])}</td></tr>")
+    filas.append(f"<tr class='tot'><td colspan='5'>Total general con IVA (CLP)</td>"
                  f"<td class='n'>{pesos(c['total'])}</td></tr>")
     campos = [
         ("Descuento incondicional ofrecido (%)", e(a5["desc_texto"])),
@@ -219,13 +222,16 @@ para el suministro de indumentaria deportiva de sus selecciones por 36 meses. Pr
 <section class="nueva a5">
 <div class="eyebrow">1. Anexo 5</div>
 <h1>Oferta económica, canje y patrocinio</h1>
-<p class="lead">Precios netos en pesos chilenos, con el {p5} de descuento incondicional ya incluido. Cantidades:
-compra inicial 2027 de la planilla de la UC. Lotes con varias prendas: promedio ponderado (detalle en la sección 4).</p>
+<p class="lead">Pesos chilenos, valores netos. Cantidades: compra inicial 2027 de la planilla de la UC. Precio
+ofertado: precio de lista menos el {p5} de descuento incondicional. Lotes con varias prendas: promedio ponderado de
+sus precios de lista (detalle en la sección 4).</p>
 <h2>1. Canasta principal de evaluación, suministro ordinario</h2>
-<table class="canasta"><colgroup><col style="width:46%"><col style="width:18%"><col style="width:18%">
-<col style="width:18%"></colgroup>
+<table class="canasta"><colgroup><col style="width:36%"><col style="width:11%"><col style="width:12%">
+<col style="width:11%"><col style="width:14%"><col style="width:16%"></colgroup>
 <thead><tr><th>Lote / Categoría de prenda</th><th class="n">Cantidad referencial anual</th>
-<th class="n">Precio unitario neto (CLP)</th><th class="n">Subtotal neto (CLP)</th></tr></thead>
+<th class="n">Precio neto de lista (CLP)</th><th class="n">Descuento {p5} por unidad</th>
+<th class="n">Precio neto con {p5} de descuento</th><th class="n">Subtotal neto con {p5} de descuento</th></tr>
+</thead>
 <tbody>{''.join(filas)}</tbody></table>
 {kv(campos, 'kv campos')}
 <h2>2. Propuesta opcional de canje / patrocinio publicitario</h2>
@@ -379,7 +385,7 @@ temporada está en la sección 3.{nota_sp}</p>
         titulo = "Playmaker UC Anexo 5 Oferta Económica"
         cuerpo = (anexo5.replace('<section class="nueva a5">', '<section class="a5">', 1)
                   .replace('<div class="eyebrow">1. Anexo 5</div>', '<div class="eyebrow">Anexo 5</div>', 1)
-                  .replace("(detalle en la sección 4)", "(detalle en el Archivo 3)", 1)
+                  .replace("(detalle en la sección 4)", "(detalle en la sección 4 del Archivo 3)", 1)
                   .replace("Es la opción 2 de la sección 2:", "Es la opción 2 de la sección 2 del Archivo 3:", 1))
     compacto = CSS_A5_SUELTO if solo_anexo5 else ""
     return f"""<!doctype html><html lang="es"><head><meta charset="utf-8">

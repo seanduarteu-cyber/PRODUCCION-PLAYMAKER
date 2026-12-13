@@ -262,29 +262,19 @@ async function main() {
   {
     const s = nueva("CLARO", "Criterios", "CRITERIO 2 DE 6", "Precio de la canasta del Anexo 5");
     criterio(s, "precio");
-    const filas = D.lotes.map((l) => [l.lote, l.cantidad ? miles(l.cantidad) : "Sin cantidad", pesos(l.precio), pesos(l.subtotal)]);
-    filas.push([`Precio neto de la canasta, con ${pct(D.descIncond)} incluido`, miles(D.canasta.cantidad), "", pesos(D.canasta.neto)]);
-    filas.push([`IVA ${pct(D.iva)}`, "", "", pesos(D.canasta.iva)]);
-    filas.push(["Total con IVA", "", "", pesos(D.canasta.total)]);
-    const n = D.lotes.length;
-    tabla(s, ["Lote o categoría de prenda", "Cantidad referencial anual", "Precio unitario neto", "Subtotal neto"], filas,
-      ["left", "right", "right", "right"],
-      { x: MX, y: 1.85, w: 8.1, colW: [3.65, 1.55, 1.4, 1.5], rowH: [0.42, ...filas.map(() => 0.36)], fontSize: 12, objectName: "Canasta del Anexo 5" }, [n, n + 2]);
-    const nx = MX + 8.4, nw = W - MX - nx;
-    tarjeta(s, nx, 1.85, nw, 3.85, C.background2, "Notas de la canasta");
-    texto(s, [
-      { text: "Descuento fijo", options: { bold: true, color: C.text1, breakLine: true } },
-      { text: `${pct(D.descIncond)}, ya incluido en el precio de cada prenda de la canasta, en cualquier orden de compra. No suman royalty.`, options: { breakLine: true } },
-      { text: " ", options: { fontSize: 6, breakLine: true } },
-      { text: "Precio único", options: { bold: true, color: C.text1, breakLine: true } },
-      { text: "El mismo precio para cualquier volumen, tamaño de orden y talla, de XXS a XXXXL.", options: { breakLine: true } },
-      { text: " ", options: { fontSize: 6, breakLine: true } },
-      { text: "Precio por lote", options: { bold: true, color: C.text1, breakLine: true } },
-      { text: "En los lotes con varias prendas, promedio ponderado por cantidad. El precio de cada prenda va en el detalle por disciplina, al final.", options: { breakLine: true } },
-      { text: " ", options: { fontSize: 6, breakLine: true } },
-      { text: "Cantidades", options: { bold: true, color: C.text1, breakLine: true } },
-      { text: "Compra inicial 2027 de la planilla de reposición de la UC." },
-    ], { x: nx + 0.25, y: 2.0, w: nw - 0.5, h: 3.6, fontSize: 13, color: C.accent3 });
+    const filas = D.lotes.map((l) => [l.lote, l.cantidad ? miles(l.cantidad) : "Sin cantidad", pesos(l.lista),
+      "-" + pesos(l.descuento), pesos(l.precio), pesos(l.subtotal)]);
+    filas.push(["Total neto canasta anual", miles(D.canasta.cantidad), "", "", "", pesos(D.canasta.neto)]);
+    filas.push([`IVA ${pct(D.iva)}`, "", "", "", "", pesos(D.canasta.iva)]);
+    filas.push(["Total con IVA", "", "", "", "", pesos(D.canasta.total)]);
+    const n = D.lotes.length, p5 = pct(D.descIncond);
+    tabla(s, ["Lote o categoría de prenda", "Cantidad referencial anual", "Precio neto de lista", `Descuento ${p5} por unidad`,
+      `Precio neto con ${p5} de descuento`, `Subtotal neto con ${p5} de descuento`], filas,
+      ["left", "right", "right", "right", "right", "right"],
+      { x: MX, y: 1.8, w: CW, colW: [4.0, 1.5, 1.6, 1.45, 1.75, 1.833], rowH: [0.52, ...filas.map(() => 0.32)], fontSize: 12,
+        objectName: "Canasta del Anexo 5" }, [n, n + 2]);
+    texto(s, `Precio ofertado: precio de lista menos el ${p5} de descuento fijo, en cualquier orden de compra; estas prendas no suman royalty. Lotes con varias prendas: promedio ponderado de sus precios de lista. Precio único para cualquier volumen y talla. Cantidades: compra inicial 2027 de la planilla de la UC.`,
+      { x: MX, y: 5.22, w: CW, h: 0.55, fontSize: 11, italic: true, color: C.accent3 });
   }
 
   // ================================================================ 7. descuentos

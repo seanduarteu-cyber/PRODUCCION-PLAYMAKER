@@ -539,9 +539,10 @@ RQR = lambda col: f"{q(HOJA_RQ)}!${col}${RQ0}:${col}${RQ1}"  # noqa: E731
 # ---------------------------------------------------------------- CANASTA ANEXO 5
 encabezado(ca, "ANEXO 5: OFERTA ECONÓMICA, CANJE Y PATROCINIO",
            "Formato del Anexo 5 de las bases. Cantidad referencial anual: compra inicial 2027 de la planilla de reposición "
-           "de la UC, mientras el Anexo 6 no fije las cantidades. Precio unitario neto de cada lote: promedio ponderado de "
-           "los precios netos ofertados de sus prendas en la hoja PRECIOS, que ya incluyen el descuento incondicional, "
-           "redondeado al peso (detalle al final). Pesos chilenos.")
+           "de la UC, mientras el Anexo 6 no fije las cantidades. Precio de lista neto de cada lote (columna F): promedio "
+           "ponderado de los precios de lista sin IVA de sus prendas en la hoja PRECIOS, redondeado al peso. Precio "
+           "unitario neto ofertado (columna D): el de lista menos el descuento incondicional, redondeado al peso; la "
+           "columna G muestra el descuento por unidad. Pesos chilenos.")
 
 
 def fila_dato(r, txt, v, fmt=None, fuente=f_tot, texto_largo=False):
@@ -560,16 +561,24 @@ def fila_dato(r, txt, v, fmt=None, fuente=f_tot, texto_largo=False):
 
 
 celda(ca, "B5", "1. CANASTA PRINCIPAL DE EVALUACIÓN, SUMINISTRO ORDINARIO", f_sec, alinear=nota, borde=False)
-cabecera(ca, 6, 2, ["LOTE / CATEGORÍA DE PRENDA", "CANTIDAD REFERENCIAL ANUAL", "PRECIO UNITARIO NETO (CLP)",
-                    "SUBTOTAL NETO (CLP)"], alto=40)
+cabecera(ca, 6, 2, ["LOTE / CATEGORÍA DE PRENDA", "CANTIDAD REFERENCIAL ANUAL",
+                    "PRECIO UNITARIO NETO CON DESCUENTO INCONDICIONAL (CLP)", "SUBTOTAL NETO (CLP)",
+                    "PRECIO UNITARIO NETO DE LISTA, SIN DESCUENTO (CLP)", "DESCUENTO INCONDICIONAL POR UNIDAD (CLP)"],
+         alto=52)
+# precio de lista neto de cada línea de la planilla: PRECIOS!I (con IVA) sin IVA, en el mismo orden que REQUERIMIENTO
+PR_LISTA_REQ = f"{q(HOJA_PR)}!$I${PR0}:$I${PR0 + len(REQ) - 1}"
 CA0 = 7
 r = CA0
 for lote in LOTES:
     celda(ca, f"B{r}", lote, alinear=izq)
     celda(ca, f"C{r}", f"=SUMIF({RQR('E')},B{r},{RQR('F')})", formato=NUM)
-    celda(ca, f"D{r}", f"=IF(C{r}=0,ROUND(IFERROR(AVERAGEIF({PRR('F')},B{r},{PRR('G')}),0),0),"
-                       f"ROUND(SUMIF({RQR('E')},B{r},{RQR('K')})/C{r},0))", formato=PESOS)
+    celda(ca, f"D{r}", f"=ROUND(F{r}*(1-{CONF['desc_incond']}),0)", formato=PESOS)
     celda(ca, f"E{r}", f"=C{r}*D{r}", formato=PESOS)
+    celda(ca, f"F{r}", f"=IF(C{r}=0,ROUND(IFERROR(SUMPRODUCT(({PRR('F')}=B{r})*ROUND({PRR('I')}/(1+{CONF['iva']}),0))"
+                       f"/COUNTIFS({PRR('F')},B{r},{PRR('I')},\"<>\"),0),0),"
+                       f"ROUND(SUMPRODUCT(({RQR('E')}=B{r})*{RQR('F')}*ROUND({PR_LISTA_REQ}/(1+{CONF['iva']}),0))"
+                       f"/C{r},0))", formato=PESOS)
+    celda(ca, f"G{r}", f"=F{r}-D{r}", formato=PESOS)
     r += 1
 CA1 = r - 1
 CA_TOT = r
@@ -591,7 +600,8 @@ celda(ca, f"D{r}", None, relleno=r_gran)
 celda(ca, f"E{r}", f"=E{CA_TOT}+E{CA_IVA}", f_gran, PESOS, r_gran)
 r += 2
 fila_dato(r, "Descuento incondicional ofrecido (%)",
-          f'=FIXED({CONF["desc_incond"]}*100,0)&"%, ya incluido en los precios unitarios netos de la canasta"',
+          f'=FIXED({CONF["desc_incond"]}*100,0)&"%, ya aplicado en el precio unitario neto con descuento y en el '
+          f'total neto de la canasta"',
           texto_largo=True)
 r += 1
 for txt, v, fmt in [("Plazo de entrega inicial comprometido (días hábiles)", f"={CONF['plazo_ini']}", DIAS),
@@ -770,7 +780,7 @@ celda(ca, f"C{r}", None)
 celda(ca, f"D{r}", None)
 ca.merge_cells(f"B{r}:D{r}")
 celda(ca, f"E{r}", "=" + "+".join(f"E{x}" for x in SUB_LOTES) + f"-E{CA_TOT}", f_tot, PESOS)
-anchos(ca, "BCDE", (70, 16, 18, 20))
+anchos(ca, "BCDEFG", (70, 16, 18, 20, 18, 16))
 ca.freeze_panes = "B7"
 
 # ---------------------------------------------------------------- COSTOS (uso interno)

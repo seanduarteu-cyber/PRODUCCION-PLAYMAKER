@@ -45,7 +45,11 @@ def numero(v):
 r0 = fila(ca, "LOTE / CATEGORÍA DE PRENDA") + 1
 r_tot = fila(ca, "TOTAL NETO CANASTA ANUAL")
 lotes = [{"lote": ca.cell(r, 2).value, "cantidad": numero(ca.cell(r, 3).value),
-          "precio": numero(ca.cell(r, 4).value), "subtotal": numero(ca.cell(r, 5).value)} for r in range(r0, r_tot)]
+          "precio": numero(ca.cell(r, 4).value), "subtotal": numero(ca.cell(r, 5).value),
+          "lista": numero(ca.cell(r, 6).value), "descuento": numero(ca.cell(r, 7).value)} for r in range(r0, r_tot)]
+for l in lotes:  # el precio con descuento es el de lista menos el descuento por unidad
+    if l["lista"] - l["descuento"] != l["precio"]:
+        raise SystemExit(f"Lote {l['lote']}: lista {l['lista']} menos descuento {l['descuento']} no da {l['precio']}")
 
 # RESUMEN: valor del requerimiento por temporada (columnas C a F: 2027, 2028, 2029 y total 36 meses)
 r_rs = {k: fila(rs, t) for k, t in [("prendas", "Prendas (kits"), ("neto", "Valor neto"),

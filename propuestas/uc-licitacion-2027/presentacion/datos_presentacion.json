@@ -27,45 +27,57 @@
    "lote": "Buzo institucional (chaqueta y pantalón)",
    "cantidad": 600,
    "precio": 39836,
-   "subtotal": 23901600
+   "subtotal": 23901600,
+   "lista": 41933,
+   "descuento": 2097
   },
   {
    "lote": "Polera de competencia sublimada",
    "cantidad": 750,
-   "precio": 14929,
-   "subtotal": 11196750
+   "precio": 14928,
+   "subtotal": 11196000,
+   "lista": 15714,
+   "descuento": 786
   },
   {
    "lote": "Short de competencia",
    "cantidad": 611,
    "precio": 12431,
-   "subtotal": 7595341
+   "subtotal": 7595341,
+   "lista": 13085,
+   "descuento": 654
   },
   {
    "lote": "Polera de entrenamiento",
    "cantidad": 600,
    "precio": 13492,
-   "subtotal": 8095200
+   "subtotal": 8095200,
+   "lista": 14202,
+   "descuento": 710
   },
   {
    "lote": "Peto de entrenamiento",
    "cantidad": 0,
    "precio": 15088,
-   "subtotal": 0
+   "subtotal": 0,
+   "lista": 15882,
+   "descuento": 794
   },
   {
    "lote": "Prendas especiales por disciplina",
    "cantidad": 455,
    "precio": 14046,
-   "subtotal": 6390930
+   "subtotal": 6390930,
+   "lista": 14785,
+   "descuento": 739
   }
  ],
  "canasta": {
   "cantidad": 3016,
-  "neto": 57179821,
-  "iva": 10864166,
-  "total": 68043987,
-  "evaluado": 57179821,
+  "neto": 57179071,
+  "iva": 10864023,
+  "total": 68043094,
+  "evaluado": 57179071,
   "fuera2027": 63199850,
   "fueraOp1": 56879865,
   "fueraRoyalty": 4423990,
