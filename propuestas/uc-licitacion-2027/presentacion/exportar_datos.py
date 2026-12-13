@@ -47,10 +47,11 @@ r_tot = fila(ca, "TOTAL NETO CANASTA ANUAL")
 lotes = [{"lote": ca.cell(r, 2).value, "cantidad": numero(ca.cell(r, 3).value),
           "precio": numero(ca.cell(r, 4).value), "subtotal": numero(ca.cell(r, 5).value)} for r in range(r0, r_tot)]
 
-# RESUMEN: columna C = 2027
-r_rs = {k: fila(rs, t) for k, t in [("prendas", "Prendas (kits"), ("neto", "Valor neto"),
-                                     ("op1", "Opción 1, compra única"), ("op2", "Opción 2, compras en varias")]}
-pedido = {k: numero(rs.cell(r, 3).value) for k, r in r_rs.items()}
+# RESUMEN: valor del requerimiento por temporada (columnas C a F: 2027, 2028, 2029 y total 36 meses)
+r_rs = {k: fila(rs, t) for k, t in [("prendas", "Prendas (kits"), ("neto", "Valor neto"), ("iva", "IVA"),
+                                     ("total", "TOTAL CON IVA"), ("op1", "Opción 1, compra única"),
+                                     ("op2", "Opción 2, compras en varias")]}
+contrato = {k: [numero(rs.cell(r, c).value) for c in (3, 4, 5, 6)] for k, r in r_rs.items()}
 
 # PRECIOS: rango de precios por producto, en el orden de los lotes
 productos = {}
@@ -67,34 +68,36 @@ for p in precios:
     p["neto"] = [min(p["neto"]), max(p["neto"])]
     p["iva"] = [min(p["iva"]), max(p["iva"])]
 
-# REQUERIMIENTO: valorización del pedido 2027 completo, por prenda y por disciplina (columnas F y K)
+# REQUERIMIENTO: valorización de las tres temporadas por lote y prenda (cantidades F a H, valores K a M)
 rq = wb["REQUERIMIENTO 2027-2029"]
 r_rq = fila(rq, "TOTAL", desde=7)
-por_producto, por_disciplina = {}, {}
+por_lote = {}
 for r in range(7, r_rq):
-    disc, prod, lote, cant, precio, valor = (rq.cell(r, c).value for c in (2, 4, 5, 6, 10, 11))
-    cant, valor = cant or 0, valor or 0
-    if not cant:
+    disc, prod, lote = (rq.cell(r, c).value for c in (2, 4, 5))
+    cant = [rq.cell(r, c).value or 0 for c in (6, 7, 8)]
+    valor = [rq.cell(r, c).value or 0 for c in (11, 12, 13)]
+    precio = rq.cell(r, 10).value
+    if not any(cant):
         continue
-    p = por_producto.setdefault(prod or "", {"producto": prod or "Sin prenda indicada (por confirmar)",
-                                             "lote": lote, "prendas": 0, "valor": 0, "precio": []})
-    p["prendas"] += cant
-    p["valor"] += valor
+    l = por_lote.setdefault(lote, {"lote": lote, "prendas": [0, 0, 0], "valor": [0, 0, 0], "productos": {}})
+    nombre = prod or f"Sin prenda indicada ({disc})"
+    p = l["productos"].setdefault(nombre, {"producto": nombre, "prendas": [0, 0, 0], "valor": [0, 0, 0], "precio": []})
+    for i in range(3):
+        for x in (l, p):
+            x["prendas"][i] += cant[i]
+            x["valor"][i] += valor[i]
     if precio:
         p["precio"].append(precio)
-    d = por_disciplina.setdefault(disc, {"disciplina": disc, "prendas": 0, "valor": 0})
-    d["prendas"] += cant
-    d["valor"] += valor
-pedido_productos = sorted(por_producto.values(), key=lambda p: (
-    orden_lotes.index(p["lote"]) if p["lote"] in orden_lotes else (98 if p["lote"] else 99), p["producto"]))
-for p in pedido_productos:
-    p["precio"] = [min(p["precio"]), max(p["precio"])] if p["precio"] else None
-pedido_disciplinas = list(por_disciplina.values())  # en el orden de la planilla de la UC
-for lista in (pedido_productos, pedido_disciplinas):
-    if (sum(x["prendas"] for x in lista), sum(x["valor"] for x in lista)) != (pedido["prendas"], pedido["neto"]):
-        raise ValueError("El detalle del pedido 2027 no cuadra con el RESUMEN")
-pedido["iva"] = numero(rs.cell(fila(rs, "IVA"), 3).value)
-pedido["total"] = numero(rs.cell(fila(rs, "TOTAL CON IVA"), 3).value)
+valorizacion = sorted(por_lote.values(), key=lambda l: orden_lotes.index(l["lote"]) if l["lote"] in orden_lotes
+                      else (98 if l["lote"] else 99))
+for l in valorizacion:
+    l["productos"] = sorted(l["productos"].values(), key=lambda p: p["producto"])
+    for p in l["productos"]:
+        p["precio"] = [min(p["precio"]), max(p["precio"])] if p["precio"] else None
+for i in range(3):
+    if (sum(l["prendas"][i] for l in valorizacion), sum(l["valor"][i] for l in valorizacion)) != \
+            (contrato["prendas"][i], contrato["neto"][i]):
+        raise ValueError(f"La valorización de la temporada {2027 + i} no cuadra con el RESUMEN")
 
 tramos = []
 for k in (1, 2, 3):
@@ -124,11 +127,12 @@ datos = {
         "stockPlanilla": numero(canasta("Stock en reserva local: prendas, sobre la compra 2027")),
         "rechazadas": numero(canasta("Reposición de prendas rechazadas")),
     },
-    "pedido2027": pedido,
+    "contrato": contrato,
     "precios": precios,
-    "pedidoProductos": pedido_productos,
-    "pedidoDisciplinas": pedido_disciplinas,
+    "valorizacion": valorizacion,
 }
-datos["pedido2027"]["op1Neto"] = round(pedido["neto"] * (1 - datos["desc"]))
+# Neto con el descuento de la opción 1, temporada por temporada (el total es la suma de las tres)
+op1_neto = [round(n * (1 - datos["desc"])) for n in contrato["neto"][:3]]
+contrato["op1Neto"] = op1_neto + [sum(op1_neto)]
 SALIDA.write_text(json.dumps(datos, ensure_ascii=False, indent=1))
 print(SALIDA)
