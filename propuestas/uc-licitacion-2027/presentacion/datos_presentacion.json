@@ -1,0 +1,434 @@
+{
+ "iva": 0.19,
+ "descIncond": 0,
+ "desc": 0.1,
+ "royalty": 0.07,
+ "plazoIni": 45,
+ "stock": 0.15,
+ "plazoRep": 10,
+ "incentivo": 0.02,
+ "recTalla": 0,
+ "tramos": [
+  {
+   "hasta": 500,
+   "dias": 15
+  },
+  {
+   "hasta": 1500,
+   "dias": 25
+  },
+  {
+   "hasta": 3000,
+   "dias": 35
+  }
+ ],
+ "lotes": [
+  {
+   "lote": "Buzo institucional (chaqueta y pantalón)",
+   "cantidad": 600,
+   "precio": 41933,
+   "subtotal": 25159800
+  },
+  {
+   "lote": "Polera de competencia sublimada",
+   "cantidad": 750,
+   "precio": 15714,
+   "subtotal": 11785500
+  },
+  {
+   "lote": "Short de competencia",
+   "cantidad": 611,
+   "precio": 13085,
+   "subtotal": 7994935
+  },
+  {
+   "lote": "Polera de entrenamiento",
+   "cantidad": 600,
+   "precio": 14202,
+   "subtotal": 8521200
+  },
+  {
+   "lote": "Peto de entrenamiento",
+   "cantidad": 0,
+   "precio": 15882,
+   "subtotal": 0
+  },
+  {
+   "lote": "Prendas especiales por disciplina",
+   "cantidad": 455,
+   "precio": 14785,
+   "subtotal": 6727175
+  }
+ ],
+ "canasta": {
+  "cantidad": 3016,
+  "neto": 60188610,
+  "iva": 11435836,
+  "total": 71624446,
+  "evaluado": 60188610,
+  "op1Neto": 54169749,
+  "op1Total": 64462001,
+  "royalty": 4213203,
+  "incentivoValor": 1204000,
+  "stockCanasta": 452,
+  "stockPlanilla": 970,
+  "rechazadas": 3
+ },
+ "pedido2027": {
+  "prendas": 6468,
+  "neto": 123388736,
+  "op1": 132149336,
+  "op2": 8637212,
+  "op1Neto": 111049862
+ },
+ "precios": [
+  {
+   "producto": "Buzo institucional (chaqueta y pantalón)",
+   "lote": "Buzo institucional (chaqueta y pantalón)",
+   "neto": [
+    41933,
+    41933
+   ],
+   "iva": [
+    49900,
+    49900
+   ]
+  },
+  {
+   "producto": "Camiseta de competencia atletismo",
+   "lote": "Polera de competencia sublimada",
+   "neto": [
+    15042,
+    15042
+   ],
+   "iva": [
+    17900,
+    17900
+   ]
+  },
+  {
+   "producto": "Camiseta de juego básquetbol",
+   "lote": "Polera de competencia sublimada",
+   "neto": [
+    15882,
+    15882
+   ],
+   "iva": [
+    18900,
+    18900
+   ]
+  },
+  {
+   "producto": "Camiseta de juego rugby",
+   "lote": "Polera de competencia sublimada",
+   "neto": [
+    20924,
+    20924
+   ],
+   "iva": [
+    24900,
+    24900
+   ]
+  },
+  {
+   "producto": "Camiseta de juego sublimada",
+   "lote": "Polera de competencia sublimada",
+   "neto": [
+    14202,
+    15042
+   ],
+   "iva": [
+    16900,
+    17900
+   ]
+  },
+  {
+   "producto": "Camiseta de juego vóleibol playa",
+   "lote": "Polera de competencia sublimada",
+   "neto": [
+    15042,
+    15042
+   ],
+   "iva": [
+    17900,
+    17900
+   ]
+  },
+  {
+   "producto": "Polera de competencia tenis y tenis de mesa",
+   "lote": "Polera de competencia sublimada",
+   "neto": [
+    14202,
+    15042
+   ],
+   "iva": [
+    16900,
+    17900
+   ]
+  },
+  {
+   "producto": "Short de juego",
+   "lote": "Short de competencia",
+   "neto": [
+    12521,
+    13361
+   ],
+   "iva": [
+    14900,
+    15900
+   ]
+  },
+  {
+   "producto": "Short de juego básquetbol",
+   "lote": "Short de competencia",
+   "neto": [
+    13361,
+    13361
+   ],
+   "iva": [
+    15900,
+    15900
+   ]
+  },
+  {
+   "producto": "Short de juego rugby",
+   "lote": "Short de competencia",
+   "neto": [
+    14202,
+    14202
+   ],
+   "iva": [
+    16900,
+    16900
+   ]
+  },
+  {
+   "producto": "Short de juego tenis con bolsillos",
+   "lote": "Short de competencia",
+   "neto": [
+    14202,
+    14202
+   ],
+   "iva": [
+    16900,
+    16900
+   ]
+  },
+  {
+   "producto": "Short de juego vóleibol playa",
+   "lote": "Short de competencia",
+   "neto": [
+    12521,
+    12521
+   ],
+   "iva": [
+    14900,
+    14900
+   ]
+  },
+  {
+   "producto": "Polera de entrenamiento",
+   "lote": "Polera de entrenamiento",
+   "neto": [
+    14202,
+    14202
+   ],
+   "iva": [
+    16900,
+    16900
+   ]
+  },
+  {
+   "producto": "Peto de entrenamiento",
+   "lote": "Peto de entrenamiento",
+   "neto": [
+    15882,
+    15882
+   ],
+   "iva": [
+    18900,
+    18900
+   ]
+  },
+  {
+   "producto": "Calza de competencia",
+   "lote": "Prendas especiales por disciplina",
+   "neto": [
+    14202,
+    15042
+   ],
+   "iva": [
+    16900,
+    17900
+   ]
+  },
+  {
+   "producto": "Calzón de juego vóleibol playa",
+   "lote": "Prendas especiales por disciplina",
+   "neto": [
+    13361,
+    13361
+   ],
+   "iva": [
+    15900,
+    15900
+   ]
+  },
+  {
+   "producto": "Camiseta de juego balonmano reforzada",
+   "lote": "Prendas especiales por disciplina",
+   "neto": [
+    14202,
+    15882
+   ],
+   "iva": [
+    16900,
+    18900
+   ]
+  },
+  {
+   "producto": "Falda de juego",
+   "lote": "Prendas especiales por disciplina",
+   "neto": [
+    15882,
+    15882
+   ],
+   "iva": [
+    18900,
+    18900
+   ]
+  },
+  {
+   "producto": "Falda de juego con calza interior",
+   "lote": "Prendas especiales por disciplina",
+   "neto": [
+    15882,
+    16723
+   ],
+   "iva": [
+    18900,
+    19900
+   ]
+  },
+  {
+   "producto": "Pantalón largo de arquero",
+   "lote": "Prendas especiales por disciplina",
+   "neto": [
+    15882,
+    15882
+   ],
+   "iva": [
+    18900,
+    18900
+   ]
+  },
+  {
+   "producto": "Polera de algodón escalada",
+   "lote": "Prendas especiales por disciplina",
+   "neto": [
+    12521,
+    12521
+   ],
+   "iva": [
+    14900,
+    14900
+   ]
+  },
+  {
+   "producto": "Polera de arquero manga larga",
+   "lote": "Prendas especiales por disciplina",
+   "neto": [
+    14202,
+    15882
+   ],
+   "iva": [
+    16900,
+    18900
+   ]
+  },
+  {
+   "producto": "Bolso deportivo",
+   "lote": "Fuera de la canasta del Anexo 5",
+   "neto": [
+    19244,
+    19244
+   ],
+   "iva": [
+    22900,
+    22900
+   ]
+  },
+  {
+   "producto": "Calcetas cortas de juego",
+   "lote": "Fuera de la canasta del Anexo 5",
+   "neto": [
+    7479,
+    14202
+   ],
+   "iva": [
+    8900,
+    16900
+   ]
+  },
+  {
+   "producto": "Medias de juego",
+   "lote": "Fuera de la canasta del Anexo 5",
+   "neto": [
+    7479,
+    15882
+   ],
+   "iva": [
+    8900,
+    18900
+   ]
+  },
+  {
+   "producto": "Mochila",
+   "lote": "Fuera de la canasta del Anexo 5",
+   "neto": [
+    21765,
+    21765
+   ],
+   "iva": [
+    25900,
+    25900
+   ]
+  },
+  {
+   "producto": "Parka de presentación",
+   "lote": "Fuera de la canasta del Anexo 5",
+   "neto": [
+    44454,
+    44454
+   ],
+   "iva": [
+    52900,
+    52900
+   ]
+  },
+  {
+   "producto": "Polera de presentación piqué",
+   "lote": "Fuera de la canasta del Anexo 5",
+   "neto": [
+    14202,
+    18403
+   ],
+   "iva": [
+    16900,
+    21900
+   ]
+  },
+  {
+   "producto": "Polerón canguro",
+   "lote": "Fuera de la canasta del Anexo 5",
+   "neto": [
+    21765,
+    21765
+   ],
+   "iva": [
+    25900,
+    25900
+   ]
+  }
+ ]
+}
