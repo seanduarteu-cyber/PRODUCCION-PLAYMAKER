@@ -2,6 +2,8 @@
 
   entrega/Playmaker_UC_Archivo1_Antecedentes_Administrativos.pdf
 
+y los Anexos 1, 2 y 3 sueltos, para firmarlos por separado, en entrega/anexos/.
+
 Contiene los Anexos 1, 2, 3 y 4 de las bases, cada uno con su firma, y el índice de los documentos legales que se
 adjuntan (sección 4 de las bases). Los datos que aún faltan quedan marcados en rojo como "Pendiente".
 
@@ -21,6 +23,12 @@ from generar_archivo3_pdf import EXTRA_CSS, FECHA, NODE_CARTA, REP_LEGAL, firma,
 
 AQUI = Path(__file__).resolve().parent
 SALIDA = AQUI / "entrega" / "Playmaker_UC_Archivo1_Antecedentes_Administrativos.pdf"
+ANEXOS = AQUI / "entrega" / "anexos"
+SUELTOS = {  # Anexos que también salen en un PDF propio, para firmar por separado
+    1: ("Playmaker_UC_Anexo_1_Identificacion_del_Oferente.pdf", "Anexo 1: Identificación del oferente"),
+    2: ("Playmaker_UC_Anexo_2_Aceptacion_de_Bases.pdf", "Anexo 2: Declaración de aceptación de bases"),
+    3: ("Playmaker_UC_Anexo_3_Integridad_y_Probidad.pdf", "Anexo 3: Conflictos de interés, integridad y probidad"),
+}
 PRIVADO = AQUI / "privado" / "archivo1.json"
 PIE = "Playmaker SpA. Archivo 1: Antecedentes administrativos y requisitos de participación. Licitación UC 2027 a 2029"
 
@@ -111,7 +119,7 @@ def anexo(n, titulo, cuerpo):
 </section>"""
 
 
-def html():
+def secciones():
     o = OFERENTE
     quien = (f"<b>{e(REP_LEGAL)}</b>, RUT {v(REP_RUT)}, en representación legal de <b>{e(o['razon'])}</b>, RUT "
              f"{e(o['rut'])}, con domicilio en Chiloé 1240, Santiago")
@@ -235,16 +243,29 @@ ejecución</th><th>Contacto verificable (nombre, cargo, teléfono o correo)</th>
   <li>Copia del RUT de Playmaker SpA (e-RUT del Servicio de Impuestos Internos).</li>
   <li>Escritura o estatuto de constitución y estatuto actualizado de la sociedad.</li>
   <li>Certificado de vigencia de la sociedad.</li>
-  <li>Documento de personería del representante legal.</li>
+  <li>Documento de personería de la representante legal.</li>
   <li>Certificado de registro de la marca Playmaker, o documento de trazabilidad de origen.</li>
   <li>Respaldos de la experiencia declarada en el Anexo 4.</li>
 </ol>
 </section>"""
 
-    cuerpo = portada + a1 + a2 + a3 + a4 + documentos
+    return {"portada": portada, 1: a1, 2: a2, 3: a3, 4: a4, "documentos": documentos}
+
+
+def documento(cuerpo, titulo):
     return f"""<!doctype html><html lang="es"><head><meta charset="utf-8">
-<title>Playmaker UC Archivo 1 Antecedentes Administrativos</title>
+<title>{e(titulo)}</title>
 <style>{css()}{EXTRA_CSS}{CSS_A1}</style></head><body>{cabecera()}{cuerpo}</body></html>"""
+
+
+def a_pdf(html, salida, pie):
+    salida.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        h = Path(tmp) / "doc.html"
+        h.write_text(html, encoding="utf-8")
+        subprocess.run(["node", "-e", NODE_CARTA, json.dumps({"html": str(h), "pdf": str(salida), "pie": pie})],
+                       check=True)
+    print(salida.relative_to(AQUI))
 
 
 def pendientes():
@@ -255,13 +276,13 @@ def pendientes():
 
 
 def main():
-    SALIDA.parent.mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory() as tmp:
-        h = Path(tmp) / "archivo1.html"
-        h.write_text(html(), encoding="utf-8")
-        subprocess.run(["node", "-e", NODE_CARTA, json.dumps({"html": str(h), "pdf": str(SALIDA), "pie": PIE})],
-                       check=True)
-    print(SALIDA.relative_to(AQUI))
+    s = secciones()
+    orden = ["portada", 1, 2, 3, 4, "documentos"]
+    a_pdf(documento("".join(s[k] for k in orden), "Playmaker UC Archivo 1 Antecedentes Administrativos"), SALIDA, PIE)
+    for n, (nombre, titulo) in SUELTOS.items():
+        cuerpo = s[n].replace('<section class="nueva a1">', '<section class="a1">', 1)
+        a_pdf(documento(cuerpo, "Playmaker UC " + titulo), ANEXOS / nombre,
+              f"Playmaker SpA. {titulo}. Licitación UC 2027 a 2029")
     faltan = pendientes()
     if faltan:
         print(f"Datos pendientes ({len(faltan)}):")
