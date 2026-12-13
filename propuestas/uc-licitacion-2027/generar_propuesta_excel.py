@@ -309,6 +309,10 @@ def producto_de(disciplina, prenda):
     return [(None, None)]
 
 
+# Nombres de prendas de la planilla de la UC corregidos por Playmaker; la observación guarda el nombre original
+NOMBRE_PRENDA = {("Vóleibol playa mujeres", "Camiseta juego local"): "Top de juego local"}
+
+
 def leer_requerimiento():
     """[(disciplina, prenda de la planilla, producto, componente, [2027, 2028, 2029], observación)]"""
     ws = openpyxl.load_workbook(REQUERIMIENTO, data_only=True).worksheets[0]
@@ -332,8 +336,11 @@ def leer_requerimiento():
                 obs.append("La planilla dice M (mujer): se asume kit de hombre")
             if clave in ("bolso", "mochila"):
                 obs.append("Accesorio: las bases lo excluyen salvo que lo incluya el Anexo 6")
-            filas.append((disciplina, limpiar(prenda) if prenda else "(sin descripción)", clave, comp, cant,
-                          ". ".join(obs) or None))
+            nombre = limpiar(prenda) if prenda else "(sin descripción)"
+            if (disciplina, nombre) in NOMBRE_PRENDA:
+                obs.append(f"En la planilla de la UC figura como {nombre}")
+                nombre = NOMBRE_PRENDA[(disciplina, nombre)]
+            filas.append((disciplina, nombre, clave, comp, cant, ". ".join(obs) or None))
     return filas
 
 
@@ -410,8 +417,9 @@ anchos(cf, "BCD", (70, 18, 80))
 
 # ---------------------------------------------------------------- PRECIOS
 encabezado(pr, "LISTA DE PRECIOS UNITARIOS NETOS POR DEPORTE",
-           "Pesos chilenos, sin IVA. Las prendas de la planilla de reposición de la UC en su mismo orden; los kits se "
-           "separan en sus prendas. Incluyen personalización (escudo y logos UC, nombre y número), embalaje por "
+           "Pesos chilenos. Se ingresa el precio con IVA de cada prenda (columna amarilla) y la planilla calcula el neto: "
+           "precio con IVA dividido por 1,19 y redondeado al peso; lo que se oferta y se evalúa es el precio neto. Las "
+           "prendas de la planilla de reposición de la UC en su mismo orden; los kits se separan en sus prendas. Incluyen personalización (escudo y logos UC, nombre y número), embalaje por "
            "disciplina, categoría y talla, flete y seguro hasta Campus San Joaquín. Precios fijos los primeros 12 meses "
            "y luego reajuste anual por IPC.")
 for f, (txt, v, fmt) in enumerate([("Recargo tallas XXXL y XXXXL", f"={CONF['rec_talla']}", "0%"),
@@ -422,13 +430,13 @@ for f, (txt, v, fmt) in enumerate([("Recargo tallas XXXL y XXXXL", f"={CONF['rec
     celda(pr, f"D{f}", v, formato=fmt, alinear=izq)
 PR1 = PR0 + len(REQ) + len(EXTRAS) - 1
 for f, (txt, v) in enumerate([("Líneas de la planilla de la UC", f"=MAX(B{PR0}:B{PR1})"),
-                              ("Prendas con precio", f"=COUNT(G{PR0}:G{PR1})"),
-                              ("Prendas sin precio", f"=COUNTBLANK(G{PR0}:G{PR1})")], start=4):
+                              ("Prendas con precio", f"=COUNT(I{PR0}:I{PR1})"),
+                              ("Prendas sin precio", f"=COUNTBLANK(I{PR0}:I{PR1})")], start=4):
     celda(pr, f"F{f}", txt, f_tot, alinear=izq)
     celda(pr, f"G{f}", v, f_tot, NUM)
 cabecera(pr, 8, 2, ["N°", "DISCIPLINA", "PRENDA EN LA PLANILLA DE LA UC", "PRODUCTO PLAYMAKER",
                     "LOTE DE LA CANASTA (ANEXO 5)", "PRECIO NETO TALLAS XXS A XXL", "PRECIO NETO TALLAS XXXL Y XXXXL",
-                    "PRECIO CON IVA TALLAS XXS A XXL", "OBSERVACIONES"], alto=48)
+                    "PRECIO CON IVA TALLAS XXS A XXL (SE INGRESA)", "OBSERVACIONES"], alto=48)
 LISTA_PRODUCTOS = f"{q(HOJA_CO)}!$B${CO0}:$B${CO1}"
 TABLA_LOTE = f"{q(HOJA_CO)}!$B${CO0}:$C${CO1}"
 PRR = lambda col: f"{q(HOJA_PR)}!${col}${PR0}:${col}${PR1}"  # noqa: E731
@@ -440,9 +448,9 @@ def fila_precio(r, n, disciplina, prenda, producto, obs):
     celda(pr, f"D{r}", prenda, alinear=izq)
     entrada(pr, f"E{r}", producto, alinear=izq)
     celda(pr, f"F{r}", f'=IF(E{r}="","",IFERROR(VLOOKUP(E{r},{TABLA_LOTE},2,0),""))', alinear=izq)
-    entrada(pr, f"G{r}", None, PESOS)
-    celda(pr, f"H{r}", f'=IF(G{r}="","",ROUND(G{r}*(1+$D$4)/100,0)*100)', formato=PESOS)
-    celda(pr, f"I{r}", f'=IF(G{r}="","",ROUND(G{r}*(1+$D$5),0))', formato=PESOS)
+    celda(pr, f"G{r}", f'=IF(I{r}="","",ROUND(I{r}/(1+$D$5),0))', formato=PESOS)
+    celda(pr, f"H{r}", f'=IF(G{r}="","",ROUND(G{r}*(1+$D$4),0))', formato=PESOS)
+    entrada(pr, f"I{r}", None, PESOS)
     entrada(pr, f"J{r}", obs, alinear=izq)
 
 
@@ -461,7 +469,7 @@ for clave in EXTRAS:
                 PRODUCTOS[clave][0], PRODUCTOS[clave][4])
     r += 1
 validar_lista(pr, f"E{PR0}:E{PR1}", f"={LISTA_PRODUCTOS}")
-pr.conditional_formatting.add(f"G{PR0}:G{PR1}", FormulaRule(formula=[f'ISBLANK($G{PR0})'], fill=r_rojo))
+pr.conditional_formatting.add(f"I{PR0}:I{PR1}", FormulaRule(formula=[f'ISBLANK($I{PR0})'], fill=r_rojo))
 celda(pr, f"B{r + 1}", "Las prendas fuera de la canasta del Anexo 5 son las que pide la planilla de reposición de la UC "
                        "y no calzan en ninguno de sus seis lotes: su lote queda por confirmar con la UC.",
       f_nota, alinear=nota, borde=False)
