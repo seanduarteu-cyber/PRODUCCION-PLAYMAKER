@@ -3,8 +3,11 @@
   entrega/Playmaker_UC_Archivo1_Antecedentes_Administrativos.pdf
 
 Contiene los Anexos 1, 2, 3 y 4 de las bases, cada uno con su firma, y el índice de los documentos legales que se
-adjuntan (sección 4 de las bases). Los datos que aún faltan quedan marcados en rojo como "Pendiente": se completan
-en el diccionario OFERENTE y en REFERENCIAS de este archivo y se vuelve a generar.
+adjuntan (sección 4 de las bases). Los datos que aún faltan quedan marcados en rojo como "Pendiente".
+
+El RUT y el correo de la representante legal y los contactos de las referencias están en privado/archivo1.json, que
+no se sube al repositorio (es público); el PDF resultante tampoco. Sin ese archivo, esos datos salen como pendientes.
+En el JSON, un dato que falta se escribe {"pendiente": "qué falta"}; un contacto puede ser una lista de partes.
 
 Uso: python3 generar_archivo1_pdf.py
 """
@@ -14,10 +17,11 @@ import tempfile
 from pathlib import Path
 
 from generar_anexos_pdf import css, cabecera, e
-from generar_archivo3_pdf import EXTRA_CSS, FECHA, NODE_CARTA, firma, kv
+from generar_archivo3_pdf import EXTRA_CSS, FECHA, NODE_CARTA, REP_LEGAL, firma, kv
 
 AQUI = Path(__file__).resolve().parent
 SALIDA = AQUI / "entrega" / "Playmaker_UC_Archivo1_Antecedentes_Administrativos.pdf"
+PRIVADO = AQUI / "privado" / "archivo1.json"
 PIE = "Playmaker SpA. Archivo 1: Antecedentes administrativos y requisitos de participación. Licitación UC 2027 a 2029"
 
 
@@ -29,42 +33,46 @@ def P(t):
     return Pendiente(t)
 
 
-REP = "Sean Duarte"
-CEDULA = "16.471.928-6"
+def cargar(x):
+    """Convierte los datos del JSON privado: {"pendiente": ...} pasa a Pendiente; las listas se conservan."""
+    if isinstance(x, dict) and "pendiente" in x:
+        return P(x["pendiente"])
+    if isinstance(x, dict):
+        return {k: cargar(y) for k, y in x.items()}
+    if isinstance(x, list):
+        return [cargar(y) for y in x]
+    return x
+
+
+PRIV = json.loads(PRIVADO.read_text()) if PRIVADO.exists() else {}
+REP_RUT = cargar(PRIV.get("rep_rut", {"pendiente": "RUT de la representante legal"}))
+REP_CORREO = cargar(PRIV.get("rep_correo", {"pendiente": "correo de la representante legal"}))
+
 OFERENTE = {
     "razon": "Playmaker SpA",
     "rut": "78.333.711-8",
     "domicilio": "Chiloé 1240, comuna de Santiago, Región Metropolitana",
-    "representante": f"{REP}, cédula de identidad {CEDULA}",
-    "personeria": P("escritura o estatuto donde consta la designación del representante, con fecha e inscripción"),
-    "contacto": f"{REP}, CEO",
+    "personeria": P("escritura o estatuto donde consta la designación de la representante legal, con fecha e "
+                    "inscripción"),
+    "contacto": "Sean Duarte, CEO",
     "correo": "sduarte@playmaker.cl",
     "telefono": "+56 9 3928 3323",
-    "pais": P("país de fabricación de las prendas"),
+    "pais": "Chile",
     "marca": "Playmaker, marca propia del oferente",
     "marca_doc": P("certificado de registro de la marca en INAPI, o documento de trazabilidad de origen"),
     "propietarios": P("accionistas con 10% o más de la propiedad y su porcentaje"),
     "facturacion": "Factura electrónica emitida en Chile por Playmaker SpA contra cada orden de compra. Atención "
                    "comercial en Chiloé 1240, Santiago, con el CEO como contacto directo.",
     # Anexo 4, capacidad operativa
-    "capacidad": P("prendas por mes de confección y personalización"),
-    "talleres": P("nombre y comuna de los talleres o fábricas principales"),
+    "capacidad": "6.000 prendas por mes",
+    "talleres": "Talleres propios de Playmaker SpA, con un equipo de aproximadamente 15 confeccionistas y una "
+                "diseñadora de vestuario, y más de 30 máquinas de costura.",
     "bodega": P("dirección de la bodega en Santiago"),
-    "importacion": P("días hábiles promedio de importación y tránsito, o si no aplica"),
+    "importacion": "No aplica: fabricación en Chile, en talleres propios.",
 }
-REFERENCIAS = [
-    {"cliente": "CSD Colo-Colo",
-     "objeto": "Indumentaria deportiva de todas sus ramas deportivas, con básquetbol en primera división.",
-     "prendas": P("número de prendas"),
-     "periodo": "2022 a 2024",
-     "contacto": P("nombre, cargo y teléfono o correo")},
-    {"cliente": "Universidad Católica",
-     "objeto": "Indumentaria de hockey, rugby en el Top 10 y básquetbol en primera división, y de sus escuelas "
-               "formativas.",
-     "prendas": P("número de prendas"),
-     "periodo": P("años de las tres temporadas consecutivas"),
-     "contacto": P("nombre, cargo y teléfono o correo")},
-]
+REFERENCIAS = [cargar(r) for r in PRIV.get("referencias", [])] or [
+    {"cliente": P("cliente"), "objeto": P("objeto"), "prendas": P("número de prendas"), "periodo": P("período"),
+     "contacto": P("nombre, cargo y teléfono o correo")}]
 
 CSS_A1 = """
 .a1 h1 { font-size: 20pt; }
@@ -85,7 +93,9 @@ CSS_A1 = """
 
 
 def v(x):
-    """Texto escapado; si es un dato pendiente, destacado en rojo."""
+    """Texto escapado; si es un dato pendiente, destacado en rojo. Una lista se une con comas."""
+    if isinstance(x, list):
+        return ", ".join(v(y) for y in x)
     if isinstance(x, Pendiente):
         return f"<span class='blanco'>Pendiente: {e(x)}</span>"
     return e(x)
@@ -103,17 +113,17 @@ def anexo(n, titulo, cuerpo):
 
 def html():
     o = OFERENTE
-    quien = (f"El suscrito, <b>{e(REP)}</b>, cédula de identidad {e(CEDULA)}, en representación legal de "
-             f"<b>{e(o['razon'])}</b>, RUT {e(o['rut'])}, ambos con domicilio en Chiloé 1240, Santiago")
+    quien = (f"<b>{e(REP_LEGAL)}</b>, RUT {v(REP_RUT)}, en representación legal de <b>{e(o['razon'])}</b>, RUT "
+             f"{e(o['rut'])}, con domicilio en Chiloé 1240, Santiago")
 
     docs = [
         ("1", "Identificación completa de la empresa y RUT", "Anexo 1 y copia del RUT de la sociedad (e-RUT del SII)."),
         ("2", "Constitución jurídica, estatutos y certificado de vigencia",
          "Escritura o estatuto de constitución, estatuto actualizado y certificado de vigencia de la sociedad."),
         ("3", "Personería y poderes de representación legal",
-         "Documento donde consta la designación de Sean Duarte como representante legal."),
+         f"Documento donde consta la designación de {REP_LEGAL} como representante legal."),
         ("4", "Estructura de propiedad y controladores relevantes", "Anexo 1, propietarios con 10% o más."),
-        ("5", "Declaraciones juradas de los Anexos 2 y 3", "Firmadas por el representante legal."),
+        ("5", "Declaraciones juradas de los Anexos 2 y 3", "Firmadas por la representante legal."),
         ("6", "Experiencia en dos suministros comparables en los últimos cinco años",
          "Anexo 4, con referencias verificables de clientes institucionales."),
         ("7", "Licencia de la marca o trazabilidad de origen",
@@ -148,7 +158,8 @@ el suministro de indumentaria deportiva de sus selecciones por 36 meses.</p>
         ("Razón social", v(o["razon"])),
         ("RUT", v(o["rut"])),
         ("Domicilio legal y comuna", v(o["domicilio"])),
-        ("Representante legal y RUT", v(o["representante"])),
+        ("Representante legal y RUT", f"{e(REP_LEGAL)}, RUT {v(REP_RUT)}"),
+        ("Correo de la representante legal", v(REP_CORREO)),
         ("Título o documento de personería", v(o["personeria"])),
         ("Contacto principal del proceso (nombre y cargo)", v(o["contacto"])),
         ("Correo electrónico único de notificaciones", v(o["correo"])),
@@ -176,8 +187,8 @@ el suministro de indumentaria deportiva de sus selecciones por 36 meses.</p>
 </ol>""")
 
     a3 = anexo(3, "Declaración jurada de conflictos de interés, integridad y probidad laboral", f"""
-<p class="intro">El oferente <b>{e(o['razon'])}</b>, RUT {e(o['rut'])}, representado legalmente por {e(REP)},
-cédula de identidad {e(CEDULA)}, declara expresamente:</p>
+<p class="intro">El oferente <b>{e(o['razon'])}</b>, RUT {e(o['rut'])}, representado legalmente por
+{e(REP_LEGAL)}, RUT {v(REP_RUT)}, declara expresamente:</p>
 <ol class="decl">
   <li><b>Probidad laboral:</b> que la empresa a la que representa no ha sido condenada por prácticas antisindicales o
   por infracción a los derechos fundamentales del trabajador contemplados en el Código del Trabajo durante los dos
@@ -196,8 +207,7 @@ cédula de identidad {e(CEDULA)}, declara expresamente:</p>
         f"<td>{v(r['periodo'])}</td><td>{v(r['contacto'])}</td></tr>" for r in REFERENCIAS)
     contingencia = ("Reserva local de 15% de las cantidades del año para reponer en 10 días hábiles; reposición de "
                     "prendas rechazadas en 3 días hábiles, sin costo para la UC; confirmación de cada orden de compra "
-                    "en 2 días hábiles; y aviso a la UC dentro de 48 horas ante caso fortuito o fuerza mayor, con un "
-                    "nuevo calendario de entrega.")
+                    "en 2 días hábiles; y aviso a la UC dentro de 48 horas ante caso fortuito o fuerza mayor.")
     a4 = anexo(4, "Experiencia comercial y capacidad operativa", f"""
 <p class="intro">El oferente adjunta la acreditación de suministros de indumentaria deportiva comparables en los
 últimos 5 años:</p>
@@ -238,7 +248,9 @@ ejecución</th><th>Contacto verificable (nombre, cargo, teléfono o correo)</th>
 
 
 def pendientes():
-    datos = list(OFERENTE.values()) + [x for r in REFERENCIAS for x in r.values()]
+    def planos(x):
+        return [z for y in x for z in planos(y)] if isinstance(x, list) else [x]
+    datos = [REP_RUT, REP_CORREO] + list(OFERENTE.values()) + [x for r in REFERENCIAS for x in planos(list(r.values()))]
     return [x for x in datos if isinstance(x, Pendiente)]
 
 

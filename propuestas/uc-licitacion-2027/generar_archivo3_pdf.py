@@ -28,6 +28,7 @@ AQUI = Path(__file__).resolve().parent
 DATOS = AQUI / "presentacion" / "datos_presentacion.json"
 SALIDA = AQUI / "entrega" / "Playmaker_UC_Archivo3_Propuesta_Economica.pdf"
 FECHA = "15 de diciembre de 2026"
+REP_LEGAL = "Silvia Emilia Urbina Sánchez"
 PIE = "Playmaker SpA. Archivo 3: Propuesta económica, canje y patrocinio. Licitación UC 2027 a 2029"
 
 def pesos(n):
@@ -128,7 +129,7 @@ def kv(rows, clase="kv"):
 
 def firma():
     return f"""<div class="firma">
-  <div><b>Sean Duarte</b>Representante legal, Playmaker SpA</div>
+  <div><b>{REP_LEGAL}</b>Representante legal, Playmaker SpA</div>
   <div><b>{FECHA}</b>Fecha</div>
 </div>"""
 
