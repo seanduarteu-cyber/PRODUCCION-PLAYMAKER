@@ -1,0 +1,261 @@
+"""Genera el Archivo 1 de la oferta a la UC, en tamaño carta vertical:
+
+  entrega/Playmaker_UC_Archivo1_Antecedentes_Administrativos.pdf
+
+Contiene los Anexos 1, 2, 3 y 4 de las bases, cada uno con su firma, y el índice de los documentos legales que se
+adjuntan (sección 4 de las bases). Los datos que aún faltan quedan marcados en rojo como "Pendiente": se completan
+en el diccionario OFERENTE y en REFERENCIAS de este archivo y se vuelve a generar.
+
+Uso: python3 generar_archivo1_pdf.py
+"""
+import json
+import subprocess
+import tempfile
+from pathlib import Path
+
+from generar_anexos_pdf import css, cabecera, e
+from generar_archivo3_pdf import EXTRA_CSS, FECHA, NODE_CARTA, firma, kv
+
+AQUI = Path(__file__).resolve().parent
+SALIDA = AQUI / "entrega" / "Playmaker_UC_Archivo1_Antecedentes_Administrativos.pdf"
+PIE = "Playmaker SpA. Archivo 1: Antecedentes administrativos y requisitos de participación. Licitación UC 2027 a 2029"
+
+
+class Pendiente(str):
+    """Dato que falta: se imprime destacado en rojo."""
+
+
+def P(t):
+    return Pendiente(t)
+
+
+REP = "Sean Duarte"
+CEDULA = "16.471.928-6"
+OFERENTE = {
+    "razon": "Playmaker SpA",
+    "rut": "78.333.711-8",
+    "domicilio": "Chiloé 1240, comuna de Santiago, Región Metropolitana",
+    "representante": f"{REP}, cédula de identidad {CEDULA}",
+    "personeria": P("escritura o estatuto donde consta la designación del representante, con fecha e inscripción"),
+    "contacto": f"{REP}, CEO",
+    "correo": "sduarte@playmaker.cl",
+    "telefono": "+56 9 3928 3323",
+    "pais": P("país de fabricación de las prendas"),
+    "marca": "Playmaker, marca propia del oferente",
+    "marca_doc": P("certificado de registro de la marca en INAPI, o documento de trazabilidad de origen"),
+    "propietarios": P("accionistas con 10% o más de la propiedad y su porcentaje"),
+    "facturacion": "Factura electrónica emitida en Chile por Playmaker SpA contra cada orden de compra. Atención "
+                   "comercial en Chiloé 1240, Santiago, con el CEO como contacto directo.",
+    # Anexo 4, capacidad operativa
+    "capacidad": P("prendas por mes de confección y personalización"),
+    "talleres": P("nombre y comuna de los talleres o fábricas principales"),
+    "bodega": P("dirección de la bodega en Santiago"),
+    "importacion": P("días hábiles promedio de importación y tránsito, o si no aplica"),
+}
+REFERENCIAS = [
+    {"cliente": "CSD Colo-Colo",
+     "objeto": "Indumentaria deportiva de todas sus ramas deportivas, con básquetbol en primera división.",
+     "prendas": P("número de prendas"),
+     "periodo": "2022 a 2024",
+     "contacto": P("nombre, cargo y teléfono o correo")},
+    {"cliente": "Universidad Católica",
+     "objeto": "Indumentaria de hockey, rugby en el Top 10 y básquetbol en primera división, y de sus escuelas "
+               "formativas.",
+     "prendas": P("número de prendas"),
+     "periodo": P("años de las tres temporadas consecutivas"),
+     "contacto": P("nombre, cargo y teléfono o correo")},
+]
+
+CSS_A1 = """
+.a1 h1 { font-size: 20pt; }
+.a1 .kv td:first-child { width: 38%; }
+.a1 .decl { margin: 2mm 0 0 0; padding: 0; list-style: none; counter-reset: d; }
+.a1 .decl li { counter-increment: d; position: relative; padding: 0 0 2.6mm 8mm; color: var(--suave);
+               break-inside: avoid; }
+.a1 .decl li::before { content: counter(d) "."; position: absolute; left: 0; color: var(--oro); font-weight: 600; }
+.a1 .decl b { color: var(--navy); }
+.a1 p.intro { font-size: 9pt; color: var(--texto); margin: 3mm 0 3mm; }
+.a1 table.ref { table-layout: fixed; }
+.a1 table.ref td { font-size: 8pt; }
+.a1 .docs td:first-child { width: 7%; color: var(--oro); font-weight: 600; }
+.a1 .docs td:nth-child(2) { width: 53%; color: var(--navy); font-weight: 600; }
+.a1 .docs td:last-child { color: var(--suave); font-weight: 400; }
+.blanco { white-space: normal; }
+"""
+
+
+def v(x):
+    """Texto escapado; si es un dato pendiente, destacado en rojo."""
+    if isinstance(x, Pendiente):
+        return f"<span class='blanco'>Pendiente: {e(x)}</span>"
+    return e(x)
+
+
+def anexo(n, titulo, cuerpo):
+    return f"""
+<section class="nueva a1">
+<div class="eyebrow">Anexo {n}</div>
+<h1>{e(titulo)}</h1>
+{cuerpo}
+{firma()}
+</section>"""
+
+
+def html():
+    o = OFERENTE
+    quien = (f"El suscrito, <b>{e(REP)}</b>, cédula de identidad {e(CEDULA)}, en representación legal de "
+             f"<b>{e(o['razon'])}</b>, RUT {e(o['rut'])}, ambos con domicilio en Chiloé 1240, Santiago")
+
+    docs = [
+        ("1", "Identificación completa de la empresa y RUT", "Anexo 1 y copia del RUT de la sociedad (e-RUT del SII)."),
+        ("2", "Constitución jurídica, estatutos y certificado de vigencia",
+         "Escritura o estatuto de constitución, estatuto actualizado y certificado de vigencia de la sociedad."),
+        ("3", "Personería y poderes de representación legal",
+         "Documento donde consta la designación de Sean Duarte como representante legal."),
+        ("4", "Estructura de propiedad y controladores relevantes", "Anexo 1, propietarios con 10% o más."),
+        ("5", "Declaraciones juradas de los Anexos 2 y 3", "Firmadas por el representante legal."),
+        ("6", "Experiencia en dos suministros comparables en los últimos cinco años",
+         "Anexo 4, con referencias verificables de clientes institucionales."),
+        ("7", "Licencia de la marca o trazabilidad de origen",
+         "Playmaker es marca propia: certificado de registro de la marca o documento de trazabilidad de origen."),
+    ]
+    portada = f"""
+<section class="a1 portada">
+<div class="eyebrow">Archivo 1 de 3</div>
+<h1>Antecedentes administrativos y requisitos de participación</h1>
+<p class="lead">Oferta de Playmaker SpA a la Pontificia Universidad Católica de Chile, Dirección de Deportes UC, para
+el suministro de indumentaria deportiva de sus selecciones por 36 meses.</p>
+<div class="ficha">
+  <div><span>Oferente</span><b>{e(o['razon'])}</b></div>
+  <div><span>RUT</span><b>{e(o['rut'])}</b></div>
+  <div><span>Domicilio</span><b>Chiloé 1240, Santiago</b></div>
+  <div><span>Fecha</span><b>{e(FECHA)}</b></div>
+</div>
+<h2>Contenido</h2>
+<div class="indice">
+  <div><b>1</b><span>Anexo 1: identificación del oferente</span></div>
+  <div><b>2</b><span>Anexo 2: declaración de aceptación incondicional de bases</span></div>
+  <div><b>3</b><span>Anexo 3: conflictos de interés, integridad y probidad laboral</span></div>
+  <div><b>4</b><span>Anexo 4: experiencia comercial y capacidad operativa</span></div>
+  <div><b>5</b><span>Documentos legales adjuntos</span></div>
+</div>
+<h2>Antecedentes exigidos en la sección 4 de las bases</h2>
+<table class="kv docs">{''.join(f"<tr><td>{a}</td><td>{e(b)}</td><td>{e(c)}</td></tr>" for a, b, c in docs)}</table>
+<p class="nota">Contacto del proceso: {e(o['contacto'])}, {e(o['telefono'])}, {e(o['correo'])}, playmaker.cl</p>
+</section>"""
+
+    a1 = anexo(1, "Identificación del oferente", kv([
+        ("Razón social", v(o["razon"])),
+        ("RUT", v(o["rut"])),
+        ("Domicilio legal y comuna", v(o["domicilio"])),
+        ("Representante legal y RUT", v(o["representante"])),
+        ("Título o documento de personería", v(o["personeria"])),
+        ("Contacto principal del proceso (nombre y cargo)", v(o["contacto"])),
+        ("Correo electrónico único de notificaciones", v(o["correo"])),
+        ("Teléfono", v(o["telefono"])),
+        ("País de fabricación de las prendas", v(o["pais"])),
+        ("Marca comercial ofertada", v(o["marca"])),
+        ("Documento de autorización de la marca", v(o["marca_doc"])),
+        ("Propietarios o controladores relevantes (10% o más de la propiedad)", v(o["propietarios"])),
+        ("Mecanismo de facturación y atención comercial en Chile", v(o["facturacion"])),
+    ]))
+
+    a2 = anexo(2, "Declaración jurada de aceptación incondicional de bases", f"""
+<p class="intro">{quien}, declara bajo juramento:</p>
+<ol class="decl">
+  <li>Haber revisado minuciosamente las presentes bases de licitación privada, sus anexos y aclaraciones escritas
+  emitidas por la UC.</li>
+  <li>Aceptar íntegramente y sin reservas todas las condiciones administrativas, técnicas, económicas, de multas y
+  contractuales establecidas en el documento.</li>
+  <li>Mantener la validez y firmeza de la oferta por el plazo mínimo de 90 días corridos contados desde la fecha de
+  cierre de recepción de propuestas.</li>
+  <li>Garantizar la veracidad, autenticidad y exactitud de todos los antecedentes y documentos presentados en esta
+  licitación.</li>
+  <li>Confirmar que la oferta base no contiene condiciones contrapuestas a las bases. Cualquier alternativa comercial
+  se presenta en documento separado.</li>
+</ol>""")
+
+    a3 = anexo(3, "Declaración jurada de conflictos de interés, integridad y probidad laboral", f"""
+<p class="intro">El oferente <b>{e(o['razon'])}</b>, RUT {e(o['rut'])}, representado legalmente por {e(REP)},
+cédula de identidad {e(CEDULA)}, declara expresamente:</p>
+<ol class="decl">
+  <li><b>Probidad laboral:</b> que la empresa a la que representa no ha sido condenada por prácticas antisindicales o
+  por infracción a los derechos fundamentales del trabajador contemplados en el Código del Trabajo durante los dos
+  (2) años anteriores a esta fecha.</li>
+  <li><b>Inexistencia de conflictos de interés:</b> que no mantiene vínculos personales, familiares (hasta el cuarto
+  grado de consanguinidad o segundo de afinidad), comerciales o de propiedad con directivos, profesionales o
+  evaluadores de la Dirección de Deportes ni de la Dirección de Compras UC que puedan afectar la imparcialidad de la
+  licitación.</li>
+  <li><b>Pacto de integridad:</b> que no ha ofrecido, otorgado ni intentado otorgar dádivas, pagos o ventajas
+  indebidas a funcionarios de la UC, ni ha participado en acuerdos o conductas colusivas destinadas a alterar la
+  libre competencia del proceso.</li>
+</ol>""")
+
+    filas = "".join(
+        f"<tr><td><b>{v(r['cliente'])}</b></td><td>{v(r['objeto'])}<br>Prendas: {v(r['prendas'])}</td>"
+        f"<td>{v(r['periodo'])}</td><td>{v(r['contacto'])}</td></tr>" for r in REFERENCIAS)
+    contingencia = ("Reserva local de 15% de las cantidades del año para reponer en 10 días hábiles; reposición de "
+                    "prendas rechazadas en 3 días hábiles, sin costo para la UC; confirmación de cada orden de compra "
+                    "en 2 días hábiles; y aviso a la UC dentro de 48 horas ante caso fortuito o fuerza mayor, con un "
+                    "nuevo calendario de entrega.")
+    a4 = anexo(4, "Experiencia comercial y capacidad operativa", f"""
+<p class="intro">El oferente adjunta la acreditación de suministros de indumentaria deportiva comparables en los
+últimos 5 años:</p>
+<table class="ref">
+<colgroup><col style="width:20%"><col style="width:38%"><col style="width:16%"><col style="width:26%"></colgroup>
+<thead><tr><th>Cliente o institución</th><th>Objeto del contrato y número de prendas</th><th>Período de
+ejecución</th><th>Contacto verificable (nombre, cargo, teléfono o correo)</th></tr></thead>
+{filas}</table>
+<h2>Capacidad operativa declarada</h2>
+{kv([
+        ("Capacidad mensual de confección y personalización (prendas por mes)", v(o["capacidad"])),
+        ("Talleres o fábricas de confección principales", v(o["talleres"])),
+        ("Stock permanente o reserva local declarada (lugar de almacenamiento)",
+         "Reserva de 15% de las cantidades anuales de la UC, en bodega en Santiago: " + v(o["bodega"])),
+        ("Tiempos promedio de importación y tránsito (días hábiles)", v(o["importacion"])),
+        ("Plan de contingencia ante quiebres de stock o emergencias logísticas", e(contingencia)),
+    ])}""")
+
+    documentos = """
+<section class="nueva a1">
+<div class="eyebrow">Sección 5</div>
+<h1>Documentos legales adjuntos</h1>
+<p class="intro">A continuación de esta página se adjuntan, en este orden:</p>
+<ol class="decl">
+  <li>Copia del RUT de Playmaker SpA (e-RUT del Servicio de Impuestos Internos).</li>
+  <li>Escritura o estatuto de constitución y estatuto actualizado de la sociedad.</li>
+  <li>Certificado de vigencia de la sociedad.</li>
+  <li>Documento de personería del representante legal.</li>
+  <li>Certificado de registro de la marca Playmaker, o documento de trazabilidad de origen.</li>
+  <li>Respaldos de la experiencia declarada en el Anexo 4.</li>
+</ol>
+</section>"""
+
+    cuerpo = portada + a1 + a2 + a3 + a4 + documentos
+    return f"""<!doctype html><html lang="es"><head><meta charset="utf-8">
+<title>Playmaker UC Archivo 1 Antecedentes Administrativos</title>
+<style>{css()}{EXTRA_CSS}{CSS_A1}</style></head><body>{cabecera()}{cuerpo}</body></html>"""
+
+
+def pendientes():
+    datos = list(OFERENTE.values()) + [x for r in REFERENCIAS for x in r.values()]
+    return [x for x in datos if isinstance(x, Pendiente)]
+
+
+def main():
+    SALIDA.parent.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        h = Path(tmp) / "archivo1.html"
+        h.write_text(html(), encoding="utf-8")
+        subprocess.run(["node", "-e", NODE_CARTA, json.dumps({"html": str(h), "pdf": str(SALIDA), "pie": PIE})],
+                       check=True)
+    print(SALIDA.relative_to(AQUI))
+    faltan = pendientes()
+    if faltan:
+        print(f"Datos pendientes ({len(faltan)}):")
+        for x in faltan:
+            print("  " + x)
+
+
+if __name__ == "__main__":
+    main()
