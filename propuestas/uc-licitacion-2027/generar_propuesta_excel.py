@@ -919,7 +919,7 @@ r += 1
 celda(rs, f"B{r}", "OFERENTE", f_sec, alinear=nota, borde=False)
 r += 1
 for txt, v in [("Razón social y RUT", "Playmaker SpA, RUT 78.333.711-8"), ("Dirección", "Chiloé 1240, Santiago"),
-               ("Contacto", "Sean Duarte, CEO. +56 9 3928 3323. sduarte@playmaker.cl. www.playmaker.cl"),
+               ("Contacto", "Sean Duarte, Gerente General. +56 9 3928 3323. sduarte@playmaker.cl. www.playmaker.cl"),
                ("Fabricación", "Marca propia Playmaker, diseño y confección con supervisión en Chile")]:
     celda(rs, f"B{r}", txt, f_tot, alinear=izq)
     celda(rs, f"C{r}", v, alinear=izq)

@@ -170,7 +170,7 @@ para el suministro de indumentaria deportiva de sus selecciones por 36 meses. Pr
 {kv([(e(a), b) for a, b in resumen])}
 <h2>Contenido</h2>
 <div class="indice">{''.join(f"<div><b>{i}</b><span>{e(t)}</span></div>" for i, t in enumerate(indice, 1))}</div>
-<p class="nota">Contacto del proceso: Sean Duarte, CEO, +56 9 3928 3323, sduarte@playmaker.cl, playmaker.cl</p>
+<p class="nota">Contacto del proceso: Sean Duarte, Gerente General, +56 9 3928 3323, sduarte@playmaker.cl, playmaker.cl</p>
 </section>"""
 
     # ------------------------------------------------------------------ 1. anexo 5

@@ -544,7 +544,7 @@ async function main() {
     s.addImage({ path: LOGO_B, x: (W - lw) / 2, y: 1.45, w: lw, h: lh, objectName: "Logo Playmaker" });
     texto(s, [{ text: "Vistamos juntos", options: { breakLine: true } }, { text: "a las selecciones UC" }], { x: MX, y: 2.75, w: CW, h: 1.9, fontFace: THEME.headFontFace, fontSize: 52, bold: true, italic: true, color: C.background1, align: "center", valign: "middle" });
     texto(s, [
-      { text: "Sean Duarte, CEO Playmaker", options: { bold: true, fontSize: 17, breakLine: true } },
+      { text: "Sean Duarte, Gerente General Playmaker", options: { bold: true, fontSize: 17, breakLine: true } },
       { text: "+56 9 3928 3323  |  sduarte@playmaker.cl  |  playmaker.cl", options: { breakLine: true } },
       { text: "Playmaker SpA, RUT 78.333.711-8, Chiloé 1240, Santiago", options: { fontSize: 13 } },
     ], { x: MX, y: 5.1, w: CW, h: 1.2, fontSize: 15, color: C.background1, align: "center" });

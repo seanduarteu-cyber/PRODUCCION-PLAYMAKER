@@ -60,17 +60,16 @@ OFERENTE = {
     "razon": "Playmaker SpA",
     "rut": "78.333.711-8",
     "domicilio": "Chiloé 1240, comuna de Santiago, Región Metropolitana",
-    "personeria": P("escritura o estatuto donde consta la designación de la representante legal, con fecha e "
-                    "inscripción"),
-    "contacto": "Sean Duarte, CEO",
+    "personeria": "Estatuto actualizado vigente de Playmaker SpA (se adjunta)",
+    "contacto": "Sean Duarte, Gerente General",
     "correo": "sduarte@playmaker.cl",
     "telefono": "+56 9 3928 3323",
     "pais": "Chile",
     "marca": "Playmaker, marca propia del oferente",
-    "marca_doc": P("certificado de registro de la marca en INAPI, o documento de trazabilidad de origen"),
-    "propietarios": P("accionistas con 10% o más de la propiedad y su porcentaje"),
+    "marca_doc": "Certificado de registro de la marca Playmaker en INAPI (se adjunta)",
+    "propietarios": f"{REP_LEGAL}, única accionista (100%)",
     "facturacion": "Factura electrónica emitida en Chile por Playmaker SpA contra cada orden de compra. Atención "
-                   "comercial en Chiloé 1240, Santiago, con el CEO como contacto directo.",
+                   "comercial en Chiloé 1240, Santiago, con el Gerente General como contacto directo.",
     # Anexo 4, capacidad operativa
     "capacidad": "6.000 prendas por mes",
     "talleres": "Talleres propios de Playmaker SpA, con un equipo de aproximadamente 15 confeccionistas y una "
@@ -127,15 +126,15 @@ def secciones():
     docs = [
         ("1", "Identificación completa de la empresa y RUT", "Anexo 1 y copia del RUT de la sociedad (e-RUT del SII)."),
         ("2", "Constitución jurídica, estatutos y certificado de vigencia",
-         "Escritura o estatuto de constitución, estatuto actualizado y certificado de vigencia de la sociedad."),
+         "Estatuto actualizado vigente y certificado de vigencia de la sociedad."),
         ("3", "Personería y poderes de representación legal",
-         f"Documento donde consta la designación de {REP_LEGAL} como representante legal."),
-        ("4", "Estructura de propiedad y controladores relevantes", "Anexo 1, propietarios con 10% o más."),
+         f"Estatuto actualizado vigente, donde consta {REP_LEGAL} como representante legal."),
+        ("4", "Estructura de propiedad y controladores relevantes", f"Anexo 1: {REP_LEGAL}, única accionista."),
         ("5", "Declaraciones juradas de los Anexos 2 y 3", "Firmadas por la representante legal."),
         ("6", "Experiencia en dos suministros comparables en los últimos cinco años",
          "Anexo 4, con referencias verificables de clientes institucionales."),
         ("7", "Licencia de la marca o trazabilidad de origen",
-         "Playmaker es marca propia: certificado de registro de la marca o documento de trazabilidad de origen."),
+         "Playmaker es marca propia: certificado de registro de la marca en INAPI."),
     ]
     portada = f"""
 <section class="a1 portada">
@@ -241,10 +240,9 @@ ejecución</th><th>Contacto verificable (nombre, cargo, teléfono o correo)</th>
 <p class="intro">A continuación de esta página se adjuntan, en este orden:</p>
 <ol class="decl">
   <li>Copia del RUT de Playmaker SpA (e-RUT del Servicio de Impuestos Internos).</li>
-  <li>Escritura o estatuto de constitución y estatuto actualizado de la sociedad.</li>
+  <li>Estatuto actualizado vigente de Playmaker SpA, con su constitución, administración y representación legal.</li>
   <li>Certificado de vigencia de la sociedad.</li>
-  <li>Documento de personería de la representante legal.</li>
-  <li>Certificado de registro de la marca Playmaker, o documento de trazabilidad de origen.</li>
+  <li>Certificado de registro de la marca Playmaker en INAPI.</li>
   <li>Respaldos de la experiencia declarada en el Anexo 4.</li>
 </ol>
 </section>"""
