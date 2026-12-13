@@ -14,9 +14,12 @@ En el JSON, un dato que falta se escribe {"pendiente": "qué falta"}; un contact
 Uso: python3 generar_archivo1_pdf.py
 """
 import json
+import re
 import subprocess
 import tempfile
 from pathlib import Path
+
+from pypdf import PdfReader, PdfWriter, Transformation
 
 from generar_anexos_pdf import css, cabecera, e
 from generar_archivo3_pdf import EXTRA_CSS, FECHA, NODE_CARTA, REP_LEGAL, firma, kv
@@ -78,6 +81,10 @@ OFERENTE = {
     "bodega": "Chiloé 1240, Santiago, en el mismo recinto de la fábrica",
     "importacion": "No aplica: fabricación en Chile, en talleres propios.",
 }
+# Respaldos del Anexo 4 (facturas, cartas): van a continuación del anexo, cada uno con su portada y el documento
+# original incrustado sin modificar. El PDF del respaldo está en privado/; "recorte" es el área útil de su página, en
+# puntos PDF [x0, y0, x1, y1].
+RESPALDOS = PRIV.get("respaldos", [])
 REFERENCIAS = [cargar(r) for r in PRIV.get("referencias", [])] or [
     {"cliente": P("cliente"), "objeto": P("objeto"), "prendas": P("número de prendas"), "periodo": P("período"),
      "contacto": P("nombre, cargo y teléfono o correo")}]
@@ -97,6 +104,8 @@ CSS_A1 = """
 .a1 .docs td:nth-child(2) { width: 53%; color: var(--navy); font-weight: 600; }
 .a1 .docs td:last-child { color: var(--suave); font-weight: 400; }
 .blanco { white-space: normal; }
+.hueco { position: relative; margin-top: 5mm; }
+.marca { position: absolute; top: 0; left: 0; font-size: 2pt; color: #fff; }
 .compacto td { padding-top: 1mm; padding-bottom: 1mm; line-height: 1.36; }
 .compacto table.ref td { font-size: 7.6pt; }
 .compacto .kv td { font-size: 8pt; }
@@ -140,7 +149,7 @@ def secciones():
         ("4", "Estructura de propiedad y controladores relevantes", f"Anexo 1: {REP_LEGAL}, única accionista."),
         ("5", "Declaraciones juradas de los Anexos 2 y 3", "Firmadas por la representante legal."),
         ("6", "Experiencia en dos suministros comparables en los últimos cinco años",
-         "Anexo 4, con referencias verificables de clientes institucionales."),
+         "Anexo 4, con referencias verificables de clientes institucionales y sus respaldos."),
         ("7", "Licencia de la marca o trazabilidad de origen",
          "Playmaker es marca propia: certificado de registro de la marca en INAPI."),
     ]
@@ -161,7 +170,7 @@ el suministro de indumentaria deportiva de sus selecciones por 36 meses.</p>
   <div><b>1</b><span>Anexo 1: identificación del oferente</span></div>
   <div><b>2</b><span>Anexo 2: declaración de aceptación incondicional de bases</span></div>
   <div><b>3</b><span>Anexo 3: conflictos de interés, integridad y probidad laboral</span></div>
-  <div><b>4</b><span>Anexo 4: experiencia comercial y capacidad operativa</span></div>
+  <div><b>4</b><span>Anexo 4: experiencia comercial y capacidad operativa, con sus respaldos</span></div>
   <div><b>5</b><span>Documentos legales adjuntos</span></div>
 </div>
 <h2>Antecedentes exigidos en la sección 4 de las bases</h2>
@@ -223,6 +232,17 @@ el suministro de indumentaria deportiva de sus selecciones por 36 meses.</p>
     contingencia = ("Reserva local de 15% de las cantidades del año para reponer en 10 días hábiles; reposición de "
                     "prendas rechazadas en 3 días hábiles, sin costo para la UC; confirmación de cada orden de compra "
                     "en 2 días hábiles; y aviso a la UC dentro de 48 horas ante caso fortuito o fuerza mayor.")
+    lista_respaldos = (f"<p class='nota'>{'Respaldo adjunto' if len(RESPALDOS) == 1 else 'Respaldos adjuntos'} a "
+                       "continuación de este anexo: " + "; ".join(f"4.{i}, {e(r['resumen'])}"
+                                                                  for i, r in enumerate(RESPALDOS, 1)) + ".</p>"
+                       ) if RESPALDOS else ""
+    respaldos = "".join(f"""
+<section class="nueva a1">
+<div class="eyebrow">Anexo 4, respaldo 4.{i}</div>
+<h1>{e(r['titulo'])}</h1>
+{kv([(e(a), e(b)) for a, b in r['datos']])}
+<div class="hueco" style="height:{alto_mm(r):.0f}mm"><span class="marca">RESPALDO-4-{i}</span></div>
+</section>""" for i, r in enumerate(RESPALDOS, 1))
     a4 = anexo(4, "Experiencia comercial y capacidad operativa", clase=" compacto", cuerpo=f"""
 <p class="intro">El oferente adjunta la acreditación de suministros de indumentaria deportiva comparables en los
 últimos 5 años:</p>
@@ -231,6 +251,7 @@ el suministro de indumentaria deportiva de sus selecciones por 36 meses.</p>
 <thead><tr><th>Cliente o institución</th><th>Objeto del contrato y número de prendas</th><th>Período de
 ejecución</th><th>Contacto verificable (nombre, cargo, teléfono o correo)</th></tr></thead>
 {filas}</table>
+{lista_respaldos}
 <h2>Capacidad operativa declarada</h2>
 {kv([
         ("Capacidad mensual de confección y personalización (prendas por mes)", v(o["capacidad"])),
@@ -251,17 +272,54 @@ ejecución</th><th>Contacto verificable (nombre, cargo, teléfono o correo)</th>
   <li>Estatuto actualizado vigente de Playmaker SpA, con su constitución, administración y representación legal.</li>
   <li>Certificado de vigencia de la sociedad.</li>
   <li>Certificado de registro de la marca Playmaker en INAPI.</li>
-  <li>Respaldos de la experiencia declarada en el Anexo 4.</li>
 </ol>
 </section>"""
 
-    return {"portada": portada, 1: a1, 2: a2, 3: a3, 4: a4, "documentos": documentos}
+    return {"portada": portada, 1: a1, 2: a2, 3: a3, 4: a4, "respaldos": respaldos, "documentos": documentos}
 
 
 def documento(cuerpo, titulo):
     return f"""<!doctype html><html lang="es"><head><meta charset="utf-8">
 <title>{e(titulo)}</title>
 <style>{css()}{EXTRA_CSS}{CSS_A1}</style></head><body>{cabecera()}{cuerpo}</body></html>"""
+
+
+PT_MM = 72 / 25.4
+
+
+def alto_mm(r):
+    """Alto del hueco que ocupa el documento del respaldo, a escala 1."""
+    x0, y0, x1, y1 = r["recorte"]
+    return (y1 - y0) / PT_MM + 2
+
+
+def incrustar_respaldos(salida):
+    """Pone cada documento original sobre su hueco, buscando la marca invisible que deja el HTML."""
+    if not RESPALDOS:
+        return
+    bbox = subprocess.run(["pdftotext", "-bbox", str(salida), "-"], capture_output=True, text=True, check=True).stdout
+    marcas = {}
+    for n, pagina in enumerate(bbox.split("<page ")[1:]):
+        for m in re.finditer(r'<word xMin="([\d.]+)" yMin="([\d.]+)"[^>]*>RESPALDO-4-(\d+)</word>', pagina):
+            marcas[int(m.group(3))] = (n, float(m.group(1)), float(m.group(2)))
+    pdf = PdfReader(str(salida))
+    out = PdfWriter(clone_from=pdf)
+    for i, r in enumerate(RESPALDOS, 1):
+        if i not in marcas:
+            raise SystemExit(f"No encontré el hueco del respaldo 4.{i} en {salida.name}")
+        n, x, y_arriba = marcas[i]
+        pagina = out.pages[n]
+        alto_pag = float(pagina.mediabox.height)
+        ancho_util = float(pagina.mediabox.width) - 2 * x
+        x0, y0, x1, y1 = r["recorte"]
+        origen = PdfReader(str(PRIVADO.parent / r["archivo"])).pages[r["pagina"] - 1]
+        origen.mediabox.lower_left, origen.mediabox.upper_right = (x0, y0), (x1, y1)
+        origen.cropbox.lower_left, origen.cropbox.upper_right = (x0, y0), (x1, y1)
+        dx = x + (ancho_util - (x1 - x0)) / 2 - x0
+        dy = (alto_pag - y_arriba) - y1
+        pagina.merge_transformed_page(origen, Transformation().translate(dx, dy))
+    with open(salida, "wb") as f:
+        out.write(f)
 
 
 def a_pdf(html, salida, pie):
@@ -271,6 +329,8 @@ def a_pdf(html, salida, pie):
         h.write_text(html, encoding="utf-8")
         subprocess.run(["node", "-e", NODE_CARTA, json.dumps({"html": str(h), "pdf": str(salida), "pie": pie})],
                        check=True)
+    if "RESPALDO-4-" in html:
+        incrustar_respaldos(salida)
     print(salida.relative_to(AQUI))
 
 
@@ -283,10 +343,12 @@ def pendientes():
 
 def main():
     s = secciones()
-    orden = ["portada", 1, 2, 3, 4, "documentos"]
+    orden = ["portada", 1, 2, 3, 4, "respaldos", "documentos"]
     a_pdf(documento("".join(s[k] for k in orden), "Playmaker UC Archivo 1 Antecedentes Administrativos"), SALIDA, PIE)
     for n, (nombre, titulo) in SUELTOS.items():
         cuerpo = s[n].replace('<section class="nueva ', '<section class="', 1)  # sin salto de página inicial
+        if n == 4:
+            cuerpo += s["respaldos"]
         a_pdf(documento(cuerpo, "Playmaker UC " + titulo), ANEXOS / nombre,
               f"Playmaker SpA. {titulo}. Licitación UC 2027 a 2029")
     faltan = pendientes()
