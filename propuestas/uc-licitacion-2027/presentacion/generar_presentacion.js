@@ -1,9 +1,10 @@
 // Presentación de la propuesta para la Dirección de Deportes UC, licitación de indumentaria 2027-2029.
 //
-// Hilo: quiénes somos, la propuesta en una lámina, la matriz de evaluación de las bases y una lámina por
-// criterio (calidad, precio de la canasta, diseño, plazo, stock y reposición, incentivos), con su peso y la
-// regla con que la UC califica, las dos opciones de descuento, las condiciones comerciales y la lista de
-// precios por prenda. Sin costos ni márgenes: solo lo que ve la UC.
+// Hilo: quiénes somos, la propuesta en una lámina, una guía de revisión y una lámina por criterio de las
+// bases (calidad, precio de la canasta, diseño, plazo, stock y reposición, incentivos), cada una con la oferta
+// y dónde se respalda en la propuesta, para que la comisión la revise con su propia pauta; luego las dos
+// opciones de descuento, las condiciones comerciales, la lista de precios por prenda y la valorización del
+// pedido 2027 completo, por prenda y por disciplina. Sin pesos ni puntajes, y sin costos ni márgenes.
 // Mismo formato que las presentaciones de Stade Français y FEVOCHI, con los colores UC.
 //
 // Uso:
@@ -137,20 +138,33 @@ async function main() {
     });
     s.addTable(rows, Object.assign({ fontSize: 13, fontFace: THEME.bodyFontFace, border: { type: "solid", pt: 0.75, color: HEX.linea }, valign: "middle", margin: [0.03, 0.1, 0.03, 0.1] }, opts));
   };
-  // Peso del criterio arriba a la derecha y franja inferior con la regla de las bases y la nota.
-  const criterio = (s, peso, regla, nota, notaGrande) => {
-    tarjeta(s, W - MX - 1.75, 0.45, 1.75, 1.2, C.accent1, "Peso del criterio");
-    texto(s, pct(peso), { x: W - MX - 1.75, y: 0.5, w: 1.75, h: 0.72, align: "center", valign: "middle", fontFace: THEME.headFontFace, fontSize: 34, bold: true, italic: true, color: C.background1 });
-    texto(s, "DEL PUNTAJE", { x: W - MX - 1.75, y: 1.18, w: 1.75, h: 0.3, align: "center", fontSize: 11, bold: true, charSpacing: 2, color: C.background1 });
-    const y = 5.88, h = 0.92, xn = W - MX - 3.1;
-    tarjeta(s, MX, y, CW, h, C.background2, "Regla de las bases");
-    texto(s, "CÓMO SE CALIFICA (BASES, SECCIÓN 8)", { x: MX + 0.25, y: y + 0.08, w: xn - MX - 0.5, h: 0.26, fontSize: 10, bold: true, charSpacing: 2, color: C.accent1 });
-    texto(s, regla, { x: MX + 0.25, y: y + 0.36, w: xn - MX - 0.5, h: 0.5, fontSize: 13, color: C.text1 });
-    s.addShape(pres.shapes.LINE, { x: xn, y: y + 0.12, w: 0, h: h - 0.24, line: { color: HEX.linea, width: 1 }, objectName: "Separador nota" });
-    texto(s, "NOTA DE LA OFERTA", { x: xn + 0.25, y: y + 0.08, w: 2.7, h: 0.26, fontSize: 10, bold: true, charSpacing: 2, color: C.accent1 });
-    texto(s, nota, notaGrande
-      ? { x: xn + 0.25, y: y + 0.34, w: 2.7, h: 0.5, fontFace: THEME.headFontFace, fontSize: 20, bold: true, italic: true, color: C.accent1, valign: "middle" }
-      : { x: xn + 0.25, y: y + 0.36, w: 2.7, h: 0.5, fontSize: 13, color: C.text1 });
+  // La oferta de cada criterio de las bases, en una línea, y dónde se respalda en la propuesta. Se usa en la
+  // franja inferior de cada lámina de criterio y en la guía de revisión.
+  const CRIT = {
+    calidad: { nombre: "Calidad técnica de muestras", respaldo: "Muestras físicas y propuesta técnica por prenda",
+      oferta: "Muestra física de cada prenda, telas técnicas, costuras de doble o triple pespunte, personalización durable y garantía técnica de 12 meses." },
+    precio: { nombre: "Precio de la canasta", respaldo: "Anexo 5, canasta principal",
+      oferta: `${pesos(D.canasta.evaluado)} neto al año por las ${miles(D.canasta.cantidad)} prendas de la canasta (${pesos(D.canasta.total)} con IVA), con el mismo precio para cualquier volumen y talla.` },
+    diseno: { nombre: "Diseño e identidad UC", respaldo: "Muestras físicas y propuesta gráfica 2027",
+      oferta: "Colores institucionales, escudo y logos UC, nombre y número legibles y moldes por disciplina, con visto bueno de la UC antes de producir." },
+    plazo: { nombre: "Plazo de entrega inicial", respaldo: "Anexo 5, plazo de entrega inicial",
+      oferta: `${D.plazoIni} días hábiles para la compra anual completa; las órdenes más pequeñas, desde ${D.tramos[0].dias} días hábiles.` },
+    stock: { nombre: "Capacidad de stock y reposición", respaldo: "Anexo 5, stock y plazo de reposición",
+      oferta: `Stock en reserva local de ${pct(D.stock)} de las cantidades del año y reposición garantizada en ${D.plazoRep} días hábiles.` },
+    incentivos: { nombre: "Incentivos a deportistas", respaldo: "Anexo 5, programa de incentivos",
+      oferta: `${pct(D.incentivo)} del costo anual de la canasta, garantizado y sin condiciones: ${pesos(D.canasta.incentivoValor)} al año en prendas.` },
+  };
+  const LAM = {}; // número de lámina de cada contenido, para la guía de revisión
+  const criterio = (s, clave) => {
+    const c = CRIT[clave];
+    LAM[clave] = pres.slides.length;
+    const y = 5.88, h = 0.92, xn = W - MX - 3.75;
+    tarjeta(s, MX, y, CW, h, C.background2, "Oferta del criterio");
+    texto(s, "OFERTA PLAYMAKER", { x: MX + 0.25, y: y + 0.08, w: xn - MX - 0.5, h: 0.26, fontSize: 10, bold: true, charSpacing: 2, color: C.accent1 });
+    texto(s, c.oferta, { x: MX + 0.25, y: y + 0.36, w: xn - MX - 0.5, h: 0.5, fontSize: 13, color: C.text1 });
+    s.addShape(pres.shapes.LINE, { x: xn, y: y + 0.12, w: 0, h: h - 0.24, line: { color: HEX.linea, width: 1 }, objectName: "Separador respaldo" });
+    texto(s, "RESPALDO EN LA PROPUESTA", { x: xn + 0.25, y: y + 0.08, w: 3.3, h: 0.26, fontSize: 10, bold: true, charSpacing: 2, color: C.accent1 });
+    texto(s, c.respaldo, { x: xn + 0.25, y: y + 0.36, w: 3.3, h: 0.5, fontSize: 13, color: C.text1 });
   };
   // Cifra grande con su explicación, dentro de una tarjeta.
   const cifra = (s, x, y, w, h, valor, detalle, ic, col, nombre, tamValor = 30) => {
@@ -159,6 +173,8 @@ async function main() {
     texto(s, valor, { x: x + 1.08, y: y + 0.25, w: w - 1.3, h: 0.72, fontFace: THEME.headFontFace, fontSize: tamValor, bold: true, italic: true, color: col, valign: "middle" });
     texto(s, detalle, { x: x + 0.3, y: y + 1.1, w: w - 0.6, h: h - 1.25, fontSize: 15, color: C.text1 });
   };
+
+  let sOpciones = null;
 
   // ================================================================ 1. portada
   pres.addSection({ title: "Apertura" });
@@ -169,7 +185,7 @@ async function main() {
     s.addImage({ path: LOGO_B, x: MX + 0.1, y: 0.62, w: 2.0, h: 0.52, objectName: "Logo Playmaker" });
     texto(s, "LICITACIÓN PRIVADA DE INDUMENTARIA DEPORTIVA UC 2027-2029", { x: MX + 0.1, y: 2.0, w: 8.5, h: 0.36, fontSize: 14, bold: true, charSpacing: 3, color: C.accent2 });
     texto(s, "Propuesta para la Dirección de Deportes UC", { x: MX + 0.1, y: 2.45, w: 8.6, h: 2.3, fontFace: THEME.headFontFace, fontSize: 46, bold: true, italic: true, color: C.background1 });
-    texto(s, "Vestuario deportivo para las selecciones UC durante 36 meses. La oferta se presenta criterio por criterio, en el orden y con los pesos de la matriz de evaluación de las bases.", { x: MX + 0.1, y: 4.95, w: 7.6, h: 1.1, fontSize: 18, color: C.background1 });
+    texto(s, "Vestuario deportivo para las selecciones UC durante 36 meses. La oferta sigue el orden de los criterios de evaluación de las bases, para revisarla punto por punto.", { x: MX + 0.1, y: 4.95, w: 7.6, h: 1.1, fontSize: 18, color: C.background1 });
     texto(s, "Playmaker SpA  |  Diciembre de 2026", { x: MX + 0.1, y: 6.6, w: 7.5, h: 0.4, fontSize: 12, color: C.background1 });
   }
 
@@ -213,28 +229,15 @@ async function main() {
   }
 
   // ================================================================ 4. matriz de evaluación
-  pres.addSection({ title: "Evaluación" });
-  {
-    const s = nueva("CLARO", "Evaluación", "MATRIZ DE EVALUACIÓN DE LAS BASES", "Los seis criterios y nuestra oferta en cada uno");
-    const filas = [
-      ["Calidad técnica de muestras", "25%", "100 si supera estándares; 70 si cumple mínimos; 0 si incumple", "Muestra física de cada prenda, telas técnicas, costuras reforzadas y garantía de 12 meses", "La asigna la comisión", ""],
-      ["Precio de la canasta", "30%", "100 por la canasta más baja dividida por la ofertada", `${pesos(D.canasta.evaluado)} neto al año por las ${miles(D.canasta.cantidad)} prendas del Anexo 5`, "Compara las ofertas", ""],
-      ["Diseño e identidad UC", "10%", "100 si cumple 100%; 50 con ajustes menores; 0 si incumple", "Colores, escudo y logos UC, nombre y número; diseño por disciplina", "La asigna la comisión", ""],
-      ["Plazo de entrega inicial", "10%", "100 por el plazo más breve dividido por el ofertado", `${D.plazoIni} días hábiles para la compra anual completa`, "Compara las ofertas", ""],
-      ["Capacidad de stock y reposición", "15%", "100 con stock de 15% o más y reposición en 10 días o menos", `Stock de ${pct(D.stock)} y reposición en ${D.plazoRep} días hábiles`, "100", "15,0"],
-      ["Incentivos a deportistas", "5%", "100 si es 1% o más del costo anual de la canasta, garantizado", `${pct(D.incentivo)} garantizado, sin condiciones`, "100", "5,0"],
-    ];
-    tabla(s, ["Criterio", "Peso", "Cómo se califica", "Oferta Playmaker", "Nota", "Puntaje"], filas,
-      ["left", "center", "left", "left", "center", "center"],
-      { x: MX, y: 1.85, w: CW, colW: [2.45, 0.75, 3.5, 3.6, 1.05, 0.78], rowH: [0.42, 0.62, 0.62, 0.62, 0.62, 0.62, 0.62], fontSize: 12, objectName: "Matriz de evaluación" });
-    texto(s, "Puntaje de cada criterio = nota por peso. Las notas de calidad y diseño las asigna la comisión con las muestras; las de precio y plazo se obtienen al comparar todas las ofertas. Las láminas siguientes detallan cada criterio.", { x: MX, y: 6.15, w: CW, h: 0.6, fontSize: 13, italic: true, color: C.accent3 });
-  }
+  // La tabla se llena al final, cuando ya se conocen los números de lámina.
+  pres.addSection({ title: "Guía de revisión" });
+  const sGuia = nueva("CLARO", "Guía de revisión", "GUÍA DE REVISIÓN", "La oferta, criterio por criterio");
 
   // ================================================================ 5. calidad
   pres.addSection({ title: "Criterios" });
   {
     const s = nueva("CLARO", "Criterios", "CRITERIO 1 DE 6", "Calidad técnica de muestras");
-    criterio(s, 0.25, "100 si supera estándares; 70 si cumple los mínimos exigidos; 0 si incumple algún parámetro obligatorio. Nota mínima para adjudicar: 70.", "La asigna la comisión con las muestras físicas");
+    criterio(s, "calidad");
     const items = [
       [ICON.tela, "Telas técnicas", "Tejido transpirable, de secado rápido, elástico y liviano, con alta resistencia y durabilidad."],
       [ICON.tijera, "Confección reforzada", "Costuras reforzadas de doble o triple pespunte en las zonas de mayor exigencia, como piden las fichas del Anexo 6."],
@@ -254,7 +257,7 @@ async function main() {
   // ================================================================ 6. precio de la canasta
   {
     const s = nueva("CLARO", "Criterios", "CRITERIO 2 DE 6", "Precio de la canasta del Anexo 5");
-    criterio(s, 0.30, "Puntaje = 100 por el precio de la canasta más baja dividido por el de la canasta ofertada, sobre las cantidades referenciales del Anexo 6.", pesos(D.canasta.evaluado) + " neto", true);
+    criterio(s, "precio");
     const filas = D.lotes.map((l) => [l.lote, l.cantidad ? miles(l.cantidad) : "Sin cantidad", pesos(l.precio), pesos(l.subtotal)]);
     filas.push(["Total neto canasta anual", miles(D.canasta.cantidad), "", pesos(D.canasta.neto)]);
     filas.push([`IVA ${pct(D.iva)}`, "", "", pesos(D.canasta.iva)]);
@@ -310,13 +313,14 @@ async function main() {
         if (v2) texto(s, v2, { x: x + 0.35, y: yf + 0.57, w: cw - 0.7, h: 0.22, fontSize: 12, color: C.accent4 });
       });
     });
-    texto(s, "Las opciones no se suman: aplica la que corresponda a la forma de compra. Los precios por prenda son los mismos en ambas.", { x: MX, y: 6.53, w: CW, h: 0.3, fontSize: 13, italic: true, color: C.accent3 });
+    sOpciones = s; // la nota se escribe al final, con las láminas de la valorización del pedido 2027
+    LAM.opciones = pres.slides.length;
   }
 
   // ================================================================ 8. diseño
   {
     const s = nueva("CLARO", "Criterios", "CRITERIO 3 DE 6", "Diseño e identidad UC");
-    criterio(s, 0.10, "100 si cumple al 100%; 50 si requiere ajustes menores permitidos; 0 si incumple exigencias esenciales.", "La asigna la comisión con los diseños y las muestras");
+    criterio(s, "diseno");
     const renders = [["17_basquetbol_blanco_y_azul.jpg", "Básquetbol"], ["12_rugby_azul.jpg", "Rugby"], ["16_voleibol_mujeres.jpg", "Vóleibol mujeres"]];
     const gap = 0.2, iw = (CW - 2 * gap) / 3, ih = iw / 1.5;
     for (let i = 0; i < renders.length; i++) {
@@ -338,7 +342,7 @@ async function main() {
   // ================================================================ 9. plazo
   {
     const s = nueva("CLARO", "Criterios", "CRITERIO 4 DE 6", "Plazo de entrega inicial");
-    criterio(s, 0.10, "Puntaje = 100 por el plazo más breve dividido por el plazo ofertado, en días hábiles dentro del límite fijado por la UC.", `${D.plazoIni} días hábiles`, true);
+    criterio(s, "plazo");
     tarjeta(s, MX, 1.9, 4.6, 3.85, C.accent1, "Plazo inicial");
     circulo(s, MX + 0.35, 2.2, 0.7, C.text2, ICON.camion, "Ícono plazo");
     texto(s, String(D.plazoIni), { x: MX + 0.35, y: 3.0, w: 3.9, h: 1.2, fontFace: THEME.headFontFace, fontSize: 80, bold: true, italic: true, color: C.background1, valign: "middle" });
@@ -360,7 +364,7 @@ async function main() {
   // ================================================================ 10. stock y reposición
   {
     const s = nueva("CLARO", "Criterios", "CRITERIO 5 DE 6", "Capacidad de stock y reposición");
-    criterio(s, 0.15, "100 si acredita reserva local de 15% o más y reposición en 10 días hábiles o menos; 70 con 5% y 15 días; 40 sin stock con reposición en 20 días.", "100: cumple la regla de nota máxima", false);
+    criterio(s, "stock");
     const items = [
       [pct(D.stock), `Stock en reserva local: ${miles(D.canasta.stockCanasta)} prendas sobre la canasta anual y ${miles(D.canasta.stockPlanilla)} sobre la compra 2027 de toda la planilla.`, ICON.bodega],
       [`${D.plazoRep} días`, "Hábiles de reposición garantizada desde la orden, para cualquier cantidad.", ICON.rotar],
@@ -379,7 +383,7 @@ async function main() {
   // ================================================================ 11. incentivos
   {
     const s = nueva("CLARO", "Criterios", "CRITERIO 6 DE 6", "Incentivos a deportistas");
-    criterio(s, 0.05, "100 si ofrece equipamiento garantizado para seleccionados de 1% o más del costo anual de la canasta; 50 si es menos; 0 si no ofrece o es condicionado.", "100: cumple la regla de nota máxima", false);
+    criterio(s, "incentivos");
     tarjeta(s, MX, 1.9, 5.2, 3.75, C.accent1, "Incentivo");
     circulo(s, MX + 0.35, 2.25, 0.7, C.text2, ICON.medalla, "Ícono incentivo");
     texto(s, pct(D.incentivo), { x: MX + 0.35, y: 3.05, w: 4.5, h: 1.2, fontFace: THEME.headFontFace, fontSize: 80, bold: true, italic: true, color: C.accent2, valign: "middle" });
@@ -398,6 +402,7 @@ async function main() {
   pres.addSection({ title: "Condiciones" });
   {
     const s = nueva("CLARO", "Condiciones", "CONDICIONES DE LA OFERTA", "Condiciones comerciales");
+    LAM.condiciones = pres.slides.length;
     const items = [
       [ICON.etiqueta, "Precio único", "Igual para cualquier volumen y tamaño de orden, sin mínimo por orden ni recargo por bajo volumen."],
       [ICON.medidas, "Todas las tallas", "De XXS a XXXXL al mismo precio."],
@@ -428,6 +433,7 @@ async function main() {
       ["Precios por prenda: lotes de la canasta (2 de 2)", enLote([L[2], L[5]])],
       ["Precios por prenda: otras prendas de la planilla", D.precios.filter((p) => !L.includes(p.lote))],
     ];
+    LAM.precios = pres.slides.length + 1;
     for (const [titulo, lista] of grupos) {
       const s = nueva("CLARO", "Lista de precios", "LISTA DE PRECIOS 2027", titulo);
       let previo = null;
@@ -446,9 +452,71 @@ async function main() {
     }
   }
 
-  // ================================================================ 16. cierre
+  // ================================================================ 16 a 19. valorización del pedido 2027
+  pres.addSection({ title: "Pedido 2027" });
+  const primeraValorizacion = pres.slides.length + 1;
   {
-    const s = pres.addSlide({ masterName: "AZUL", sectionTitle: "Lista de precios" });
+    const P = D.pedido2027;
+    const L = D.lotes.map((l) => l.lote);
+    const nombreLote = (l) => (L.includes(l) ? l : l ? "Fuera de la canasta" : "Sin lote");
+    const filas = D.pedidoProductos.map((p) => [nombreLote(p.lote), p.producto, p.precio ? rango(p.precio) : "Por confirmar", miles(p.prendas), pesos(p.valor)]);
+    const sinPrenda = D.pedidoProductos.filter((p) => !p.lote).reduce((a, p) => a + p.prendas, 0);
+    const notaSinPrenda = sinPrenda ? ` Las ${miles(sinPrenda)} prendas de Selecciones no tradicionales no tienen prenda indicada en la planilla: se valorizan cuando la UC la confirme.` : "";
+    [filas.slice(0, 16), filas.slice(16)].forEach((parte, k) => {
+      const s = nueva("CLARO", "Pedido 2027", "VALORIZACIÓN DEL PEDIDO 2027 COMPLETO", `Valorización por prenda (${k + 1} de 2)`);
+      let previo = null;
+      const rows = parte.map((f) => { const r = [f[0] === previo ? "" : f[0], ...f.slice(1)]; previo = f[0]; return r; });
+      const fuertes = [];
+      if (k === 1) {
+        rows.push(["Total neto pedido 2027", "", "", miles(P.prendas), pesos(P.neto)]);
+        rows.push([`IVA ${pct(D.iva)}`, "", "", "", pesos(P.iva)]);
+        rows.push(["Total con IVA", "", "", "", pesos(P.total)]);
+        fuertes.push(rows.length - 3, rows.length - 1);
+      }
+      tabla(s, ["Lote del Anexo 5", "Prenda", "Precio neto", "Prendas 2027", "Valor neto 2027"], rows,
+        ["left", "left", "right", "right", "right"],
+        { x: MX, y: 1.85, w: CW, colW: [3.4, 3.88, 1.75, 1.35, 1.75], rowH: 0.25, fontSize: 11.5, objectName: "Valorización por prenda" }, fuertes);
+      texto(s, k === 0
+        ? "Cantidades de la compra inicial 2027 de la planilla de reposición de la UC, con los kits separados en sus prendas. Valor línea por línea, con el precio neto de cada prenda; en la canasta del Anexo 5 cada lote usa su precio promedio, redondeado al peso."
+        : `Pesos chilenos. El descuento de la opción 1 o el royalty de la opción 2 se aplican sobre este total.${notaSinPrenda}`,
+      { x: MX, y: 6.32, w: CW, h: 0.5, fontSize: 11, italic: true, color: C.accent3 });
+    });
+    const porDisc = D.pedidoDisciplinas.map((d) => [d.disciplina, miles(d.prendas), pesos(d.valor)]);
+    porDisc.push(["Total pedido 2027", miles(P.prendas), pesos(P.neto)]);
+    const n = Math.ceil(porDisc.length / 4);
+    for (let k = 0; k < 2; k++) {
+      const s = nueva("CLARO", "Pedido 2027", "VALORIZACIÓN DEL PEDIDO 2027 COMPLETO", `Valorización por disciplina (${k + 1} de 2)`);
+      const tw = (CW - 0.3) / 2;
+      for (let j = 0; j < 2; j++) {
+        const desde = (2 * k + j) * n, parte = porDisc.slice(desde, desde + n);
+        if (!parte.length) continue;
+        const total = desde + parte.length === porDisc.length ? [parte.length - 1] : [];
+        tabla(s, ["Disciplina", "Prendas 2027", "Valor neto 2027"], parte, ["left", "right", "right"],
+          { x: MX + j * (tw + 0.3), y: 1.85, w: tw, colW: [tw - 2.65, 1.25, 1.4], rowH: 0.32, fontSize: 12, objectName: "Valorización por disciplina " + (2 * k + j + 1) }, total);
+      }
+      texto(s, "El mismo pedido 2027, sumado por disciplina en el orden de la planilla de la UC. Valores netos en pesos chilenos." + (k === 1 ? notaSinPrenda : ""),
+        { x: MX, y: 6.3, w: CW, h: 0.5, fontSize: 11, italic: true, color: C.accent3 });
+    }
+  }
+  const ultimaValorizacion = pres.slides.length;
+  texto(sOpciones, `Las opciones no se suman: aplica la que corresponda a la forma de compra. Detalle del pedido 2027 en las láminas ${primeraValorizacion} a ${ultimaValorizacion}.`,
+    { x: MX, y: 6.53, w: CW, h: 0.3, fontSize: 13, italic: true, color: C.accent3 });
+
+  // guía de revisión: cada criterio con su oferta, su respaldo y su lámina
+  {
+    const orden = ["calidad", "precio", "diseno", "plazo", "stock", "incentivos"];
+    tabla(sGuia, ["Criterio de evaluación", "Oferta Playmaker", "Respaldo en la propuesta", "Lámina"],
+      orden.map((k) => [CRIT[k].nombre, CRIT[k].oferta, CRIT[k].respaldo, String(LAM[k])]),
+      ["left", "left", "left", "center"],
+      { x: MX, y: 1.85, w: CW, colW: [2.55, 6.1, 2.6, 0.88], rowH: [0.4, 0.62, 0.62, 0.62, 0.62, 0.62, 0.62], fontSize: 12, objectName: "Guía de revisión" });
+    texto(sGuia, `También en esta presentación: opciones de descuento (lámina ${LAM.opciones}), condiciones comerciales (lámina ${LAM.condiciones}), lista de precios por prenda (láminas ${LAM.precios} a ${primeraValorizacion - 1}) y valorización del pedido 2027 completo (láminas ${primeraValorizacion} a ${ultimaValorizacion}).`,
+      { x: MX, y: 6.25, w: CW, h: 0.55, fontSize: 13, italic: true, color: C.accent3 });
+  }
+
+  // ================================================================ cierre
+  {
+    pres.addSection({ title: "Cierre" });
+    const s = pres.addSlide({ masterName: "AZUL", sectionTitle: "Cierre" });
     const lw = 3.2, lh = lw * 0.26;
     s.addImage({ path: LOGO_B, x: (W - lw) / 2, y: 1.45, w: lw, h: lh, objectName: "Logo Playmaker" });
     texto(s, [{ text: "Vistamos juntos", options: { breakLine: true } }, { text: "a las selecciones UC" }], { x: MX, y: 2.75, w: CW, h: 1.9, fontFace: THEME.headFontFace, fontSize: 52, bold: true, italic: true, color: C.background1, align: "center", valign: "middle" });

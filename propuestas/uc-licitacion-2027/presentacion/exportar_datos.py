@@ -67,6 +67,35 @@ for p in precios:
     p["neto"] = [min(p["neto"]), max(p["neto"])]
     p["iva"] = [min(p["iva"]), max(p["iva"])]
 
+# REQUERIMIENTO: valorización del pedido 2027 completo, por prenda y por disciplina (columnas F y K)
+rq = wb["REQUERIMIENTO 2027-2029"]
+r_rq = fila(rq, "TOTAL", desde=7)
+por_producto, por_disciplina = {}, {}
+for r in range(7, r_rq):
+    disc, prod, lote, cant, precio, valor = (rq.cell(r, c).value for c in (2, 4, 5, 6, 10, 11))
+    cant, valor = cant or 0, valor or 0
+    if not cant:
+        continue
+    p = por_producto.setdefault(prod or "", {"producto": prod or "Sin prenda indicada (por confirmar)",
+                                             "lote": lote, "prendas": 0, "valor": 0, "precio": []})
+    p["prendas"] += cant
+    p["valor"] += valor
+    if precio:
+        p["precio"].append(precio)
+    d = por_disciplina.setdefault(disc, {"disciplina": disc, "prendas": 0, "valor": 0})
+    d["prendas"] += cant
+    d["valor"] += valor
+pedido_productos = sorted(por_producto.values(), key=lambda p: (
+    orden_lotes.index(p["lote"]) if p["lote"] in orden_lotes else (98 if p["lote"] else 99), p["producto"]))
+for p in pedido_productos:
+    p["precio"] = [min(p["precio"]), max(p["precio"])] if p["precio"] else None
+pedido_disciplinas = list(por_disciplina.values())  # en el orden de la planilla de la UC
+for lista in (pedido_productos, pedido_disciplinas):
+    if (sum(x["prendas"] for x in lista), sum(x["valor"] for x in lista)) != (pedido["prendas"], pedido["neto"]):
+        raise ValueError("El detalle del pedido 2027 no cuadra con el RESUMEN")
+pedido["iva"] = numero(rs.cell(fila(rs, "IVA"), 3).value)
+pedido["total"] = numero(rs.cell(fila(rs, "TOTAL CON IVA"), 3).value)
+
 tramos = []
 for k in (1, 2, 3):
     tramos.append({"hasta": numero(conf(f"Tramo {k}: órdenes de hasta")), "dias": numero(conf(f"Tramo {k}: plazo"))})
@@ -97,6 +126,8 @@ datos = {
     },
     "pedido2027": pedido,
     "precios": precios,
+    "pedidoProductos": pedido_productos,
+    "pedidoDisciplinas": pedido_disciplinas,
 }
 datos["pedido2027"]["op1Neto"] = round(pedido["neto"] * (1 - datos["desc"]))
 SALIDA.write_text(json.dumps(datos, ensure_ascii=False, indent=1))

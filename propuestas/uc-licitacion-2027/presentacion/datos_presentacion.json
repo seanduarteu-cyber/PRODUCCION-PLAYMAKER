@@ -79,6 +79,8 @@
   "neto": 123388736,
   "op1": 132149336,
   "op2": 8637212,
+  "iva": 23443860,
+  "total": 146832596,
   "op1Neto": 111049862
  },
  "precios": [
@@ -429,6 +431,527 @@
     25900,
     25900
    ]
+  }
+ ],
+ "pedidoProductos": [
+  {
+   "producto": "Buzo institucional (chaqueta y pantalón)",
+   "lote": "Buzo institucional (chaqueta y pantalón)",
+   "prendas": 600,
+   "valor": 25159800,
+   "precio": [
+    41933,
+    41933
+   ]
+  },
+  {
+   "producto": "Camiseta de competencia atletismo",
+   "lote": "Polera de competencia sublimada",
+   "prendas": 140,
+   "valor": 2105880,
+   "precio": [
+    15042,
+    15042
+   ]
+  },
+  {
+   "producto": "Camiseta de juego básquetbol",
+   "lote": "Polera de competencia sublimada",
+   "prendas": 140,
+   "valor": 2223480,
+   "precio": [
+    15882,
+    15882
+   ]
+  },
+  {
+   "producto": "Camiseta de juego rugby",
+   "lote": "Polera de competencia sublimada",
+   "prendas": 100,
+   "valor": 2092400,
+   "precio": [
+    20924,
+    20924
+   ]
+  },
+  {
+   "producto": "Camiseta de juego sublimada",
+   "lote": "Polera de competencia sublimada",
+   "prendas": 300,
+   "valor": 4327800,
+   "precio": [
+    14202,
+    15042
+   ]
+  },
+  {
+   "producto": "Camiseta de juego vóleibol playa",
+   "lote": "Polera de competencia sublimada",
+   "prendas": 20,
+   "valor": 300840,
+   "precio": [
+    15042,
+    15042
+   ]
+  },
+  {
+   "producto": "Polera de competencia tenis y tenis de mesa",
+   "lote": "Polera de competencia sublimada",
+   "prendas": 50,
+   "valor": 735300,
+   "precio": [
+    14202,
+    15042
+   ]
+  },
+  {
+   "producto": "Short de juego",
+   "lote": "Short de competencia",
+   "prendas": 346,
+   "valor": 4365866,
+   "precio": [
+    12521,
+    13361
+   ]
+  },
+  {
+   "producto": "Short de juego básquetbol",
+   "lote": "Short de competencia",
+   "prendas": 140,
+   "valor": 1870540,
+   "precio": [
+    13361,
+    13361
+   ]
+  },
+  {
+   "producto": "Short de juego rugby",
+   "lote": "Short de competencia",
+   "prendas": 100,
+   "valor": 1420200,
+   "precio": [
+    14202,
+    14202
+   ]
+  },
+  {
+   "producto": "Short de juego tenis con bolsillos",
+   "lote": "Short de competencia",
+   "prendas": 15,
+   "valor": 213030,
+   "precio": [
+    14202,
+    14202
+   ]
+  },
+  {
+   "producto": "Short de juego vóleibol playa",
+   "lote": "Short de competencia",
+   "prendas": 10,
+   "valor": 125210,
+   "precio": [
+    12521,
+    12521
+   ]
+  },
+  {
+   "producto": "Polera de entrenamiento",
+   "lote": "Polera de entrenamiento",
+   "prendas": 600,
+   "valor": 8521200,
+   "precio": [
+    14202,
+    14202
+   ]
+  },
+  {
+   "producto": "Calza de competencia",
+   "lote": "Prendas especiales por disciplina",
+   "prendas": 180,
+   "valor": 2573160,
+   "precio": [
+    14202,
+    15042
+   ]
+  },
+  {
+   "producto": "Calzón de juego vóleibol playa",
+   "lote": "Prendas especiales por disciplina",
+   "prendas": 10,
+   "valor": 133610,
+   "precio": [
+    13361,
+    13361
+   ]
+  },
+  {
+   "producto": "Camiseta de juego balonmano reforzada",
+   "lote": "Prendas especiales por disciplina",
+   "prendas": 80,
+   "valor": 1203360,
+   "precio": [
+    14202,
+    15882
+   ]
+  },
+  {
+   "producto": "Falda de juego",
+   "lote": "Prendas especiales por disciplina",
+   "prendas": 10,
+   "valor": 158820,
+   "precio": [
+    15882,
+    15882
+   ]
+  },
+  {
+   "producto": "Falda de juego con calza interior",
+   "lote": "Prendas especiales por disciplina",
+   "prendas": 55,
+   "valor": 907150,
+   "precio": [
+    15882,
+    16723
+   ]
+  },
+  {
+   "producto": "Pantalón largo de arquero",
+   "lote": "Prendas especiales por disciplina",
+   "prendas": 32,
+   "valor": 508224,
+   "precio": [
+    15882,
+    15882
+   ]
+  },
+  {
+   "producto": "Polera de algodón escalada",
+   "lote": "Prendas especiales por disciplina",
+   "prendas": 40,
+   "valor": 500840,
+   "precio": [
+    12521,
+    12521
+   ]
+  },
+  {
+   "producto": "Polera de arquero manga larga",
+   "lote": "Prendas especiales por disciplina",
+   "prendas": 48,
+   "valor": 742176,
+   "precio": [
+    14202,
+    15882
+   ]
+  },
+  {
+   "producto": "Bolso deportivo",
+   "lote": "Fuera de la canasta del Anexo 5",
+   "prendas": 600,
+   "valor": 11546400,
+   "precio": [
+    19244,
+    19244
+   ]
+  },
+  {
+   "producto": "Calcetas cortas de juego",
+   "lote": "Fuera de la canasta del Anexo 5",
+   "prendas": 340,
+   "valor": 2677320,
+   "precio": [
+    7479,
+    14202
+   ]
+  },
+  {
+   "producto": "Medias de juego",
+   "lote": "Fuera de la canasta del Anexo 5",
+   "prendas": 352,
+   "valor": 2666220,
+   "precio": [
+    7479,
+    15882
+   ]
+  },
+  {
+   "producto": "Mochila",
+   "lote": "Fuera de la canasta del Anexo 5",
+   "prendas": 600,
+   "valor": 13059000,
+   "precio": [
+    21765,
+    21765
+   ]
+  },
+  {
+   "producto": "Parka de presentación",
+   "lote": "Fuera de la canasta del Anexo 5",
+   "prendas": 200,
+   "valor": 8890800,
+   "precio": [
+    44454,
+    44454
+   ]
+  },
+  {
+   "producto": "Polera de presentación piqué",
+   "lote": "Fuera de la canasta del Anexo 5",
+   "prendas": 1210,
+   "valor": 22183610,
+   "precio": [
+    14202,
+    18403
+   ]
+  },
+  {
+   "producto": "Polerón canguro",
+   "lote": "Fuera de la canasta del Anexo 5",
+   "prendas": 100,
+   "valor": 2176500,
+   "precio": [
+    21765,
+    21765
+   ]
+  },
+  {
+   "producto": "Sin prenda indicada (por confirmar)",
+   "lote": null,
+   "prendas": 50,
+   "valor": 0,
+   "precio": null
+  }
+ ],
+ "pedidoDisciplinas": [
+  {
+   "disciplina": "Balonmano hombres",
+   "prendas": 136,
+   "valor": 1860832
+  },
+  {
+   "disciplina": "Balonmano mujeres",
+   "prendas": 136,
+   "valor": 1867552
+  },
+  {
+   "disciplina": "Cross country hombres",
+   "prendas": 60,
+   "valor": 969740
+  },
+  {
+   "disciplina": "Cross country mujeres",
+   "prendas": 60,
+   "valor": 952940
+  },
+  {
+   "disciplina": "Ajedrez mixto",
+   "prendas": 20,
+   "valor": 284040
+  },
+  {
+   "disciplina": "Hockey césped mujeres",
+   "prendas": 140,
+   "valor": 1937820
+  },
+  {
+   "disciplina": "Rugby hombres",
+   "prendas": 180,
+   "valor": 2682340
+  },
+  {
+   "disciplina": "Rugby mujeres",
+   "prendas": 180,
+   "valor": 2682340
+  },
+  {
+   "disciplina": "Tenis de mesa hombres",
+   "prendas": 50,
+   "valor": 600840
+  },
+  {
+   "disciplina": "Tenis de mesa mujeres",
+   "prendas": 50,
+   "valor": 768910
+  },
+  {
+   "disciplina": "Gimnasia artística hombres",
+   "prendas": 20,
+   "valor": 368060
+  },
+  {
+   "disciplina": "Gimnasia artística mujeres",
+   "prendas": 20,
+   "valor": 368060
+  },
+  {
+   "disciplina": "Vóleibol playa hombres",
+   "prendas": 30,
+   "valor": 459660
+  },
+  {
+   "disciplina": "Vóleibol playa mujeres",
+   "prendas": 30,
+   "valor": 468060
+  },
+  {
+   "disciplina": "Atletismo hombres",
+   "prendas": 150,
+   "valor": 2382350
+  },
+  {
+   "disciplina": "Atletismo mujeres",
+   "prendas": 150,
+   "valor": 2382350
+  },
+  {
+   "disciplina": "Básquetbol hombres",
+   "prendas": 140,
+   "valor": 1836940
+  },
+  {
+   "disciplina": "Básquetbol mujeres",
+   "prendas": 140,
+   "valor": 1836940
+  },
+  {
+   "disciplina": "Básquetbol 3x3 mujeres",
+   "prendas": 105,
+   "valor": 1377705
+  },
+  {
+   "disciplina": "Básquetbol 3x3 hombres",
+   "prendas": 105,
+   "valor": 1377705
+  },
+  {
+   "disciplina": "Fútbol hombres",
+   "prendas": 199,
+   "valor": 2457231
+  },
+  {
+   "disciplina": "Fútbol mujeres",
+   "prendas": 199,
+   "valor": 2457231
+  },
+  {
+   "disciplina": "Natación hombres",
+   "prendas": 25,
+   "valor": 460075
+  },
+  {
+   "disciplina": "Natación mujeres",
+   "prendas": 25,
+   "valor": 460075
+  },
+  {
+   "disciplina": "Tenis hombres",
+   "prendas": 60,
+   "valor": 772270
+  },
+  {
+   "disciplina": "Tenis mujeres",
+   "prendas": 60,
+   "valor": 797470
+  },
+  {
+   "disciplina": "Fútbol sala hombres",
+   "prendas": 164,
+   "valor": 2083696
+  },
+  {
+   "disciplina": "Fútbol sala mujeres",
+   "prendas": 164,
+   "valor": 2050084
+  },
+  {
+   "disciplina": "Judo hombres",
+   "prendas": 20,
+   "valor": 368060
+  },
+  {
+   "disciplina": "Judo mujeres",
+   "prendas": 20,
+   "valor": 368060
+  },
+  {
+   "disciplina": "Karate hombres",
+   "prendas": 20,
+   "valor": 368060
+  },
+  {
+   "disciplina": "Karate mujeres",
+   "prendas": 20,
+   "valor": 368060
+  },
+  {
+   "disciplina": "Gimnasia rítmica mujeres",
+   "prendas": 20,
+   "valor": 368060
+  },
+  {
+   "disciplina": "Vóleibol hombres",
+   "prendas": 140,
+   "valor": 1769740
+  },
+  {
+   "disciplina": "Vóleibol mujeres",
+   "prendas": 120,
+   "valor": 1552940
+  },
+  {
+   "disciplina": "Escalada hombres",
+   "prendas": 55,
+   "valor": 776885
+  },
+  {
+   "disciplina": "Escalada mujeres",
+   "prendas": 55,
+   "valor": 810505
+  },
+  {
+   "disciplina": "Halterofilia hombres",
+   "prendas": 20,
+   "valor": 368060
+  },
+  {
+   "disciplina": "Halterofilia mujeres",
+   "prendas": 20,
+   "valor": 368060
+  },
+  {
+   "disciplina": "Taekwondo hombres",
+   "prendas": 20,
+   "valor": 368060
+  },
+  {
+   "disciplina": "Taekwondo mujeres",
+   "prendas": 20,
+   "valor": 368060
+  },
+  {
+   "disciplina": "Esport mixto",
+   "prendas": 20,
+   "valor": 368060
+  },
+  {
+   "disciplina": "Grupos selectivos",
+   "prendas": 150,
+   "valor": 2760450
+  },
+  {
+   "disciplina": "Selecciones no tradicionales",
+   "prendas": 50,
+   "valor": 0
+  },
+  {
+   "disciplina": "Selecciones (todas)",
+   "prendas": 2400,
+   "valor": 58286400
+  },
+  {
+   "disciplina": "Staff (profesores, entrenadores y funcionarios)",
+   "prendas": 500,
+   "valor": 14747900
   }
  ]
 }
