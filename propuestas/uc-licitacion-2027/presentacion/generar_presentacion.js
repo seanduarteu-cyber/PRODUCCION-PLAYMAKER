@@ -54,7 +54,7 @@ const rango = ([a, b]) => (a === b ? pesos(a) : pesos(a) + " a " + pesos(b));
 // Controles: las cifras de la presentación cuadran con la canasta del Excel.
 const sumaLotes = D.lotes.reduce((a, l) => a + l.subtotal, 0);
 if (sumaLotes !== D.canasta.neto || D.canasta.neto + D.canasta.iva !== D.canasta.total) throw new Error("La canasta no cuadra");
-if (D.canasta.neto - D.canasta.descuento !== D.canasta.evaluado) throw new Error("El precio evaluado no cuadra con el descuento fijo");
+if (D.canasta.neto !== D.canasta.evaluado) throw new Error("El precio evaluado no cuadra con el Anexo 5");
 const neg = (n) => (n ? "-" + pesos(Math.abs(n)) : "-");
 
 async function icono(Comp, color, px = 256) {
@@ -148,7 +148,7 @@ async function main() {
     calidad: { nombre: "Calidad técnica de muestras", respaldo: "Muestras físicas y propuesta técnica por prenda",
       oferta: "Muestra física de cada prenda, telas técnicas, costuras de doble o triple pespunte, personalización durable y garantía técnica de 12 meses." },
     precio: { nombre: "Precio de la canasta", respaldo: "Anexo 5, canasta principal y descuento incondicional",
-      oferta: `${pesos(D.canasta.evaluado)} neto al año por las ${miles(D.canasta.cantidad)} prendas de la canasta, con ${pct(D.descIncond)} de descuento fijo incluido (${pesos(D.canasta.evaluadoTotal)} con IVA).` },
+      oferta: `${pesos(D.canasta.evaluado)} neto al año por las ${miles(D.canasta.cantidad)} prendas de la canasta, con ${pct(D.descIncond)} de descuento fijo incluido (${pesos(D.canasta.total)} con IVA).` },
     diseno: { nombre: "Diseño e identidad UC", respaldo: "Muestras físicas y propuesta gráfica 2027",
       oferta: "Colores institucionales, escudo y logos UC, nombre y número legibles y moldes por disciplina, con visto bueno de la UC antes de producir." },
     plazo: { nombre: "Plazo de entrega inicial", respaldo: "Anexo 5, plazo de entrega inicial",
@@ -220,7 +220,7 @@ async function main() {
   {
     const s = nueva("CLARO", "Resumen", "LA PROPUESTA EN UNA LÁMINA", "Lo que ofrece Playmaker a la UC");
     const items = [
-      [pesos(D.canasta.evaluado), `Precio neto de la canasta anual del Anexo 5 (${miles(D.canasta.cantidad)} prendas), con ${pct(D.descIncond)} de descuento fijo.`, ICON.etiqueta, C.accent1],
+      [pesos(D.canasta.evaluado), `Precio neto de la canasta anual del Anexo 5 (${miles(D.canasta.cantidad)} prendas), con ${pct(D.descIncond)} de descuento fijo incluido.`, ICON.etiqueta, C.accent1],
       [pct(D.desc), "De descuento en las prendas fuera de la canasta si la UC compra el pedido de la temporada en una sola orden.", ICON.porcentaje, C.accent1],
       [pct(D.royalty), "En royalty para la UC sobre las prendas fuera de la canasta, si compra en varias órdenes durante el año.", ICON.mano, C.accent1],
       [`${D.plazoIni} días`, "Hábiles de entrega inicial para la compra anual completa.", ICON.camion, C.text2],
@@ -263,20 +263,18 @@ async function main() {
     const s = nueva("CLARO", "Criterios", "CRITERIO 2 DE 6", "Precio de la canasta del Anexo 5");
     criterio(s, "precio");
     const filas = D.lotes.map((l) => [l.lote, l.cantidad ? miles(l.cantidad) : "Sin cantidad", pesos(l.precio), pesos(l.subtotal)]);
-    filas.push(["Total neto canasta anual", miles(D.canasta.cantidad), "", pesos(D.canasta.neto)]);
-    filas.push([`Descuento fijo de ${pct(D.descIncond)} (incondicional)`, "", "", neg(D.canasta.descuento)]);
-    filas.push(["Precio neto de la canasta", "", "", pesos(D.canasta.evaluado)]);
-    filas.push([`IVA ${pct(D.iva)}`, "", "", pesos(D.canasta.evaluadoIva)]);
-    filas.push(["Total con IVA", "", "", pesos(D.canasta.evaluadoTotal)]);
+    filas.push([`Precio neto de la canasta, con ${pct(D.descIncond)} incluido`, miles(D.canasta.cantidad), "", pesos(D.canasta.neto)]);
+    filas.push([`IVA ${pct(D.iva)}`, "", "", pesos(D.canasta.iva)]);
+    filas.push(["Total con IVA", "", "", pesos(D.canasta.total)]);
     const n = D.lotes.length;
     tabla(s, ["Lote o categoría de prenda", "Cantidad referencial anual", "Precio unitario neto", "Subtotal neto"], filas,
       ["left", "right", "right", "right"],
-      { x: MX, y: 1.85, w: 8.1, colW: [3.65, 1.55, 1.4, 1.5], rowH: [0.42, ...filas.map(() => 0.31)], fontSize: 12, objectName: "Canasta del Anexo 5" }, [n, n + 2, n + 4]);
+      { x: MX, y: 1.85, w: 8.1, colW: [3.65, 1.55, 1.4, 1.5], rowH: [0.42, ...filas.map(() => 0.36)], fontSize: 12, objectName: "Canasta del Anexo 5" }, [n, n + 2]);
     const nx = MX + 8.4, nw = W - MX - nx;
     tarjeta(s, nx, 1.85, nw, 3.85, C.background2, "Notas de la canasta");
     texto(s, [
       { text: "Descuento fijo", options: { bold: true, color: C.text1, breakLine: true } },
-      { text: `${pct(D.descIncond)} en todas las prendas de la canasta, en cualquier orden de compra. No suman royalty.`, options: { breakLine: true } },
+      { text: `${pct(D.descIncond)}, ya incluido en el precio de cada prenda de la canasta, en cualquier orden de compra. No suman royalty.`, options: { breakLine: true } },
       { text: " ", options: { fontSize: 6, breakLine: true } },
       { text: "Precio único", options: { bold: true, color: C.text1, breakLine: true } },
       { text: "El mismo precio para cualquier volumen, tamaño de orden y talla, de XXS a XXXXL.", options: { breakLine: true } },
@@ -300,7 +298,7 @@ async function main() {
     texto(s, "PRENDAS FUERA DE LA CANASTA: LA UC ELIGE UNA OPCIÓN", { x: x2, y: 1.85, w: 2 * w2 + gap, h: 0.3, fontSize: 11, bold: true, charSpacing: 2, color: C.accent1 });
     const tarjetas = [
       { x: MX, w: w1, claro: true, kicker: "SIEMPRE", titulo: "Descuento fijo", valor: pct(D.descIncond), sub: "de descuento",
-        desc: "En todas las prendas de la canasta y en cualquier orden de compra. Ya está en el precio evaluado y no suma royalty." },
+        desc: "En todas las prendas de la canasta y en cualquier orden de compra. Ya está incluido en sus precios y no suma royalty." },
       { x: x2, w: w2, fill: C.accent1, kicker: "OPCIÓN 1", titulo: "Compra directa", valor: pct(D.desc), sub: "de descuento",
         desc: "Si la UC compra el pedido completo de la temporada de una sola vez, en una orden de compra." },
       { x: x2 + w2 + gap, w: w2, fill: C.text2, kicker: "OPCIÓN 2", titulo: "Compras durante el año", valor: pct(D.royalty), sub: "en royalty para la UC",
@@ -455,7 +453,7 @@ async function main() {
     const totales = [
       { tipo: "total", celdas: ["Subtotal prendas de la canasta (Sí)", "", "", "", ...prendasDe(true).map(cant), ...K.netoCanasta.map(pesos)] },
       { tipo: "total", celdas: ["Subtotal prendas fuera de la canasta (No)", "", "", "", ...prendasDe(false).map(cant), ...K.netoFuera.map(pesos)] },
-      { tipo: "total", celdas: ["Total neto antes de descuentos", "", "", "", ...K.prendas.slice(0, 3).map(cant), ...K.neto.map(pesos)] },
+      { tipo: "total", celdas: ["Total neto", "", "", "", ...K.prendas.slice(0, 3).map(cant), ...K.neto.map(pesos)] },
     ];
     const MAX = 20, paginas = [[]];
     bloques.forEach((b) => {
@@ -473,10 +471,8 @@ async function main() {
       const filas = [
         ["Prendas", ...K.prendas.map(miles)],
         ["Valor neto", ...K.neto.map(pesos)],
-        ["Prendas de la canasta del Anexo 5", ...K.netoCanasta.map(pesos)],
+        [`Prendas de la canasta, con ${pct(D.descIncond)} incluido`, ...K.netoCanasta.map(pesos)],
         ["Prendas fuera de la canasta", ...K.netoFuera.map(pesos)],
-        [`Descuento fijo de ${pct(D.descIncond)} en la canasta`, ...K.desc.map(neg)],
-        ["Valor neto con descuento fijo", ...K.netoDesc.map(pesos)],
         [`IVA ${pct(D.iva)}`, ...K.iva.map(pesos)],
         ["Total con IVA", ...K.total.map(pesos)],
         [`Opción 1: ${pct(D.desc)} de descuento fuera de la canasta`, ...K.op1Desc.map(neg)],
@@ -486,9 +482,9 @@ async function main() {
       ];
       tabla(s, ["Concepto", "Inicial 2027", "Reposición 2028", "Reposición 2029", "Total 36 meses"], filas,
         ["left", "right", "right", "right", "right"],
-        { x: MX, y: 1.85, w: CW, colW: [4.73, 1.85, 1.85, 1.85, 1.85], rowH: [0.4, ...filas.map(() => 0.33)], fontSize: 13, objectName: "Valorización por temporada" }, [5, 7, 10, 11], [2, 3]);
-      texto(s, `Cantidades de la planilla de reposición de la UC (compra inicial 2027 y reposiciones 2028 y 2029), a precios 2027; desde el mes 13 se reajustan por IPC. Opción 1 si el pedido de la temporada se compra en una sola orden; opción 2 si se compra en varias. No se suman. Detalle por disciplina y prenda en las láminas ${primerDetalle} a ${ultimoDetalle}.`,
-        { x: MX, y: 6.32, w: CW, h: 0.45, fontSize: 11, italic: true, color: C.accent3 });
+        { x: MX, y: 1.85, w: CW, colW: [4.73, 1.85, 1.85, 1.85, 1.85], rowH: [0.4, ...filas.map(() => 0.37)], fontSize: 13, objectName: "Valorización por temporada" }, [1, 5, 8, 9], [2, 3]);
+      texto(s, `Cantidades de la planilla de reposición de la UC (compra inicial 2027 y reposiciones 2028 y 2029), a precios 2027; desde el mes 13 se reajustan por IPC. La canasta ya incluye el ${pct(D.descIncond)} de descuento fijo. Opción 1 si el pedido de la temporada se compra en una sola orden; opción 2 si se compra en varias. No se suman. Detalle por disciplina y prenda en las láminas ${primerDetalle} a ${ultimoDetalle}.`,
+        { x: MX, y: 6.12, w: CW, h: 0.6, fontSize: 11, italic: true, color: C.accent3 });
     }
 
     const colW = [2.82, 2.76, 0.6, 0.84, 0.48, 0.48, 0.48, 0.95, 0.87, 0.87, 0.98];
@@ -520,8 +516,8 @@ async function main() {
       s.addTable(rows, { x: MX, y: YT, w: CW, colW, rowH: [0.25, 0.25, ...filas.map(() => RH)], fontSize: 10, fontFace: THEME.bodyFontFace,
         border: { type: "solid", pt: 0.5, color: HEX.linea }, valign: "middle", margin: [0.02, 0.08, 0.02, 0.08], objectName: "Detalle por disciplina y prenda" });
       const ultima = k === paginas.length - 1;
-      texto(s, ultima ? `Descuentos, IVA y totales por temporada en la lámina ${primeraValorizacion}.${notaSinPrenda}`
-        : `Precio neto por unidad, igual en las tres temporadas (reajuste por IPC desde el mes 13). Canasta Sí: ${pct(D.descIncond)} de descuento fijo. No: opción 1 (${pct(D.desc)}) u opción 2 (${pct(D.royalty)} en royalty).`,
+      texto(s, ultima ? `Opciones 1 y 2, IVA y totales por temporada en la lámina ${primeraValorizacion}.${notaSinPrenda}`
+        : `Precio neto por unidad, igual en las tres temporadas (reajuste por IPC desde el mes 13). Canasta Sí: con ${pct(D.descIncond)} de descuento fijo incluido. No: opción 1 (${pct(D.desc)}) u opción 2 (${pct(D.royalty)} en royalty).`,
       { x: MX, y: YT + 0.5 + filas.length * RH + 0.08, w: CW, h: 0.3, fontSize: 10, italic: true, color: C.accent3 });
     });
   }

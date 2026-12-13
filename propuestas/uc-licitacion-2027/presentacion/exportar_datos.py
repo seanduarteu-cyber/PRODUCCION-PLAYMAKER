@@ -50,7 +50,6 @@ lotes = [{"lote": ca.cell(r, 2).value, "cantidad": numero(ca.cell(r, 3).value),
 # RESUMEN: valor del requerimiento por temporada (columnas C a F: 2027, 2028, 2029 y total 36 meses)
 r_rs = {k: fila(rs, t) for k, t in [("prendas", "Prendas (kits"), ("neto", "Valor neto"),
                                      ("netoCanasta", "Prendas de la canasta"), ("netoFuera", "Prendas fuera de la canasta"),
-                                     ("desc", "Descuento fijo"), ("netoDesc", "Valor neto con descuento fijo"),
                                      ("iva", "IVA"), ("total", "TOTAL CON IVA"), ("op1Desc", "Opción 1, compra directa"),
                                      ("op1Neto", "Opción 1: valor neto"), ("op1", "Opción 1: total"),
                                      ("op2", "Opción 2, compras en varias")]}
@@ -108,7 +107,6 @@ datos = {
     "canasta": {
         "cantidad": numero(ca.cell(r_tot, 3).value), "neto": numero(ca.cell(r_tot, 5).value),
         "iva": numero(canasta("IVA", 5)), "total": numero(canasta("TOTAL GENERAL CON IVA")),
-        "descuento": -numero(canasta("Descuento incondicional: descuento fijo")),
         "evaluado": numero(canasta("PRECIO NETO DE LA CANASTA PARA LA EVALUACIÓN")),
         "fuera2027": numero(canasta("Prendas fuera de la canasta: compra 2027")),
         "fueraOp1": numero(canasta("Neto de las prendas fuera de la canasta con la opción 1")),
@@ -121,11 +119,9 @@ datos = {
     "contrato": contrato,
     "detalle": detalle,
 }
-# Precio evaluado con IVA, redondeado al peso como en Excel
+# Los precios de la canasta ya incluyen el descuento fijo: el total neto del Anexo 5 es el precio evaluado
 c = datos["canasta"]
-c["evaluadoIva"] = int(c["evaluado"] * datos["iva"] + 0.5)
-c["evaluadoTotal"] = c["evaluado"] + c["evaluadoIva"]
-if c["neto"] - c["descuento"] != c["evaluado"]:
-    raise ValueError("El precio evaluado no cuadra con el descuento fijo")
+if c["neto"] != c["evaluado"] or c["neto"] + c["iva"] != c["total"]:
+    raise ValueError("El precio evaluado no cuadra con el total del Anexo 5")
 SALIDA.write_text(json.dumps(datos, ensure_ascii=False, indent=1))
 print(SALIDA)

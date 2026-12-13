@@ -26,56 +26,53 @@
   {
    "lote": "Buzo institucional (chaqueta y pantalón)",
    "cantidad": 600,
-   "precio": 41933,
-   "subtotal": 25159800
+   "precio": 39836,
+   "subtotal": 23901600
   },
   {
    "lote": "Polera de competencia sublimada",
    "cantidad": 750,
-   "precio": 15714,
-   "subtotal": 11785500
+   "precio": 14929,
+   "subtotal": 11196750
   },
   {
    "lote": "Short de competencia",
    "cantidad": 611,
-   "precio": 13085,
-   "subtotal": 7994935
+   "precio": 12431,
+   "subtotal": 7595341
   },
   {
    "lote": "Polera de entrenamiento",
    "cantidad": 600,
-   "precio": 14202,
-   "subtotal": 8521200
+   "precio": 13492,
+   "subtotal": 8095200
   },
   {
    "lote": "Peto de entrenamiento",
    "cantidad": 0,
-   "precio": 15882,
+   "precio": 15088,
    "subtotal": 0
   },
   {
    "lote": "Prendas especiales por disciplina",
    "cantidad": 455,
-   "precio": 14785,
-   "subtotal": 6727175
+   "precio": 14046,
+   "subtotal": 6390930
   }
  ],
  "canasta": {
   "cantidad": 3016,
-  "neto": 60188610,
-  "iva": 11435836,
-  "total": 71624446,
-  "descuento": 3009431,
-  "evaluado": 57179179,
+  "neto": 57179821,
+  "iva": 10864166,
+  "total": 68043987,
+  "evaluado": 57179821,
   "fuera2027": 63199850,
   "fueraOp1": 56879865,
   "fueraRoyalty": 4423990,
   "incentivoValor": 1144000,
   "stockCanasta": 452,
   "stockPlanilla": 970,
-  "rechazadas": 3,
-  "evaluadoIva": 10864044,
-  "evaluadoTotal": 68043223
+  "rechazadas": 3
  },
  "contrato": {
   "prendas": [
@@ -85,16 +82,16 @@
    15046
   ],
   "neto": [
-   123388736,
-   72427906,
-   79816970,
-   275633612
+   120379308,
+   71306586,
+   78570942,
+   270256836
   ],
   "netoCanasta": [
-   60188886,
-   22426752,
-   24922534,
-   107538172
+   57179458,
+   21305432,
+   23676506,
+   102161396
   ],
   "netoFuera": [
    63199850,
@@ -102,29 +99,17 @@
    54894436,
    168095440
   ],
-  "desc": [
-   -3009444,
-   -1121338,
-   -1246127,
-   -5376909
-  ],
-  "netoDesc": [
-   120379292,
-   71306568,
-   78570843,
-   270256703
-  ],
   "iva": [
-   22872065,
-   13548248,
-   14928460,
-   51348773
+   22872069,
+   13548251,
+   14928479,
+   51348799
   ],
   "total": [
-   143251357,
-   84854816,
-   93499303,
-   321605476
+   143251377,
+   84854837,
+   93499421,
+   321605635
   ],
   "op1Desc": [
    -6319985,
@@ -133,16 +118,16 @@
    -16809544
   ],
   "op1Neto": [
-   114059307,
-   66306453,
-   73081399,
-   253447159
+   114059323,
+   66306471,
+   73081498,
+   253447292
   ],
   "op1": [
-   135730575,
-   78904679,
-   86966865,
-   301602119
+   135730594,
+   78904700,
+   86966983,
+   301602277
   ],
   "op2": [
    4423990,
@@ -160,40 +145,40 @@
     80
    ],
    "valor": [
-    1860832,
-    1860832,
-    1085700
+    1793680,
+    1793680,
+    1057300
    ],
    "lineas": [
     {
      "prenda": "Camiseta juego local",
      "producto": "Camiseta de juego balonmano reforzada",
      "canasta": true,
-     "precio": 15882,
+     "precio": 15088,
      "prendas": [
       20,
       20,
       20
      ],
      "valor": [
-      317640,
-      317640,
-      317640
+      301760,
+      301760,
+      301760
      ]
     },
     {
      "prenda": "Camiseta juego visita",
      "producto": "Camiseta de juego balonmano reforzada",
      "canasta": true,
-     "precio": 14202,
+     "precio": 13492,
      "prendas": [
       20,
       20,
       0
      ],
      "valor": [
-      284040,
-      284040,
+      269840,
+      269840,
       0
      ]
     },
@@ -201,31 +186,31 @@
      "prenda": "Short de juego local",
      "producto": "Short de juego",
      "canasta": true,
-     "precio": 12521,
+     "precio": 11895,
      "prendas": [
       20,
       20,
       20
      ],
      "valor": [
-      250420,
-      250420,
-      250420
+      237900,
+      237900,
+      237900
      ]
     },
     {
      "prenda": "Short de juego visita",
      "producto": "Short de juego",
      "canasta": true,
-     "precio": 12521,
+     "precio": 11895,
      "prendas": [
       20,
       20,
       0
      ],
      "valor": [
-      250420,
-      250420,
+      237900,
+      237900,
       0
      ]
     },
@@ -233,15 +218,15 @@
      "prenda": "Kit portero local, polera",
      "producto": "Polera de arquero manga larga",
      "canasta": true,
-     "precio": 14202,
+     "precio": 13492,
      "prendas": [
       4,
       4,
       0
      ],
      "valor": [
-      56808,
-      56808,
+      53968,
+      53968,
       0
      ]
     },
@@ -249,15 +234,15 @@
      "prenda": "Kit portero local, pantalón",
      "producto": "Pantalón largo de arquero",
      "canasta": true,
-     "precio": 15882,
+     "precio": 15088,
      "prendas": [
       4,
       4,
       0
      ],
      "valor": [
-      63528,
-      63528,
+      60352,
+      60352,
       0
      ]
     },
@@ -265,15 +250,15 @@
      "prenda": "Kit portero visita, polera",
      "producto": "Polera de arquero manga larga",
      "canasta": true,
-     "precio": 14202,
+     "precio": 13492,
      "prendas": [
       4,
       4,
       0
      ],
      "valor": [
-      56808,
-      56808,
+      53968,
+      53968,
       0
      ]
     },
@@ -281,15 +266,15 @@
      "prenda": "Kit portero visita, pantalón",
      "producto": "Pantalón largo de arquero",
      "canasta": true,
-     "precio": 15882,
+     "precio": 15088,
      "prendas": [
       4,
       4,
       0
      ],
      "valor": [
-      63528,
-      63528,
+      60352,
+      60352,
       0
      ]
     },
@@ -335,40 +320,40 @@
     80
    ],
    "valor": [
-    1867552,
-    1867552,
-    1068900
+    1800064,
+    1800064,
+    1041340
    ],
    "lineas": [
     {
      "prenda": "Camiseta juego local",
      "producto": "Camiseta de juego balonmano reforzada",
      "canasta": true,
-     "precio": 15042,
+     "precio": 14290,
      "prendas": [
       20,
       20,
       20
      ],
      "valor": [
-      300840,
-      300840,
-      300840
+      285800,
+      285800,
+      285800
      ]
     },
     {
      "prenda": "Camiseta juego visita",
      "producto": "Camiseta de juego balonmano reforzada",
      "canasta": true,
-     "precio": 15042,
+     "precio": 14290,
      "prendas": [
       20,
       20,
       0
      ],
      "valor": [
-      300840,
-      300840,
+      285800,
+      285800,
       0
      ]
     },
@@ -376,31 +361,31 @@
      "prenda": "Short de juego local",
      "producto": "Short de juego",
      "canasta": true,
-     "precio": 12521,
+     "precio": 11895,
      "prendas": [
       20,
       20,
       20
      ],
      "valor": [
-      250420,
-      250420,
-      250420
+      237900,
+      237900,
+      237900
      ]
     },
     {
      "prenda": "Short de juego visita",
      "producto": "Short de juego",
      "canasta": true,
-     "precio": 12521,
+     "precio": 11895,
      "prendas": [
       20,
       20,
       0
      ],
      "valor": [
-      250420,
-      250420,
+      237900,
+      237900,
       0
      ]
     },
@@ -408,15 +393,15 @@
      "prenda": "Kit portero local, polera",
      "producto": "Polera de arquero manga larga",
      "canasta": true,
-     "precio": 15042,
+     "precio": 14290,
      "prendas": [
       4,
       4,
       0
      ],
      "valor": [
-      60168,
-      60168,
+      57160,
+      57160,
       0
      ]
     },
@@ -424,15 +409,15 @@
      "prenda": "Kit portero local, pantalón",
      "producto": "Pantalón largo de arquero",
      "canasta": true,
-     "precio": 15882,
+     "precio": 15088,
      "prendas": [
       4,
       4,
       0
      ],
      "valor": [
-      63528,
-      63528,
+      60352,
+      60352,
       0
      ]
     },
@@ -440,15 +425,15 @@
      "prenda": "Kit portero visita, polera",
      "producto": "Polera de arquero manga larga",
      "canasta": true,
-     "precio": 15042,
+     "precio": 14290,
      "prendas": [
       4,
       4,
       0
      ],
      "valor": [
-      60168,
-      60168,
+      57160,
+      57160,
       0
      ]
     },
@@ -456,15 +441,15 @@
      "prenda": "Kit portero visita, pantalón",
      "producto": "Pantalón largo de arquero",
      "canasta": true,
-     "precio": 15882,
+     "precio": 15088,
      "prendas": [
       4,
       4,
       0
      ],
      "valor": [
-      63528,
-      63528,
+      60352,
+      60352,
       0
      ]
     },
@@ -510,41 +495,41 @@
     60
    ],
    "valor": [
-    969740,
+    939660,
     368060,
-    969740
+    939660
    ],
    "lineas": [
     {
      "prenda": "Camiseta juego local",
      "producto": "Camiseta de competencia atletismo",
      "canasta": true,
-     "precio": 15042,
+     "precio": 14290,
      "prendas": [
       20,
       0,
       20
      ],
      "valor": [
-      300840,
+      285800,
       0,
-      300840
+      285800
      ]
     },
     {
      "prenda": "Calza cross country H",
      "producto": "Calza de competencia",
      "canasta": true,
-     "precio": 15042,
+     "precio": 14290,
      "prendas": [
       20,
       0,
       20
      ],
      "valor": [
-      300840,
+      285800,
       0,
-      300840
+      285800
      ]
     },
     {
@@ -573,41 +558,41 @@
     60
    ],
    "valor": [
-    952940,
+    923700,
     368060,
-    952940
+    923700
    ],
    "lineas": [
     {
      "prenda": "Camiseta juego local",
      "producto": "Camiseta de competencia atletismo",
      "canasta": true,
-     "precio": 15042,
+     "precio": 14290,
      "prendas": [
       20,
       0,
       20
      ],
      "valor": [
-      300840,
+      285800,
       0,
-      300840
+      285800
      ]
     },
     {
      "prenda": "Calza/calzón cross country",
      "producto": "Calza de competencia",
      "canasta": true,
-     "precio": 14202,
+     "precio": 13492,
      "prendas": [
       20,
       0,
       20
      ],
      "valor": [
-      284040,
+      269840,
       0,
-      284040
+      269840
      ]
     },
     {
@@ -667,55 +652,55 @@
     100
    ],
    "valor": [
-    1937820,
+    1874300,
     368060,
-    1268900
+    1238820
    ],
    "lineas": [
     {
      "prenda": "Camiseta juego local",
      "producto": "Camiseta de juego sublimada",
      "canasta": true,
-     "precio": 15042,
+     "precio": 14290,
      "prendas": [
       20,
       0,
       20
      ],
      "valor": [
-      300840,
+      285800,
       0,
-      300840
+      285800
      ]
     },
     {
      "prenda": "Camiseta juego visita",
      "producto": "Camiseta de juego sublimada",
      "canasta": true,
-     "precio": 15042,
+     "precio": 14290,
      "prendas": [
       20,
       0,
       20
      ],
      "valor": [
-      300840,
+      285800,
       0,
-      300840
+      285800
      ]
     },
     {
      "prenda": "Falda de juego con calza",
      "producto": "Falda de juego con calza interior",
      "canasta": true,
-     "precio": 16723,
+     "precio": 15887,
      "prendas": [
       40,
       0,
       0
      ],
      "valor": [
-      668920,
+      635480,
       0,
       0
      ]
@@ -778,57 +763,57 @@
     150
    ],
    "valor": [
-    2682340,
+    2594540,
     552090,
-    2235275
+    2165225
    ],
    "lineas": [
     {
      "prenda": "Camiseta juego local",
      "producto": "Camiseta de juego rugby",
      "canasta": true,
-     "precio": 20924,
+     "precio": 19878,
      "prendas": [
       25,
       0,
       25
      ],
      "valor": [
-      523100,
+      496950,
       0,
-      523100
+      496950
      ]
     },
     {
      "prenda": "Camiseta juego visita",
      "producto": "Camiseta de juego rugby",
      "canasta": true,
-     "precio": 20924,
+     "precio": 19878,
      "prendas": [
       25,
       0,
       25
      ],
      "valor": [
-      523100,
+      496950,
       0,
-      523100
+      496950
      ]
     },
     {
      "prenda": "Short de juego rugby H",
      "producto": "Short de juego rugby",
      "canasta": true,
-     "precio": 14202,
+     "precio": 13492,
      "prendas": [
       50,
       0,
       25
      ],
      "valor": [
-      710100,
+      674600,
       0,
-      355050
+      337300
      ]
     },
     {
@@ -889,57 +874,57 @@
     150
    ],
    "valor": [
-    2682340,
+    2594540,
     552090,
-    2235275
+    2165225
    ],
    "lineas": [
     {
      "prenda": "Camiseta juego local",
      "producto": "Camiseta de juego rugby",
      "canasta": true,
-     "precio": 20924,
+     "precio": 19878,
      "prendas": [
       25,
       0,
       25
      ],
      "valor": [
-      523100,
+      496950,
       0,
-      523100
+      496950
      ]
     },
     {
      "prenda": "Camiseta juego visita",
      "producto": "Camiseta de juego rugby",
      "canasta": true,
-     "precio": 20924,
+     "precio": 19878,
      "prendas": [
       25,
       0,
       25
      ],
      "valor": [
-      523100,
+      496950,
       0,
-      523100
+      496950
      ]
     },
     {
      "prenda": "Short de juego rugby M",
      "producto": "Short de juego rugby",
      "canasta": true,
-     "precio": 14202,
+     "precio": 13492,
      "prendas": [
       50,
       0,
       25
      ],
      "valor": [
-      710100,
+      674600,
       0,
-      355050
+      337300
      ]
     },
     {
@@ -1000,41 +985,41 @@
     50
    ],
    "valor": [
-    600840,
+    587480,
     184030,
-    600840
+    587480
    ],
    "lineas": [
     {
      "prenda": "Camiseta juego visita TMH",
      "producto": "Polera de competencia tenis y tenis de mesa",
      "canasta": true,
-     "precio": 14202,
+     "precio": 13492,
      "prendas": [
       10,
       0,
       10
      ],
      "valor": [
-      142020,
+      134920,
       0,
-      142020
+      134920
      ]
     },
     {
      "prenda": "Short de juego",
      "producto": "Short de juego",
      "canasta": true,
-     "precio": 12521,
+     "precio": 11895,
      "prendas": [
       10,
       0,
       10
      ],
      "valor": [
-      125210,
+      118950,
       0,
-      125210
+      118950
      ]
     },
     {
@@ -1079,41 +1064,41 @@
     50
    ],
    "valor": [
-    768910,
+    753870,
     184030,
-    768910
+    753870
    ],
    "lineas": [
     {
      "prenda": "Camiseta juego visita TMM",
      "producto": "Polera de competencia tenis y tenis de mesa",
      "canasta": true,
-     "precio": 14202,
+     "precio": 13492,
      "prendas": [
       10,
       0,
       10
      ],
      "valor": [
-      142020,
+      134920,
       0,
-      142020
+      134920
      ]
     },
     {
      "prenda": "Falda de juego",
      "producto": "Falda de juego",
      "canasta": true,
-     "precio": 15882,
+     "precio": 15088,
      "prendas": [
       10,
       0,
       10
      ],
      "valor": [
-      158820,
+      150880,
       0,
-      158820
+      150880
      ]
     },
     {
@@ -1220,41 +1205,41 @@
     30
    ],
    "valor": [
-    459660,
+    445880,
     0,
-    459660
+    445880
    ],
    "lineas": [
     {
      "prenda": "Camiseta juego local",
      "producto": "Camiseta de juego vóleibol playa",
      "canasta": true,
-     "precio": 15042,
+     "precio": 14290,
      "prendas": [
       10,
       0,
       10
      ],
      "valor": [
-      150420,
+      142900,
       0,
-      150420
+      142900
      ]
     },
     {
      "prenda": "Short de juego",
      "producto": "Short de juego vóleibol playa",
      "canasta": true,
-     "precio": 12521,
+     "precio": 11895,
      "prendas": [
       10,
       0,
       10
      ],
      "valor": [
-      125210,
+      118950,
       0,
-      125210
+      118950
      ]
     },
     {
@@ -1283,41 +1268,41 @@
     30
    ],
    "valor": [
-    468060,
+    453860,
     0,
-    468060
+    453860
    ],
    "lineas": [
     {
      "prenda": "Top de juego local",
      "producto": "Camiseta de juego vóleibol playa",
      "canasta": true,
-     "precio": 15042,
+     "precio": 14290,
      "prendas": [
       10,
       0,
       10
      ],
      "valor": [
-      150420,
+      142900,
       0,
-      150420
+      142900
      ]
     },
     {
      "prenda": "Calzón juego local",
      "producto": "Calzón de juego vóleibol playa",
      "canasta": true,
-     "precio": 13361,
+     "precio": 12693,
      "prendas": [
       10,
       0,
       10
      ],
      "valor": [
-      133610,
+      126930,
       0,
-      133610
+      126930
      ]
     },
     {
@@ -1346,8 +1331,8 @@
     50
    ],
    "valor": [
-    2382350,
-    2382350,
+    2309250,
+    2309250,
     920150
    ],
    "lineas": [
@@ -1355,15 +1340,15 @@
      "prenda": "Camiseta juego local atletismo H",
      "producto": "Camiseta de competencia atletismo",
      "canasta": true,
-     "precio": 15042,
+     "precio": 14290,
      "prendas": [
       50,
       50,
       0
      ],
      "valor": [
-      752100,
-      752100,
+      714500,
+      714500,
       0
      ]
     },
@@ -1371,15 +1356,15 @@
      "prenda": "Calza local atletismo H",
      "producto": "Calza de competencia",
      "canasta": true,
-     "precio": 14202,
+     "precio": 13492,
      "prendas": [
       50,
       50,
       0
      ],
      "valor": [
-      710100,
-      710100,
+      674600,
+      674600,
       0
      ]
     },
@@ -1409,8 +1394,8 @@
     50
    ],
    "valor": [
-    2382350,
-    2382350,
+    2309250,
+    2309250,
     920150
    ],
    "lineas": [
@@ -1418,15 +1403,15 @@
      "prenda": "Camiseta juego local atletismo M",
      "producto": "Camiseta de competencia atletismo",
      "canasta": true,
-     "precio": 15042,
+     "precio": 14290,
      "prendas": [
       50,
       50,
       0
      ],
      "valor": [
-      752100,
-      752100,
+      714500,
+      714500,
       0
      ]
     },
@@ -1434,15 +1419,15 @@
      "prenda": "Calza local atletismo M",
      "producto": "Calza de competencia",
      "canasta": true,
-     "precio": 14202,
+     "precio": 13492,
      "prendas": [
       50,
       50,
       0
      ],
      "valor": [
-      710100,
-      710100,
+      674600,
+      674600,
       0
      ]
     },
@@ -1472,73 +1457,73 @@
     140
    ],
    "valor": [
-    1836940,
+    1778460,
     368060,
-    1836940
+    1778460
    ],
    "lineas": [
     {
      "prenda": "Kit uniforme local H, polera",
      "producto": "Camiseta de juego básquetbol",
      "canasta": true,
-     "precio": 15882,
+     "precio": 15088,
      "prendas": [
       20,
       0,
       20
      ],
      "valor": [
-      317640,
+      301760,
       0,
-      317640
+      301760
      ]
     },
     {
      "prenda": "Kit uniforme local H, short",
      "producto": "Short de juego básquetbol",
      "canasta": true,
-     "precio": 13361,
+     "precio": 12693,
      "prendas": [
       20,
       0,
       20
      ],
      "valor": [
-      267220,
+      253860,
       0,
-      267220
+      253860
      ]
     },
     {
      "prenda": "Kit uniforme visita H, polera",
      "producto": "Camiseta de juego básquetbol",
      "canasta": true,
-     "precio": 15882,
+     "precio": 15088,
      "prendas": [
       20,
       0,
       20
      ],
      "valor": [
-      317640,
+      301760,
       0,
-      317640
+      301760
      ]
     },
     {
      "prenda": "Kit uniforme visita H, short",
      "producto": "Short de juego básquetbol",
      "canasta": true,
-     "precio": 13361,
+     "precio": 12693,
      "prendas": [
       20,
       0,
       20
      ],
      "valor": [
-      267220,
+      253860,
       0,
-      267220
+      253860
      ]
     },
     {
@@ -1583,73 +1568,73 @@
     140
    ],
    "valor": [
-    1836940,
+    1778460,
     368060,
-    1836940
+    1778460
    ],
    "lineas": [
     {
      "prenda": "Kit uniforme local M, polera",
      "producto": "Camiseta de juego básquetbol",
      "canasta": true,
-     "precio": 15882,
+     "precio": 15088,
      "prendas": [
       20,
       0,
       20
      ],
      "valor": [
-      317640,
+      301760,
       0,
-      317640
+      301760
      ]
     },
     {
      "prenda": "Kit uniforme local M, short",
      "producto": "Short de juego básquetbol",
      "canasta": true,
-     "precio": 13361,
+     "precio": 12693,
      "prendas": [
       20,
       0,
       20
      ],
      "valor": [
-      267220,
+      253860,
       0,
-      267220
+      253860
      ]
     },
     {
      "prenda": "Kit uniforme visita M, polera",
      "producto": "Camiseta de juego básquetbol",
      "canasta": true,
-     "precio": 15882,
+     "precio": 15088,
      "prendas": [
       20,
       0,
       20
      ],
      "valor": [
-      317640,
+      301760,
       0,
-      317640
+      301760
      ]
     },
     {
      "prenda": "Kit uniforme visita M, short",
      "producto": "Short de juego básquetbol",
      "canasta": true,
-     "precio": 13361,
+     "precio": 12693,
      "prendas": [
       20,
       0,
       20
      ],
      "valor": [
-      267220,
+      253860,
       0,
-      267220
+      253860
      ]
     },
     {
@@ -1694,73 +1679,73 @@
     105
    ],
    "valor": [
-    1377705,
+    1333845,
     276045,
-    1377705
+    1333845
    ],
    "lineas": [
     {
      "prenda": "Kit uniforme local M, polera",
      "producto": "Camiseta de juego básquetbol",
      "canasta": true,
-     "precio": 15882,
+     "precio": 15088,
      "prendas": [
       15,
       0,
       15
      ],
      "valor": [
-      238230,
+      226320,
       0,
-      238230
+      226320
      ]
     },
     {
      "prenda": "Kit uniforme local M, short",
      "producto": "Short de juego básquetbol",
      "canasta": true,
-     "precio": 13361,
+     "precio": 12693,
      "prendas": [
       15,
       0,
       15
      ],
      "valor": [
-      200415,
+      190395,
       0,
-      200415
+      190395
      ]
     },
     {
      "prenda": "Kit uniforme visita M, polera",
      "producto": "Camiseta de juego básquetbol",
      "canasta": true,
-     "precio": 15882,
+     "precio": 15088,
      "prendas": [
       15,
       0,
       15
      ],
      "valor": [
-      238230,
+      226320,
       0,
-      238230
+      226320
      ]
     },
     {
      "prenda": "Kit uniforme visita M, short",
      "producto": "Short de juego básquetbol",
      "canasta": true,
-     "precio": 13361,
+     "precio": 12693,
      "prendas": [
       15,
       0,
       15
      ],
      "valor": [
-      200415,
+      190395,
       0,
-      200415
+      190395
      ]
     },
     {
@@ -1805,73 +1790,73 @@
     105
    ],
    "valor": [
-    1377705,
+    1333845,
     276045,
-    1377705
+    1333845
    ],
    "lineas": [
     {
      "prenda": "Kit uniforme local M, polera",
      "producto": "Camiseta de juego básquetbol",
      "canasta": true,
-     "precio": 15882,
+     "precio": 15088,
      "prendas": [
       15,
       0,
       15
      ],
      "valor": [
-      238230,
+      226320,
       0,
-      238230
+      226320
      ]
     },
     {
      "prenda": "Kit uniforme local M, short",
      "producto": "Short de juego básquetbol",
      "canasta": true,
-     "precio": 13361,
+     "precio": 12693,
      "prendas": [
       15,
       0,
       15
      ],
      "valor": [
-      200415,
+      190395,
       0,
-      200415
+      190395
      ]
     },
     {
      "prenda": "Kit uniforme visita M, polera",
      "producto": "Camiseta de juego básquetbol",
      "canasta": true,
-     "precio": 15882,
+     "precio": 15088,
      "prendas": [
       15,
       0,
       15
      ],
      "valor": [
-      238230,
+      226320,
       0,
-      238230
+      226320
      ]
     },
     {
      "prenda": "Kit uniforme visita M, short",
      "producto": "Short de juego básquetbol",
      "canasta": true,
-     "precio": 13361,
+     "precio": 12693,
      "prendas": [
       15,
       0,
       15
      ],
      "valor": [
-      200415,
+      190395,
       0,
-      200415
+      190395
      ]
     },
     {
@@ -1916,8 +1901,8 @@
     75
    ],
    "valor": [
-    2457231,
-    2457231,
+    2379071,
+    2379071,
     834025
    ],
    "lineas": [
@@ -1925,15 +1910,15 @@
      "prenda": "Camiseta juego local fútbol H",
      "producto": "Camiseta de juego sublimada",
      "canasta": true,
-     "precio": 14202,
+     "precio": 13492,
      "prendas": [
       25,
       25,
       0
      ],
      "valor": [
-      355050,
-      355050,
+      337300,
+      337300,
       0
      ]
     },
@@ -1941,15 +1926,15 @@
      "prenda": "Camiseta juego visita",
      "producto": "Camiseta de juego sublimada",
      "canasta": true,
-     "precio": 14202,
+     "precio": 13492,
      "prendas": [
       25,
       25,
       0
      ],
      "valor": [
-      355050,
-      355050,
+      337300,
+      337300,
       0
      ]
     },
@@ -1957,15 +1942,15 @@
      "prenda": "Short de juego local H",
      "producto": "Short de juego",
      "canasta": true,
-     "precio": 12521,
+     "precio": 11895,
      "prendas": [
       25,
       25,
       0
      ],
      "valor": [
-      313025,
-      313025,
+      297375,
+      297375,
       0
      ]
     },
@@ -1973,15 +1958,15 @@
      "prenda": "Short de juego visita H",
      "producto": "Short de juego",
      "canasta": true,
-     "precio": 12521,
+     "precio": 11895,
      "prendas": [
       25,
       25,
       0
      ],
      "valor": [
-      313025,
-      313025,
+      297375,
+      297375,
       0
      ]
     },
@@ -2021,15 +2006,15 @@
      "prenda": "Kit portero local, polera",
      "producto": "Polera de arquero manga larga",
      "canasta": true,
-     "precio": 15882,
+     "precio": 15088,
      "prendas": [
       4,
       4,
       0
      ],
      "valor": [
-      63528,
-      63528,
+      60352,
+      60352,
       0
      ]
     },
@@ -2037,15 +2022,15 @@
      "prenda": "Kit portero local, short",
      "producto": "Short de juego",
      "canasta": true,
-     "precio": 12521,
+     "precio": 11895,
      "prendas": [
       4,
       4,
       0
      ],
      "valor": [
-      50084,
-      50084,
+      47580,
+      47580,
       0
      ]
     },
@@ -2069,15 +2054,15 @@
      "prenda": "Kit portero visita, polera",
      "producto": "Polera de arquero manga larga",
      "canasta": true,
-     "precio": 15882,
+     "precio": 15088,
      "prendas": [
       4,
       4,
       0
      ],
      "valor": [
-      63528,
-      63528,
+      60352,
+      60352,
       0
      ]
     },
@@ -2085,15 +2070,15 @@
      "prenda": "Kit portero visita, short",
      "producto": "Short de juego",
      "canasta": true,
-     "precio": 12521,
+     "precio": 11895,
      "prendas": [
       4,
       4,
       0
      ],
      "valor": [
-      50084,
-      50084,
+      47580,
+      47580,
       0
      ]
     },
@@ -2139,8 +2124,8 @@
     75
    ],
    "valor": [
-    2457231,
-    2457231,
+    2379071,
+    2379071,
     834025
    ],
    "lineas": [
@@ -2148,15 +2133,15 @@
      "prenda": "Camiseta juego local",
      "producto": "Camiseta de juego sublimada",
      "canasta": true,
-     "precio": 14202,
+     "precio": 13492,
      "prendas": [
       25,
       25,
       0
      ],
      "valor": [
-      355050,
-      355050,
+      337300,
+      337300,
       0
      ]
     },
@@ -2164,15 +2149,15 @@
      "prenda": "Camiseta juego visita",
      "producto": "Camiseta de juego sublimada",
      "canasta": true,
-     "precio": 14202,
+     "precio": 13492,
      "prendas": [
       25,
       25,
       0
      ],
      "valor": [
-      355050,
-      355050,
+      337300,
+      337300,
       0
      ]
     },
@@ -2180,15 +2165,15 @@
      "prenda": "Short de juego local",
      "producto": "Short de juego",
      "canasta": true,
-     "precio": 12521,
+     "precio": 11895,
      "prendas": [
       25,
       25,
       0
      ],
      "valor": [
-      313025,
-      313025,
+      297375,
+      297375,
       0
      ]
     },
@@ -2196,15 +2181,15 @@
      "prenda": "Short de juego visita",
      "producto": "Short de juego",
      "canasta": true,
-     "precio": 12521,
+     "precio": 11895,
      "prendas": [
       25,
       25,
       0
      ],
      "valor": [
-      313025,
-      313025,
+      297375,
+      297375,
       0
      ]
     },
@@ -2244,15 +2229,15 @@
      "prenda": "Kit portero local, polera",
      "producto": "Polera de arquero manga larga",
      "canasta": true,
-     "precio": 15882,
+     "precio": 15088,
      "prendas": [
       4,
       4,
       0
      ],
      "valor": [
-      63528,
-      63528,
+      60352,
+      60352,
       0
      ]
     },
@@ -2260,15 +2245,15 @@
      "prenda": "Kit portero local, short",
      "producto": "Short de juego",
      "canasta": true,
-     "precio": 12521,
+     "precio": 11895,
      "prendas": [
       4,
       4,
       0
      ],
      "valor": [
-      50084,
-      50084,
+      47580,
+      47580,
       0
      ]
     },
@@ -2292,15 +2277,15 @@
      "prenda": "Kit portero visita, polera",
      "producto": "Polera de arquero manga larga",
      "canasta": true,
-     "precio": 15882,
+     "precio": 15088,
      "prendas": [
       4,
       4,
       0
      ],
      "valor": [
-      63528,
-      63528,
+      60352,
+      60352,
       0
      ]
     },
@@ -2308,15 +2293,15 @@
      "prenda": "Kit portero visita, short",
      "producto": "Short de juego",
      "canasta": true,
-     "precio": 12521,
+     "precio": 11895,
      "prendas": [
       4,
       4,
       0
      ],
      "valor": [
-      50084,
-      50084,
+      47580,
+      47580,
       0
      ]
     },
@@ -2424,41 +2409,41 @@
     60
    ],
    "valor": [
-    772270,
+    750340,
     184030,
-    772270
+    750340
    ],
    "lineas": [
     {
      "prenda": "Camiseta juego local tenis H",
      "producto": "Polera de competencia tenis y tenis de mesa",
      "canasta": true,
-     "precio": 15042,
+     "precio": 14290,
      "prendas": [
       15,
       0,
       15
      ],
      "valor": [
-      225630,
+      214350,
       0,
-      225630
+      214350
      ]
     },
     {
      "prenda": "Short de juego (con bolsillos)",
      "producto": "Short de juego tenis con bolsillos",
      "canasta": true,
-     "precio": 14202,
+     "precio": 13492,
      "prendas": [
       15,
       0,
       15
      ],
      "valor": [
-      213030,
+      202380,
       0,
-      213030
+      202380
      ]
     },
     {
@@ -2503,41 +2488,41 @@
     60
    ],
    "valor": [
-    797470,
+    774280,
     184030,
-    797470
+    774280
    ],
    "lineas": [
     {
      "prenda": "Camiseta juego local tenis M",
      "producto": "Polera de competencia tenis y tenis de mesa",
      "canasta": true,
-     "precio": 15042,
+     "precio": 14290,
      "prendas": [
       15,
       0,
       15
      ],
      "valor": [
-      225630,
+      214350,
       0,
-      225630
+      214350
      ]
     },
     {
      "prenda": "Falda de juego con calza",
      "producto": "Falda de juego con calza interior",
      "canasta": true,
-     "precio": 15882,
+     "precio": 15088,
      "prendas": [
       15,
       0,
       15
      ],
      "valor": [
-      238230,
+      226320,
       0,
-      238230
+      226320
      ]
     },
     {
@@ -2582,73 +2567,73 @@
     164
    ],
    "valor": [
-    2083696,
+    2017552,
     368060,
-    2083696
+    2017552
    ],
    "lineas": [
     {
      "prenda": "Camiseta juego local",
      "producto": "Camiseta de juego sublimada",
      "canasta": true,
-     "precio": 14202,
+     "precio": 13492,
      "prendas": [
       20,
       0,
       20
      ],
      "valor": [
-      284040,
+      269840,
       0,
-      284040
+      269840
      ]
     },
     {
      "prenda": "Camiseta juego visita",
      "producto": "Camiseta de juego sublimada",
      "canasta": true,
-     "precio": 14202,
+     "precio": 13492,
      "prendas": [
       20,
       0,
       20
      ],
      "valor": [
-      284040,
+      269840,
       0,
-      284040
+      269840
      ]
     },
     {
      "prenda": "Short de juego local",
      "producto": "Short de juego",
      "canasta": true,
-     "precio": 12521,
+     "precio": 11895,
      "prendas": [
       20,
       0,
       20
      ],
      "valor": [
-      250420,
+      237900,
       0,
-      250420
+      237900
      ]
     },
     {
      "prenda": "Short de juego visita",
      "producto": "Short de juego",
      "canasta": true,
-     "precio": 12521,
+     "precio": 11895,
      "prendas": [
       20,
       0,
       20
      ],
      "valor": [
-      250420,
+      237900,
       0,
-      250420
+      237900
      ]
     },
     {
@@ -2687,32 +2672,32 @@
      "prenda": "Kit portero local, polera",
      "producto": "Polera de arquero manga larga",
      "canasta": true,
-     "precio": 15882,
+     "precio": 15088,
      "prendas": [
       4,
       0,
       4
      ],
      "valor": [
-      63528,
+      60352,
       0,
-      63528
+      60352
      ]
     },
     {
      "prenda": "Kit portero local, pantalón",
      "producto": "Pantalón largo de arquero",
      "canasta": true,
-     "precio": 15882,
+     "precio": 15088,
      "prendas": [
       4,
       0,
       4
      ],
      "valor": [
-      63528,
+      60352,
       0,
-      63528
+      60352
      ]
     },
     {
@@ -2735,32 +2720,32 @@
      "prenda": "Kit portero visita, polera",
      "producto": "Polera de arquero manga larga",
      "canasta": true,
-     "precio": 15882,
+     "precio": 15088,
      "prendas": [
       4,
       0,
       4
      ],
      "valor": [
-      63528,
+      60352,
       0,
-      63528
+      60352
      ]
     },
     {
      "prenda": "Kit portero visita, pantalón",
      "producto": "Pantalón largo de arquero",
      "canasta": true,
-     "precio": 15882,
+     "precio": 15088,
      "prendas": [
       4,
       0,
       4
      ],
      "valor": [
-      63528,
+      60352,
       0,
-      63528
+      60352
      ]
     },
     {
@@ -2805,73 +2790,73 @@
     164
    ],
    "valor": [
-    2050084,
+    1983940,
     368060,
-    2050084
+    1983940
    ],
    "lineas": [
     {
      "prenda": "Camiseta juego local",
      "producto": "Camiseta de juego sublimada",
      "canasta": true,
-     "precio": 14202,
+     "precio": 13492,
      "prendas": [
       20,
       0,
       20
      ],
      "valor": [
-      284040,
+      269840,
       0,
-      284040
+      269840
      ]
     },
     {
      "prenda": "Camiseta juego visita futsal M",
      "producto": "Camiseta de juego sublimada",
      "canasta": true,
-     "precio": 14202,
+     "precio": 13492,
      "prendas": [
       20,
       0,
       20
      ],
      "valor": [
-      284040,
+      269840,
       0,
-      284040
+      269840
      ]
     },
     {
      "prenda": "Short de juego local",
      "producto": "Short de juego",
      "canasta": true,
-     "precio": 12521,
+     "precio": 11895,
      "prendas": [
       20,
       0,
       20
      ],
      "valor": [
-      250420,
+      237900,
       0,
-      250420
+      237900
      ]
     },
     {
      "prenda": "Short de juego visita M",
      "producto": "Short de juego",
      "canasta": true,
-     "precio": 12521,
+     "precio": 11895,
      "prendas": [
       20,
       0,
       20
      ],
      "valor": [
-      250420,
+      237900,
       0,
-      250420
+      237900
      ]
     },
     {
@@ -2910,32 +2895,32 @@
      "prenda": "Kit portero local, polera",
      "producto": "Polera de arquero manga larga",
      "canasta": true,
-     "precio": 15882,
+     "precio": 15088,
      "prendas": [
       4,
       0,
       4
      ],
      "valor": [
-      63528,
+      60352,
       0,
-      63528
+      60352
      ]
     },
     {
      "prenda": "Kit portero local, pantalón",
      "producto": "Pantalón largo de arquero",
      "canasta": true,
-     "precio": 15882,
+     "precio": 15088,
      "prendas": [
       4,
       0,
       4
      ],
      "valor": [
-      63528,
+      60352,
       0,
-      63528
+      60352
      ]
     },
     {
@@ -2958,32 +2943,32 @@
      "prenda": "Kit portero visita, polera",
      "producto": "Polera de arquero manga larga",
      "canasta": true,
-     "precio": 15882,
+     "precio": 15088,
      "prendas": [
       4,
       0,
       4
      ],
      "valor": [
-      63528,
+      60352,
       0,
-      63528
+      60352
      ]
     },
     {
      "prenda": "Kit portero visita, pantalón",
      "producto": "Pantalón largo de arquero",
      "canasta": true,
-     "precio": 15882,
+     "precio": 15088,
      "prendas": [
       4,
       0,
       4
      ],
      "valor": [
-      63528,
+      60352,
       0,
-      63528
+      60352
      ]
     },
     {
@@ -3183,73 +3168,73 @@
     140
    ],
    "valor": [
-    1769740,
+    1714620,
     368060,
-    1769740
+    1714620
    ],
    "lineas": [
     {
      "prenda": "Camiseta juego local",
      "producto": "Camiseta de juego sublimada",
      "canasta": true,
-     "precio": 14202,
+     "precio": 13492,
      "prendas": [
       20,
       0,
       20
      ],
      "valor": [
-      284040,
+      269840,
       0,
-      284040
+      269840
      ]
     },
     {
      "prenda": "Camiseta juego visita",
      "producto": "Camiseta de juego sublimada",
      "canasta": true,
-     "precio": 14202,
+     "precio": 13492,
      "prendas": [
       20,
       0,
       20
      ],
      "valor": [
-      284040,
+      269840,
       0,
-      284040
+      269840
      ]
     },
     {
      "prenda": "Short de juego local",
      "producto": "Short de juego",
      "canasta": true,
-     "precio": 13361,
+     "precio": 12693,
      "prendas": [
       20,
       0,
       20
      ],
      "valor": [
-      267220,
+      253860,
       0,
-      267220
+      253860
      ]
     },
     {
      "prenda": "Short de juego visita",
      "producto": "Short de juego",
      "canasta": true,
-     "precio": 13361,
+     "precio": 12693,
      "prendas": [
       20,
       0,
       20
      ],
      "valor": [
-      267220,
+      253860,
       0,
-      267220
+      253860
      ]
     },
     {
@@ -3294,57 +3279,57 @@
     120
    ],
    "valor": [
-    1552940,
+    1508660,
     368060,
-    1552940
+    1508660
    ],
    "lineas": [
     {
      "prenda": "Camiseta juego local vóleibol M",
      "producto": "Camiseta de juego sublimada",
      "canasta": true,
-     "precio": 15042,
+     "precio": 14290,
      "prendas": [
       20,
       0,
       20
      ],
      "valor": [
-      300840,
+      285800,
       0,
-      300840
+      285800
      ]
     },
     {
      "prenda": "Camiseta juego visita vóleibol M",
      "producto": "Camiseta de juego sublimada",
      "canasta": true,
-     "precio": 15042,
+     "precio": 14290,
      "prendas": [
       20,
       0,
       20
      ],
      "valor": [
-      300840,
+      285800,
       0,
-      300840
+      285800
      ]
     },
     {
      "prenda": "Calza local vóleibol M",
      "producto": "Calza de competencia",
      "canasta": true,
-     "precio": 14202,
+     "precio": 13492,
      "prendas": [
       20,
       0,
       20
      ],
      "valor": [
-      284040,
+      269840,
       0,
-      284040
+      269840
      ]
     },
     {
@@ -3389,8 +3374,8 @@
     15
    ],
    "valor": [
-    776885,
-    776885,
+    751845,
+    751845,
     276045
    ],
    "lineas": [
@@ -3398,15 +3383,15 @@
      "prenda": "Polera algodón H",
      "producto": "Polera de algodón escalada",
      "canasta": true,
-     "precio": 12521,
+     "precio": 11895,
      "prendas": [
       20,
       20,
       0
      ],
      "valor": [
-      250420,
-      250420,
+      237900,
+      237900,
       0
      ]
     },
@@ -3414,15 +3399,15 @@
      "prenda": "Short de juego local",
      "producto": "Short de juego",
      "canasta": true,
-     "precio": 12521,
+     "precio": 11895,
      "prendas": [
       20,
       20,
       0
      ],
      "valor": [
-      250420,
-      250420,
+      237900,
+      237900,
       0
      ]
     },
@@ -3452,8 +3437,8 @@
     15
    ],
    "valor": [
-    810505,
-    810505,
+    783785,
+    783785,
     276045
    ],
    "lineas": [
@@ -3461,15 +3446,15 @@
      "prenda": "Polera algodón M",
      "producto": "Polera de algodón escalada",
      "canasta": true,
-     "precio": 12521,
+     "precio": 11895,
      "prendas": [
       20,
       20,
       0
      ],
      "valor": [
-      250420,
-      250420,
+      237900,
+      237900,
       0
      ]
     },
@@ -3477,15 +3462,15 @@
      "prenda": "Calza local M",
      "producto": "Calza de competencia",
      "canasta": true,
-     "precio": 14202,
+     "precio": 13492,
      "prendas": [
       20,
       20,
       0
      ],
      "valor": [
-      284040,
-      284040,
+      269840,
+      269840,
       0
      ]
     },
@@ -3764,25 +3749,25 @@
     1600
    ],
    "valor": [
-    58286400,
-    37252600,
-    33059300
+    56602200,
+    36620200,
+    32636600
    ],
    "lineas": [
     {
      "prenda": "Buzo completo",
      "producto": "Buzo institucional (chaqueta y pantalón)",
      "canasta": true,
-     "precio": 41933,
+     "precio": 39836,
      "prendas": [
       600,
       200,
       100
      ],
      "valor": [
-      25159800,
-      8386600,
-      4193300
+      23901600,
+      7967200,
+      3983600
      ]
     },
     {
@@ -3821,16 +3806,16 @@
      "prenda": "Poleras de entrenamiento",
      "producto": "Polera de entrenamiento",
      "canasta": true,
-     "precio": 14202,
+     "precio": 13492,
      "prendas": [
       600,
       300,
       300
      ],
      "valor": [
-      8521200,
-      4260600,
-      4260600
+      8095200,
+      4047600,
+      4047600
      ]
     }
    ]
