@@ -135,6 +135,11 @@ def v(x):
     return e(x)
 
 
+def telefonos(html):
+    """Evita que un teléfono (+56 9 1234 5678) quede cortado entre dos líneas."""
+    return re.sub(r"\+\d+(?: \d+)+", lambda m: m.group(0).replace(" ", "&nbsp;"), html)
+
+
 def tramos(numeros):
     """[1, 2, 3, 5] pasa a "4.1 a 4.3 y 4.5"."""
     grupos = []
@@ -283,7 +288,7 @@ el suministro de indumentaria deportiva de sus selecciones por 36 meses.</p>
 
     filas = "".join(
         f"<tr><td><b>{v(r['cliente'])}</b></td><td>{v(r['objeto'])}<br>Prendas: {v(r['prendas'])}</td>"
-        f"<td>{v(r['periodo'])}</td><td>{v(r['contacto'])}</td></tr>" for r in REFERENCIAS)
+        f"<td>{v(r['periodo'])}</td><td>{telefonos(v(r['contacto']))}</td></tr>" for r in REFERENCIAS)
     contingencia = ("Reserva local de 15% de las cantidades del año para reponer en 10 días hábiles; reposición de "
                     "prendas rechazadas en 3 días hábiles, sin costo para la UC; confirmación de cada orden de compra "
                     "en 2 días hábiles; y aviso a la UC dentro de 48 horas ante caso fortuito o fuerza mayor.")
