@@ -1,0 +1,91 @@
+{
+ "mm_por_px": 0.09,
+ "grafica": [
+  42.62,
+  50.0
+ ],
+ "caja_px": [
+  147.0,
+  219.0,
+  625.0,
+  779.83
+ ],
+ "isotipo": {
+  "ancho": 14.13,
+  "alto": 12.57,
+  "desde_arriba": 0.0,
+  "centro_desde_eje": 0.05
+ },
+ "nombre": {
+  "ancho": 21.84,
+  "alto": 4.31,
+  "desde_arriba": 14.59,
+  "centro_desde_eje": 0.0
+ },
+ "registrada": {
+  "ancho": 1.34,
+  "alto": 1.34,
+  "desde_arriba": 14.59,
+  "centro_desde_eje": 11.96
+ },
+ "talla": {
+  "ancho": 11.95,
+  "alto": 8.29,
+  "desde_arriba": 21.75,
+  "centro_desde_eje": 0.0
+ },
+ "linea_talla": {
+  "ancho": 12.21,
+  "alto": 0.77,
+  "desde_arriba": 25.87,
+  "centro_desde_eje": -15.2
+ },
+ "olas": {
+  "ancho": 5.56,
+  "alto": 4.01,
+  "desde_arriba": 33.77,
+  "centro_desde_eje": -11.1
+ },
+ "gota": {
+  "ancho": 4.28,
+  "alto": 5.41,
+  "desde_arriba": 32.57,
+  "centro_desde_eje": 11.14
+ },
+ "separador": {
+  "ancho": 0.27,
+  "alto": 8.29,
+  "desde_arriba": 33.34,
+  "centro_desde_eje": 0.0
+ },
+ "respirable": {
+  "ancho": 11.86,
+  "alto": 1.55,
+  "desde_arriba": 39.93,
+  "centro_desde_eje": -11.1
+ },
+ "secado_rapido": {
+  "ancho": 8.11,
+  "alto": 3.77,
+  "desde_arriba": 39.03,
+  "centro_desde_eje": 11.1
+ },
+ "linea_inferior": {
+  "ancho": 42.62,
+  "alto": 0.65,
+  "desde_arriba": 45.3,
+  "centro_desde_eje": 0.0
+ },
+ "poliester": {
+  "ancho": 27.99,
+  "alto": 2.62,
+  "desde_arriba": 47.38,
+  "centro_desde_eje": 0.0
+ },
+ "trazo_minimo": {
+  "registrada": 0.16,
+  "textos": 0.21,
+  "lineas": 0.27,
+  "iconos": 0.31
+ }
+}
