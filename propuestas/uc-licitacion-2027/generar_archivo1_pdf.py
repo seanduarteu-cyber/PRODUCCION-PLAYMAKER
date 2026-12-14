@@ -81,10 +81,14 @@ OFERENTE = {
     "bodega": "Chiloé 1240, Santiago, en el mismo recinto de la fábrica",
     "importacion": "No aplica: fabricación en Chile, en talleres propios.",
 }
-# Respaldos del Anexo 4 (facturas, cartas): van a continuación del anexo, cada uno con su portada y el documento
-# original incrustado sin modificar. El PDF del respaldo está en privado/; "recorte" es el área útil de su página, en
-# puntos PDF [x0, y0, x1, y1].
+# Respaldos del Anexo 4 (facturas): van a continuación del anexo, primero un índice y luego cada factura en su página,
+# con el documento original incrustado sin modificar (reducido si no cabe). El PDF del respaldo está en privado/;
+# "recorte" es el área útil de su página, en puntos PDF [x0, y0, x1, y1]; "emisor" es el RUT de quien la emitió.
 RESPALDOS = PRIV.get("respaldos", [])
+# Si alguna factura la emitió otra sociedad, el índice declara su relación con el oferente.
+RELACION = (cargar(PRIV.get("relacion_emisor", {"pendiente": "relación de la sociedad emisora con el oferente y "
+                                                              "documento que la acredite"}))
+            if any(r["emisor"] != OFERENTE["rut"] for r in RESPALDOS) else None)
 REFERENCIAS = [cargar(r) for r in PRIV.get("referencias", [])] or [
     {"cliente": P("cliente"), "objeto": P("objeto"), "prendas": P("número de prendas"), "periodo": P("período"),
      "contacto": P("nombre, cargo y teléfono o correo")}]
@@ -113,6 +117,10 @@ CSS_A1 = """
 .compacto p.intro { margin: 2mm 0 2mm; }
 .compacto h2 { margin: 4.5mm 0 1.8mm; }
 .compacto .firma { margin-top: 8mm; }
+.a1 table.respaldos td.monto { text-align: right; white-space: nowrap; }
+.a1.respaldo h1 { font-size: 16pt; }
+.a1.respaldo p.intro { margin: 1.5mm 0 0; }
+.a1.respaldo .hueco { margin-top: 3mm; }
 """
 
 
@@ -123,6 +131,51 @@ def v(x):
     if isinstance(x, Pendiente):
         return f"<span class='blanco'>Pendiente: {e(x)}</span>"
     return e(x)
+
+
+def tramos(numeros):
+    """[1, 2, 3, 5] pasa a "4.1 a 4.3 y 4.5"."""
+    grupos = []
+    for n in numeros:
+        if grupos and n == grupos[-1][1] + 1:
+            grupos[-1][1] = n
+        else:
+            grupos.append([n, n])
+    partes = [f"4.{a}" if a == b else (f"4.{a} y 4.{b}" if b == a + 1 else f"4.{a} a 4.{b}") for a, b in grupos]
+    return partes[0] if len(partes) == 1 else ", ".join(partes[:-1]) + " y " + partes[-1]
+
+
+def indice_respaldos():
+    if not RESPALDOS:
+        return ""
+    filas = "".join(
+        f"<tr><td><b>4.{i}</b></td><td><b>{e(r['cliente'])}</b><br>RUT {e(r['rut_cliente'])}</td>"
+        f"<td>N° {e(r['factura'])}<br>{e(r['fecha'])}</td><td>{e(r['detalle'])}</td>"
+        f"<td class='monto'>{e(r['neto'])}</td></tr>" for i, r in enumerate(RESPALDOS, 1))
+    por_emisor = {}
+    for i, r in enumerate(RESPALDOS, 1):
+        por_emisor.setdefault(r["emisor"], []).append(i)
+    emisores = "; ".join(
+        f"{'las facturas' if len(ns) > 1 else 'la factura'} {tramos(ns)}, por "
+        f"{'el oferente, ' if rut == OFERENTE['rut'] else ''}Playmaker SpA, RUT {e(rut)}"
+        for rut, ns in por_emisor.items())
+    relacion = ("" if RELACION is None else
+                f"<p class='intro'><b>Relación de la sociedad emisora con el oferente:</b> {v(RELACION)}</p>")
+    return f"""
+<section class="nueva a1 compacto">
+<div class="eyebrow">Anexo 4, respaldos</div>
+<h1>Índice de respaldos de la experiencia comercial</h1>
+<p class="intro">Facturas electrónicas a los clientes declarados en el Anexo 4, en el orden de la tabla de referencias.
+Cada una va en la página siguiente con su número de respaldo, tal como fue emitida.</p>
+<table class="ref respaldos">
+<colgroup><col style="width:7%"><col style="width:25%"><col style="width:17%"><col style="width:37%">
+<col style="width:14%"></colgroup>
+<thead><tr><th>N°</th><th>Cliente</th><th>Factura y fecha</th><th>Detalle</th><th>Monto neto</th></tr></thead>
+{filas}</table>
+<p class="intro">Emisión: {emisores}. Todas son documentos tributarios electrónicos con timbre del SII, verificables
+en www.sii.cl con el RUT del emisor, el folio, la fecha y el monto total.</p>
+{relacion}
+</section>"""
 
 
 def anexo(n, titulo, cuerpo, clase=""):
@@ -232,15 +285,17 @@ el suministro de indumentaria deportiva de sus selecciones por 36 meses.</p>
     contingencia = ("Reserva local de 15% de las cantidades del año para reponer en 10 días hábiles; reposición de "
                     "prendas rechazadas en 3 días hábiles, sin costo para la UC; confirmación de cada orden de compra "
                     "en 2 días hábiles; y aviso a la UC dentro de 48 horas ante caso fortuito o fuerza mayor.")
-    lista_respaldos = (f"<p class='nota'>{'Respaldo adjunto' if len(RESPALDOS) == 1 else 'Respaldos adjuntos'} a "
-                       "continuación de este anexo: " + "; ".join(f"4.{i}, {e(r['resumen'])}"
-                                                                  for i, r in enumerate(RESPALDOS, 1)) + ".</p>"
+    lista_respaldos = (f"<p class='nota'>Respaldos adjuntos a continuación de este anexo: {len(RESPALDOS)} "
+                       f"{'factura electrónica' if len(RESPALDOS) == 1 else 'facturas electrónicas'} a los clientes "
+                       f"declarados, numeradas desde 4.1 y detalladas en el índice de respaldos.</p>"
                        ) if RESPALDOS else ""
-    respaldos = "".join(f"""
-<section class="nueva a1">
+    respaldos = indice_respaldos() + "".join(f"""
+<section class="nueva a1 respaldo">
 <div class="eyebrow">Anexo 4, respaldo 4.{i}</div>
-<h1>{e(r['titulo'])}</h1>
-{kv([(e(a), e(b)) for a, b in r['datos']])}
+<h1>Factura N° {e(r['factura'])} a {e(r['cliente'])}</h1>
+<p class="intro">Emitida el {e(r['fecha'])} por Playmaker SpA, RUT {e(r['emisor'])}{
+        ', contra la ' + e(r['oc']) if r['oc'] else ''}, por un total de {e(r['total'])} con IVA. Referencia del
+Anexo 4: {e(r['referencia'])}.</p>
 <div class="hueco" style="height:{alto_mm(r):.0f}mm"><span class="marca">RESPALDO-4-{i}</span></div>
 </section>""" for i, r in enumerate(RESPALDOS, 1))
     a4 = anexo(4, "Experiencia comercial y capacidad operativa", clase=" compacto", cuerpo=f"""
@@ -285,12 +340,19 @@ def documento(cuerpo, titulo):
 
 
 PT_MM = 72 / 25.4
+ANCHO_MAX, ALTO_MAX = 500, 205 * PT_MM  # espacio para el documento bajo el título del respaldo, en puntos
+
+
+def escala(r):
+    """Reducción del documento del respaldo para que quepa en su página (nunca se amplía)."""
+    x0, y0, x1, y1 = r["recorte"]
+    return min(1, ANCHO_MAX / (x1 - x0), ALTO_MAX / (y1 - y0))
 
 
 def alto_mm(r):
-    """Alto del hueco que ocupa el documento del respaldo, a escala 1."""
+    """Alto del hueco que ocupa el documento del respaldo, ya reducido."""
     x0, y0, x1, y1 = r["recorte"]
-    return (y1 - y0) / PT_MM + 2
+    return (y1 - y0) * escala(r) / PT_MM + 2
 
 
 def incrustar_respaldos(salida):
@@ -315,9 +377,10 @@ def incrustar_respaldos(salida):
         origen = PdfReader(str(PRIVADO.parent / r["archivo"])).pages[r["pagina"] - 1]
         origen.mediabox.lower_left, origen.mediabox.upper_right = (x0, y0), (x1, y1)
         origen.cropbox.lower_left, origen.cropbox.upper_right = (x0, y0), (x1, y1)
-        dx = x + (ancho_util - (x1 - x0)) / 2 - x0
-        dy = (alto_pag - y_arriba) - y1
-        pagina.merge_transformed_page(origen, Transformation().translate(dx, dy))
+        s = escala(r)
+        dx = x + (ancho_util - (x1 - x0) * s) / 2 - x0 * s
+        dy = (alto_pag - y_arriba) - y1 * s
+        pagina.merge_transformed_page(origen, Transformation().scale(s).translate(dx, dy))
     with open(salida, "wb") as f:
         out.write(f)
 
@@ -337,7 +400,8 @@ def a_pdf(html, salida, pie):
 def pendientes():
     def planos(x):
         return [z for y in x for z in planos(y)] if isinstance(x, list) else [x]
-    datos = [REP_RUT, REP_CORREO] + list(OFERENTE.values()) + [x for r in REFERENCIAS for x in planos(list(r.values()))]
+    datos = ([REP_RUT, REP_CORREO, RELACION] + list(OFERENTE.values())
+             + [x for r in REFERENCIAS for x in planos(list(r.values()))])
     return [x for x in datos if isinstance(x, Pendiente)]
 
 
