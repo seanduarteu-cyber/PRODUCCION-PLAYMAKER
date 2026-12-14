@@ -1,23 +1,51 @@
-CATÁLOGO ORDENADO DEL 18-11-2026 · qué cambia en los sistemas
+CATÁLOGO ORDENADO DEL 03-12-2026 · qué cambia en los sistemas
 =============================================================
 
-El catálogo del 18-11-2026 tiene 104 moldes (113 páginas). Los 95 del catálogo anterior siguen igual (mismo número,
-código y orden relativo) y se agregan 9 moldes y una sección:
+El catálogo del 03-12-2026 tiene 110 moldes (119 páginas). Los 104 del catálogo del 18-11 siguen igual (mismo número,
+código y sección) y se agregan 6 moldes, todos camisetas:
+  Fútbol      E13 FUTHOMU02 · U de Chile, manga raglán, cuello redondo (masculino, XS a XXXXL), tras el 86
+  Vóleibol    95 VOINMUJV03 · infantil femenino, sin mangas, cuello v, tras el 88
+              96 VOINMUJVCC03 · infantil femenino, sin mangas, cuello v cruzado
+  Hockey      E12 HO-MUJ03 · espalda cubierta, sin mangas, cuello redondo (femenino), tras el 84
+  Rugby       94 RB-CSUB RETRO · retro, manga raglán, cuello camisero (masculino), tras el 79
+              E14 RB-CSUB RETRO · retro Nómades, manga raglán, cuello camisero (masculino)
+Secciones: Fútbol 37 · Básquetbol 26 · Vóleibol 8 · Hockey 8 · Rugby 17 · Multideporte 4 · Salida y entrenamiento 7 ·
+Running y atletismo 3. Los especiales se guardan como N° 101 en adelante: E12 = 112, E13 = 113, E14 = 114.
+
+DIFERENCIAS CON EL PDF (conviene corregirlas en el catálogo original)
+- Hay dos moldes «E_13»: la camiseta de la U de Chile (página 39) y la RB-CSUB RETRO Nómades (página 102). En los
+  sistemas la de la U de Chile es E13 y la Nómades queda como E14.
+- El 96 dice VOINMUJVCCO3 (con letra O al final): en los sistemas queda VOINMUJVCC03 (cero), así se reconoce sin mangas.
+- El 94 y la E14 (RB-CSUB RETRO) no llevan tipo de manga en el índice: por su dibujo son manga raglán y en los sistemas
+  se tratan como camisetas con mangas (manga corta o larga). El 96 tampoco lo lleva: es sin mangas.
+- La E02 sigue figurando como RB-HOMUCC02 con «R» en el índice: en los sistemas es RB-HOMUCC03, sin mangas (SQL 19B).
+- El 62 (RB-HOMCL02) tiene un dibujo nuevo en su guía (mismas medidas) y la E01 un ajuste menor: sus guías se cambiaron.
+
+QUÉ HAY QUE HACER (en este orden)
+1. Base de FICHAS › SQL Editor: pegar SQL_28A_FICHAS_catalogo_03_12_moldes_nuevos.sql › Run.
+   Al final debe decir: moldes_del_catalogo 110 · sin_orden 0 · fuera_del_catalogo 0 · nuevos_del_03_12 6 de 6, con
+   nuevos_con_otro_codigo vacío (si muestra algo, ese N° ya existía en la base con otro molde: avisar antes de seguir).
+   (Opcional) SQL_17C_FICHAS_revisar_moldes_SOLO_LECTURA.sql: debe decir «110 de 110 OK».
+2. Netlify: subir los 3 zip (Planificación, panel de fichas y sitio del cliente).
+   El zip de Planificación trae la carpeta «guias» con las 110 guías de tallas: se sube tal cual.
+3. Planificación › Configuración: anotar la tarifa de confección de los 6 moldes nuevos (el costeo la toma por molde).
+4. Fichas ya ingresadas con un molde escrito a mano (por ejemplo «E_13» en la U de Chile): abrir la ficha técnica en el
+   panel y elegir el molde del catálogo (E13); así Planificación toma su despiece, su tarifa y su guía.
+5. Despiece de los nuevos: se define en el panel (Catálogo de moldes y despiece), como los demás.
+
+TALLAS
+- E13 lleva XXXXL (como el 18); el 94, la E12 y la E14 van de XS a XXXL; el 95 y el 96, de 4 a 16.
+- Sin mangas (no se pregunta el largo de manga al cliente): 95, 96 y E12.
+
+ANTES: CATÁLOGO ORDENADO DEL 18-11-2026
+--------------------------------------
+El catálogo del 18-11-2026 tenía 104 moldes (113 páginas): a los 95 del catálogo anterior les sumó 9 moldes y una sección:
   Fútbol                 85 FUT-SH femenino y 86 FUT-SH infantil (antes eran las páginas sin número), tras el 69
   Vóleibol               87 VOMUJMAV03 femenino (el 56 es la versión PRO, mismo código) y 88 VOHOMMAV03 masculino
   Multideporte           89 CA-L-MUJ calza larga femenina
   Salida y entrenamiento 90 BU-MUJ pantalón de buzo femenino
   Running y atletismo    sección nueva: 91, 92 y 93 RN-CSUB (femenino, masculino e infantil; sin mangas, espalda olímpica)
-Secciones: Fútbol 36 · Básquetbol 26 · Vóleibol 6 · Hockey 7 · Rugby 15 · Multideporte 4 · Salida y entrenamiento 7 ·
-Running y atletismo 3.
-
-QUÉ HAY QUE HACER (en este orden)
-1. Base de FICHAS › SQL Editor: pegar SQL_25A_FICHAS_catalogo_18_11_moldes_nuevos.sql › Run.
-   Al final debe decir: moldes_del_catalogo 104 · sin_orden 0 · fuera_del_catalogo 0 · nuevos_del_18_11 9 de 9.
-   (Opcional) SQL_17C_FICHAS_revisar_moldes_SOLO_LECTURA.sql: debe decir «104 de 104 OK».
-   Si la base no aceptara «calza larga» o «buzo» como tipo de prenda, el 89 queda como short y el 90 como pantalón.
-2. Netlify: subir los 3 zip (Planificación, panel de fichas y sitio del cliente).
-   El zip de Planificación trae la carpeta «guias» con las 104 guías de tallas, sacadas del catálogo nuevo: se sube tal cual.
+Se cargaba con el SQL 25A (lo reemplaza el 28A, que incluye esos 9).
 
 TIPO DE MANGA (columna nueva del índice: C clásica, R raglán, S sin manga)
 - Coincide con lo que ya hacen los sistemas por el código del molde (…01 C, …02 R, …03 S), salvo:
@@ -28,7 +56,8 @@ TIPO DE MANGA (columna nueva del índice: C clásica, R raglán, S sin manga)
   XXXXL en 88 y 91.
 
 GUÍAS DE TALLAS
-- Las 104 guías (una por molde, sacadas de la página de cada molde en el catálogo del 18-11) vienen con el sistema,
+- Las 110 guías (una por molde, sacadas de la página de cada molde en el catálogo; las del 03-12 para los nuevos, el 62 y
+  la E01) vienen con el sistema,
   en el sitio de Planificación (carpeta guias). Las usan los tres: el cliente al cargar tallas, el panel de fichas
   (ficha técnica y catálogo de moldes) y Planificación («Moldes vigentes» › Ver guía). Ya no hay que subirlas a mano.
 - Si el catálogo cambia, se vuelven a generar desde el PDF nuevo.

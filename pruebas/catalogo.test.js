@@ -119,13 +119,14 @@ function sinMezcla(r, cuando) {
   let r = await panel(b, 'con17a');
   ok(r.orden.slice(0, 3).join() === '1,2,3' && r.orden.indexOf(104) === 28 && r.orden.indexOf(69) === 33, 'moldes en el orden del catálogo completo: parte en 01, E04 después del 28, 69 cierra Fútbol');
   ok(es(r.secciones, SECCIONES), 'secciones del catálogo en orden: ' + r.secciones.join(', '));
-  ok(r.orden.length === 104 && r.orden[103] === 93 && r.orden.indexOf(85) === 34 && r.orden.indexOf(90) === 100, 'los 104 moldes del catálogo del 18-11: 85 y 86 cierran Fútbol, el 90 Salida y el último es el 93 (Running y atletismo)');
+  ok(r.orden.length === 110 && r.orden[109] === 93 && r.orden.indexOf(85) === 34 && r.orden.indexOf(113) === 36 && r.orden.indexOf(90) === 106, 'los 110 moldes del catálogo del 03-12: 85, 86 y E13 cierran Fútbol, el 90 Salida y el último es el 93 (Running y atletismo)');
+  ok(r.orden.slice(r.orden.indexOf(88), r.orden.indexOf(88) + 3).join() === '88,95,96' && r.orden[r.orden.indexOf(84) + 1] === 112 && r.orden.slice(r.orden.indexOf(79), r.orden.indexOf(79) + 3).join() === '79,94,114', 'moldes nuevos del 03-12: 95 y 96 tras el 88 (Vóleibol), E12 tras el 84 (Hockey), 94 y E14 tras el 79 (Rugby)');
   ok(r.rugbyFem.slice(0, 5).join() === '59,61,63,111,83', 'ficha técnica, camiseta femenina de rugby: primero las de Rugby, con E11 y el 83 nuevo (' + r.rugbyFem.slice(0, 6).join(',') + '…)');
   ok(r.hockeyFem.slice(0, 4).join() === '111,64,65,84', 'con Hockey: el ya elegido (E11) arriba, luego 64, 65 y el 84 nuevo (' + r.hockeyFem.slice(0, 5).join(',') + '…)');
   ok(r.femTrasCambio === 'RB-MUJU02|111' && r.masTrasCambio === 'RB-HOMU02|58', 'cambiar el deporte no borra los moldes ya elegidos (ni el 58, que es de Rugby)');
   ok(es(r.titulos, SECCIONES), 'pantalla «Catálogo de moldes» con el título de cada sección (ninguno fuera del catálogo)');
   ok(/planificacion-playmaker\.netlify\.app\/guias\/molde-01\.jpg/.test(r.guia01) && /guias\/molde-83\.jpg/.test(r.guia83) && r.guiaServida === 200, 'guías del catálogo: el panel las toma del sistema (' + r.guia83 + ' → ' + r.guiaServida + ')');
-  ok(r.tarjetas[0] === '01' && r.tarjetas.length === 104 && r.tarjetas.indexOf('83') > r.tarjetas.indexOf('E11') && r.tarjetas.indexOf('84') === r.tarjetas.indexOf('E09') + 1, 'tarjetas en el orden del catálogo (83 tras E11, 84 tras E09)');
+  ok(r.tarjetas[0] === '01' && r.tarjetas.length === 110 && r.tarjetas.indexOf('83') > r.tarjetas.indexOf('E11') && r.tarjetas.indexOf('84') === r.tarjetas.indexOf('E09') + 1 && r.tarjetas.indexOf('E12') === r.tarjetas.indexOf('84') + 1, 'tarjetas en el orden del catálogo (83 tras E11, 84 tras E09, E12 tras el 84)');
   sinMezcla(r, '');
   ok(r.catRunning.slice(0, 3).join() === '91,92,93' && !de(r.catRunning, 'FUT').length && r.catRunning.includes(80), 'catálogo con Running y atletismo: 91, 92 y 93, y después multideporte y salida (' + r.catRunning.slice(0, 6).join(',') + '…)');
   ok(r.catFutbol.includes(85) && r.catFutbol.includes(86) && !r.catFutbol.includes(91), 'catálogo con Fútbol: trae los shorts 85 y 86, no los de Running');
@@ -142,28 +143,29 @@ function sinMezcla(r, cuando) {
 
   console.log('— Panel de fichas, sin conexión a la tabla moldes (respaldo del código)');
   r = await panel(b, 'sinbase');
-  ok(r.orden.slice(0, 3).join() === '1,2,3' && r.orden.length === 104 && r.orden[103] === 93, 'el respaldo ya trae el catálogo del 18-11 (104 moldes)');
+  ok(r.orden.slice(0, 3).join() === '1,2,3' && r.orden.length === 110 && r.orden[109] === 93, 'el respaldo ya trae el catálogo del 03-12 (110 moldes)');
   ok(!r.errores.length, 'sin errores JS ' + r.errores.join(' | '));
 
   console.log('— Planificación, base con el SQL 17A');
   r = await plan(b, 'con17a');
   ok(es(r.grupos.map(g => g[0]), SECCIONES), 'lista de moldes al ingresar un pedido, por sección del catálogo: ' + r.grupos.map(g => g[0]).join(', '));
   const g = Object.fromEntries(r.grupos);
-  ok(g['Fútbol'][0] === '01' && g['Fútbol'].indexOf('E04') === 28 && g['Fútbol'].slice(-3).join() === '69,85,86' && g['Fútbol'].length === 36, 'Fútbol en el orden del catálogo (01 al 28, E04, 72 al 75, 69, 85 y 86)');
-  ok(g['Vóleibol'].join() === '55,56,57,E05,87,88' && g['Running y atletismo'].join() === '91,92,93' && g['Multideporte'].includes('89') && g['Salida y entrenamiento'].slice(-1)[0] === '90', 'moldes nuevos del 18-11: 87 y 88 en Vóleibol, 89 en Multideporte, 90 en Salida y 91 a 93 en Running y atletismo');
+  ok(g['Fútbol'][0] === '01' && g['Fútbol'].indexOf('E04') === 28 && g['Fútbol'].slice(-4).join() === '69,85,86,E13' && g['Fútbol'].length === 37, 'Fútbol en el orden del catálogo (01 al 28, E04, 72 al 75, 69, 85, 86 y E13)');
+  ok(g['Vóleibol'].join() === '55,56,57,E05,87,88,95,96' && g['Running y atletismo'].join() === '91,92,93' && g['Multideporte'].includes('89') && g['Salida y entrenamiento'].slice(-1)[0] === '90', 'moldes del 18-11 y del 03-12: 87, 88, 95 y 96 en Vóleibol, 89 en Multideporte, 90 en Salida y 91 a 93 en Running y atletismo');
+  ok(g['Hockey'].slice(-2).join() === '84,E12' && g['Rugby'].slice(-3).join() === '79,94,E14', 'moldes nuevos del 03-12: E12 cierra Hockey; 94 y E14 cierran Rugby');
   ok(g['Rugby'].includes('83') && g['Hockey'].includes('84') && g['Rugby'].includes('E01'), 'Rugby trae el 83 y los E01…; Hockey el 84');
   ok(es(r.titulos, SECCIONES), '«Moldes vigentes» con el título de cada sección');
   const mg = r.mangas;
-  ok(mg.ml.includes('01 · FUTMUJU01 · ML') && mg.ml.includes('18 · FUTHOMU02 · ML') && !mg.ml.some(k => /^(34|55|64|81) · |^E02 · /.test(k)) && mg.ml.length === 45,
-    'manga larga: solo las 45 camisetas de manga clásica (…01) o raglán (…02); ninguna …03 ni la E02 (' + mg.ml.length + ')');
+  ok(mg.ml.includes('01 · FUTMUJU01 · ML') && mg.ml.includes('18 · FUTHOMU02 · ML') && mg.ml.includes('E13 · FUTHOMU02 · ML') && mg.ml.includes('94 · RB-CSUB RETRO · ML') && !mg.ml.some(k => /^(34|55|64|81|95|96) · |^E0?2 · |^E12 · /.test(k)) && mg.ml.length === 48,
+    'manga larga: solo las 48 camisetas con mangas (…01, …02, E13 y las retro de rugby 94 y E14); ninguna …03, ni la E02 ni la E12 (' + mg.ml.length + ')');
   ok(mg.n01 === 'Fútbol, manga clásica, cuello redondo · manga corta' && mg.n01ml === 'Fútbol, manga clásica, cuello redondo · manga larga', 'molde 01: «' + mg.n01 + '» y «' + mg.n01ml + '»');
   ok(mg.n34 === 'Básquetbol, sin mangas, cuello v', 'molde 34 (…03): «' + mg.n34 + '», sin manga corta ni larga');
   ok(mg.clave34 === '34 · BKHOMV03' && mg.clave18 === '18 · FUTHOMU02 · ML', 'ficha con manga larga: el 18 pasa a «· ML»; el 34 (sin mangas) no');
   ok(mg.e02 === 'E02 · RB-HOMUCC03' && mg.e02vieja === 'E02 · RB-HOMUCC03' && mg.e02sel && mg.e02tarifa === 4321,
     'E02 es RB-HOMUCC03 (sin mangas); un pedido o una tarifa guardados con RB-HOMUCC02 siguen valiendo');
-  ok(r.guia83 === 'guias/molde-83.jpg' && r.guiaServida === 200 && r.guiasArchivo === 104, '«Ver guía» abre la guía del catálogo que viene con el sitio (' + r.guiasArchivo + ' de 104 en la carpeta guias)');
-  ok(r.filas[0] === '01' && r.filas.includes('83') && r.filas.includes('84') && r.filas.length === 104, '«Moldes vigentes»: los 104, desde el 01');
-  ok(r.buscaHockey.join() === '64,65,E06,E07,E08,E09,84', 'buscar «hockey» encuentra la sección completa (' + r.buscaHockey.join(',') + ')');
+  ok(r.guia83 === 'guias/molde-83.jpg' && r.guiaServida === 200 && r.guiasArchivo === 110, '«Ver guía» abre la guía del catálogo que viene con el sitio (' + r.guiasArchivo + ' de 110 en la carpeta guias)');
+  ok(r.filas[0] === '01' && r.filas.includes('83') && r.filas.includes('84') && r.filas.includes('E14') && r.filas.length === 110, '«Moldes vigentes»: los 110, desde el 01');
+  ok(r.buscaHockey.join() === '64,65,E06,E07,E08,E09,84,E12', 'buscar «hockey» encuentra la sección completa (' + r.buscaHockey.join(',') + ')');
   ok(es(r.config, SECCIONES.concat([])) || es(r.config.slice(0, 8), SECCIONES), 'Configuración › catálogo de moldes agrupado por sección, en orden: ' + r.config.join(', '));
   ok(!r.errores.length, 'sin errores JS ' + r.errores.join(' | '));
 
