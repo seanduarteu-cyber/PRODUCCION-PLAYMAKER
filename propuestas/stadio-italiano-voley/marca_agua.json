@@ -1,0 +1,40 @@
+{
+  "escudo": "img/escudo_stadio.png",
+  "salida": "img/marca_nueva",
+  "imagenes": {
+    "img/camiseta.png": {
+      "plantilla": [
+        418,
+        513,
+        54,
+        62
+      ],
+      "umbral": 0.28,
+      "alto": 60,
+      "intensidad": 1.3
+    },
+    "img/foto_jugadora.png": {
+      "plantilla": [
+        499,
+        568,
+        34,
+        39
+      ],
+      "umbral": 0.18,
+      "alto": 37,
+      "intensidad": 1.3,
+      "contraste": 4,
+      "cobertura": 0.7,
+      "agregar": [
+        [
+          467,
+          472
+        ],
+        [
+          461,
+          694
+        ]
+      ]
+    }
+  }
+}

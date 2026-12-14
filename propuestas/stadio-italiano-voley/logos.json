@@ -1,0 +1,122 @@
+{
+  "logos": {
+    "escudo": {
+      "archivo": "img/escudo_stadio.png",
+      "color": "original"
+    },
+    "isotipo": {
+      "archivo": "../_recursos/playmaker_isotipo_blanco.png",
+      "color": "tinta"
+    },
+    "isotipo_nuevo": {
+      "archivo": "../_recursos/playmaker_isotipo_blanco.png",
+      "color": "original"
+    }
+  },
+  "salida": "img/con_logos",
+  "renders": {
+    "img/marca_nueva/camiseta.png": [
+      {
+        "logo": "escudo",
+        "caja": [
+          527,
+          192,
+          625,
+          302
+        ],
+        "escala": 1.06
+      },
+      {
+        "logo": "isotipo",
+        "zona": [
+          280,
+          210,
+          380,
+          285
+        ]
+      },
+      {
+        "logo": "isotipo",
+        "zona": [
+          1038,
+          76,
+          1122,
+          142
+        ]
+      }
+    ],
+    "img/falda.png": [
+      {
+        "logo": "escudo",
+        "caja": [
+          470,
+          584,
+          549,
+          686
+        ],
+        "escala": 1.06
+      },
+      {
+        "logo": "isotipo",
+        "zona": [
+          860,
+          312,
+          958,
+          386
+        ],
+        "blanco": true
+      },
+      {
+        "logo": "isotipo_nuevo",
+        "caja": [
+          176,
+          636,
+          236,
+          690
+        ]
+      }
+    ],
+    "img/marca_nueva/foto_jugadora.png": [
+      {
+        "logo": "escudo",
+        "caja": [
+          538,
+          322,
+          591,
+          380
+        ],
+        "escala": 1.06
+      },
+      {
+        "logo": "escudo",
+        "caja": [
+          575,
+          809,
+          620,
+          866
+        ],
+        "escala": 1.06
+      },
+      {
+        "logo": "escudo",
+        "caja": [
+          387,
+          1195,
+          431,
+          1240
+        ],
+        "escala": 1.06
+      },
+      {
+        "logo": "escudo",
+        "caja": [
+          653,
+          1227,
+          699,
+          1272
+        ],
+        "escala": 1.06
+      }
+    ]
+  }
+}
