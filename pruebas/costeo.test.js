@@ -314,6 +314,54 @@ const datos = { tablas: { planificacion: u => /select=cot&/.test(u.search) ? pro
     'sin N° de molde: la tela y el ploteo se estiman por el tipo de prenda del código (BK-CSUB camiseta, BK-SH short): ' + inc.sho.como);
   ok(inc.tVenta === 1180000 && !inc.tInc && Math.abs(inc.tGG - 1180000 * 0.498) < 1e-6, 'con el desglose completo (40 de 40) se usa la venta entera');
 
+  // 10b · venta estimada: un pedido aún sin vender (o vendido en parte) con precio de venta estimado por prenda (neto)
+  const vEst = await p.evaluate(async () => {
+    await cargarCosteo();
+    const G = { pct: 0.2, meses: ['2026-08', '2026-09', '2026-10'] }, ped = { id: 96, cot: 'COT-9996', cliente: 'Preventa', prendas: 40, desglose: { 'BK-CSUB': 20, 'BK-SH': 20 }, requiere_sublimacion: true };
+    const c = x => calcCosteo(ped, Object.assign({ rows: [], asig: [], fc: null, venta: null, gg: G }, x));
+    const sin = c({}), E = c({ precioEst: 21000 }), P = c({ venta: 300000, ventaCant: 10, precioEst: 21000 }), V = c({ venta: 1180000, ventaCant: 40, precioEst: 21000 }), S = c({ ventaSimbolica: 1, precioEst: 21000 });
+    // costeoDe: COT-0000 no busca su venta; una venta de $1 no cuenta y el gasto general toma el mes de ingreso (no el del cierre de ese $1)
+    COSTEO_DATOS.ventas['COT-0000'] = 500000; COSTEO_DATOS.ventas['COT-9995'] = 1; COSTEO_DATOS.cierre['COT-9995'] = '2026-06-02';
+    const base = { prendas: 8, desglose: { '18 · FUTHOMU02': 8 }, fecha_ingreso_ficha: '2026-11-06', requiere_sublimacion: true };
+    const Z = costeoDe(Object.assign({ id: 95, cot: 'COT-0000', cliente: 'U' }, base)), U = costeoDe(Object.assign({ id: 94, cot: 'COT-9995', cliente: 'Uno' }, base));
+    delete COSTEO_DATOS.ventas['COT-0000']; delete COSTEO_DATOS.ventas['COT-9995']; delete COSTEO_DATOS.cierre['COT-9995'];
+    return { sin: { venta: sin.venta, gg: sin.ggMonto, directo: sin.directo, faltan: sin.faltan }, E: { venta: E.venta, est: E.ventaEst, gg: E.ggMonto, margen: E.margen, total: E.total, faltan: E.faltan },
+      P: { venta: P.venta, est: P.ventaEst }, V: { venta: V.venta, est: V.ventaEst || null }, S: { venta: S.venta, faltan: S.faltan },
+      Z: { venta: Z.venta, faltan: Z.faltan }, U: { venta: U.venta, faltan: U.faltan, meses: (U.gg || {}).meses || [] } };
+  });
+  ok(vEst.sin.venta == null && vEst.sin.faltan.includes('venta en Ventas o precio de venta estimado (gasto general sobre el costo)') && Math.abs(vEst.sin.gg - vEst.sin.directo * 0.2 / 0.8) < 1e-6,
+    'sin venta ni precio estimado: el gasto general va sobre el costo y avisa que falta la venta o el precio estimado');
+  ok(vEst.E.venta === 840000 && vEst.E.est.prendas === 40 && Math.abs(vEst.E.gg - 840000 * 0.2) < 1e-6 && Math.abs(vEst.E.margen - (840000 - vEst.E.total)) < 1e-6 && !vEst.E.faltan.some(x => /venta en Ventas/.test(x)),
+    'precio estimado $21.000 neto: venta estimada 40 × $21.000 = $840.000, el gasto general es el 20% de ella y el margen sale sobre ella');
+  ok(vEst.P.venta === 930000 && vEst.P.est.prendas === 30 && vEst.P.est.real === 300000 && vEst.P.est.reales === 10, 'vendido en parte (10 de 40 por $300.000): se suman las 30 sin vender a $21.000 = $930.000');
+  ok(vEst.V.venta === 1180000 && !vEst.V.est, 'con las 40 vendidas el precio estimado no se usa');
+  ok(vEst.S.venta === 840000 && vEst.S.faltan.includes('revisar la venta en Ventas: $1 (no se toma como venta)'), 'una venta simbólica no cuenta como venta: se usa el estimado y se avisa que hay que revisarla');
+  ok(vEst.Z.venta == null && vEst.Z.faltan.includes('N° de cotización real (con COT-0000 no se busca la venta en Ventas)'), 'COT-0000: no toma la venta de otro pedido sin número y pide el N° real');
+  ok(vEst.U.venta == null && vEst.U.faltan.some(x => /revisar la venta en Ventas: \$1/.test(x)) && vEst.U.meses.includes('2026-10'), 'venta de $1 en Ventas: no cuenta y el gasto general toma los meses antes del ingreso (' + vEst.U.meses.join(',') + ')');
+  // en el detalle del pedido se anota el precio con IVA; el costeo usa el neto
+  await p.evaluate(() => { COSTEO_MODO = 'pedidos'; renderCosteo(); }); await p.waitForTimeout(1200);
+  await p.evaluate(() => verCosteo(2)); await p.waitForTimeout(800);
+  ok(await p.isVisible('#cs-precio-est') && /no se encontró en Ventas/.test(await p.innerText('#modal')), 'pedido sin venta (COT-4001): el detalle ofrece anotar un precio de venta estimado');
+  await p.fill('#cs-pest', '25000'); await p.waitForTimeout(100);
+  ok((await p.innerText('#cs-pest-neto')) === '= $21.008 neto', 'muestra el neto mientras se escribe: $25.000 con IVA = $21.008 neto');
+  await p.click('#cs-precio-est button:has-text("Guardar")'); await p.waitForTimeout(1200);
+  const peG = config.find(x => x.clave === 'costeo_precio_est'), peV = peG ? JSON.parse(peG.valor) : {};
+  if (process.env.FOTOS) await p.screenshot({ path: process.env.FOTOS + '/venta_estimada.png', fullPage: true });
+  const detE = (await p.innerText('#modal')).replace(/\s+/g, ' ');
+  ok(peV['2'] && peV['2'].conIva === 25000 && /Venta neta estimada 8 prendas × \$21\.008 neto \(\$25\.000 con IVA\) \$168\.067/.test(detE) && /Margen \(estimado\) -?\$[\d.]+ · -?[\d,]+%/.test(detE)
+    && /sobre la venta neta \(con lo estimado\)/.test(detE) && /Anotado por /.test(detE),
+    'guardado con IVA en la configuración; la venta del pedido es 8 × $21.008 = $168.067 (estimada), con su margen estimado: ' + (detE.match(/Venta neta[^]{0,160}/) || [''])[0]);
+  await p.evaluate(() => cerrarModal());
+  const filaE = (await p.innerText('#cs-tabla tr.cs-ped:has-text("COT-4001")')).replace(/\s+/g, ' ');
+  ok(/\$168\.067 estimada -?[\d,]+% estimado/.test(filaE) && /con venta estimada/.test(await p.innerText('#view-costeo .resumen')), 'en la lista: la venta del COT-4001 dice «estimada» y el margen «estimado»; el resumen cuenta cuántos llevan venta estimada: ' + filaE);
+  const [dE] = await Promise.all([p.waitForEvent('download'), p.click('#view-costeo button:has-text("Excel")')]);
+  const csvE = require('fs').readFileSync(await dE.path(), 'utf8');
+  ok(/;Venta neta \(prendas costeadas\);Venta estimada incluida \(pedido\);Margen del pedido;Falta/.test(csvE) && /COT-4001;Club Estimado;.*;168067;168067;/.test(csvE), 'Excel: la venta estimada aparte, en su columna');
+  await p.evaluate(() => verCosteo(2)); await p.waitForTimeout(600);
+  await p.click('#cs-precio-est button:has-text("Quitar")'); await p.waitForTimeout(1000);
+  ok(!JSON.parse(config.find(x => x.clave === 'costeo_precio_est').valor)['2'] && /no se encontró en Ventas/.test(await p.innerText('#modal')), 'Quitar deja el pedido otra vez sin venta');
+  await p.evaluate(() => cerrarModal());
+
   // 11 · sueldos por persona: los de quienes hacen la prenda son costo directo (mano de obra interna, por prenda), no
   // gasto general; la diseñadora de vestuario y ventas son gasto general; las leyes sociales se reparten según los sueldos
   ventasPed[1].cantidad = 100; ventasPed[2].cantidad = 100; ventasPed[3].cantidad = 100;

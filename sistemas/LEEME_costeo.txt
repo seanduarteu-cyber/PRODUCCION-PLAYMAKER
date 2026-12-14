@@ -138,6 +138,21 @@ costos + gasto general
 8. Resultado: costo total de cada molde y por prenda; total del pedido, venta neta y margen (venta neta − costo total).
    No hay precio sugerido.
 
+VENTA ESTIMADA (pedido que aún no se vende: cotización que entró a producción, stock, preventa)
+- En el detalle del pedido («Ver»), «Precio de venta estimado por prenda»: se anota CON IVA (ej. $25.000) y el costeo
+  usa el NETO ($25.000 ÷ 1,19 = $21.008). Se ve el neto mientras se escribe. Lo ven y anotan Administración y Producción;
+  queda guardado en la configuración (plan_config «costeo_precio_est»), con quién y cuándo lo anotó. «Quitar» lo borra.
+- Sin venta en Ventas: venta estimada = prendas del pedido × precio neto. Vendido en parte (Ventas dice cuántas prendas):
+  venta de Ventas + las prendas que faltan × precio neto. Con todo vendido, el precio estimado no se usa.
+- Sobre esa venta se calculan el gasto general y el margen. En la lista y en el detalle quedan marcados «estimada» y
+  «estimado»; el resumen dice cuántos pedidos llevan venta estimada y el Excel la trae en su columna.
+- Una venta en Ventas de menos de $1.000 (ej. $1, puesta solo para que la cotización entrara a producción) no se toma
+  como venta: avisa «revisar la venta en Ventas» y el pedido queda como sin vender (se le puede anotar el estimado). Su
+  gasto general y su mano de obra toman los 3 meses antes del ingreso a producción, no los del mes de ese registro.
+- Un pedido con COT-0000 (sin número real) no busca su venta en Ventas (sería la de cualquier otro sin número) y avisa
+  que falta el N° de cotización real.
+- Cuando se venda, se ingresa la venta real en Ventas como siempre: desde ahí manda la venta real.
+
 PRECIOS POR PROVEEDOR (SQL 23A)
 - Cada producto (tela, papel, tinta u otro insumo) puede tener varios proveedores, cada uno con su precio SIN IVA y cómo
   viene. El costeo usa SIEMPRE EL MÁS CARO de los proveedores activos (★), aunque el proveedor lo llame distinto.

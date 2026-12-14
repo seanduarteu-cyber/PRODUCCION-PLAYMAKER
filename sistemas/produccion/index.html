@@ -5957,6 +5957,16 @@ let COSTEO_OK = null;   // false: falta el SQL 20A
 let COSTEO_VAL = { papel: '', tinta: '', tintaM: 0, prot: '', protF: 1, margen: 30 };
 let COSTEO_Q = '', COSTEO_PER = null;   // búsqueda y período de Costeo › Pedidos (sobreviven a cada repintado)
 let COSTEO_GASTOS = null, COSTEO_MODO = 'pedidos', COSTEO_DATOS = null, COSTEO_FICHAS = {}, BOM = null, GG_DATOS = null, REG_COSTEO = null, BOM_SEL = '*';
+// Precio de venta estimado por prenda de un pedido que aún no se vende (cotización que entró a producción, stock,
+// preventa): se anota CON IVA en el detalle del pedido y el costeo usa el NETO. Queda en plan_config «costeo_precio_est»
+// como { id del pedido: { conIva, usuario, fecha } }. Una venta en Ventas menor que VENTA_MINIMA (ej.: $1 para que la
+// cotización entrara) no se toma como venta.
+let PRECIO_EST = {};
+const IVA_VENTA = 0.19, VENTA_MINIMA = 1000;
+const precioEstNeto = pid => { const x = PRECIO_EST[pid]; return x && +x.conIva > 0 ? +x.conIva / (1 + IVA_VENTA) : null; };
+async function cargarPreciosEst() {
+  try { const r = await api('plan_config?select=valor&clave=eq.costeo_precio_est'); PRECIO_EST = r && r[0] ? (JSON.parse(r[0].valor) || {}) : {}; } catch (e) {}
+}
 // clasificación de las categorías de gastos de Ventas: «general» entra al gasto general; «directo» ya está en el
 // costo de la prenda (telas, insumos, talleres); «fuera» no es gasto de operación (impuestos, inversión, socios)
 const mesDe = s => String(s || '').slice(0, 7);
@@ -6280,6 +6290,19 @@ function calcCosteo(p, c) {
   ['tela', 'insumos', 'confeccion', 'manoObra', 'indirecto', 'directo', 'kgTotal', 'kgMerma'].forEach(k => { R[k] = suma(k); });
   if (R.gg && R.gg.modEnGG) R.faltan.push('prendas a confeccionar vendidas en esos meses (la mano de obra interna queda en el gasto general)');
   R.unidades = tipos.reduce((s, t) => s + t.cant, 0);
+  if (c.ventaSimbolica != null) { R.ventaSimbolica = c.ventaSimbolica; R.faltan.push(`revisar la venta en Ventas: ${pesos(c.ventaSimbolica)} (no se toma como venta)`); }
+  if (c.cotProvisoria) R.faltan.push(`N° de cotización real (con ${p.cot} no se busca la venta en Ventas)`);
+  // Venta estimada: un pedido aún sin vender (o vendido en parte) con precio de venta estimado por prenda (neto). Las
+  // prendas que no cubre la venta de Ventas se suman a ese precio; el gasto general y el margen salen sobre ese total.
+  const pe = +c.precioEst > 0 ? +c.precioEst : null;
+  if (pe != null && R.unidades > 0) {
+    const total = Math.max(+c.ventaCant || 0, +p.prendas || 0, R.unidades);
+    const cantReal = c.venta != null ? (+c.ventaCant > 0 ? Math.min(+c.ventaCant, total) : total) : 0;
+    if (total > cantReal) {
+      R.ventaEst = { prendas: total - cantReal, precio: pe, monto: (total - cantReal) * pe, real: c.venta, reales: cantReal };
+      c = Object.assign({}, c, { venta: (c.venta || 0) + R.ventaEst.monto, ventaCant: total }); R.venta = c.venta;
+    }
+  }
   // La venta es del pedido completo. Si aquí se costean menos prendas que las vendidas (desglose por molde incompleto),
   // se usa la parte de la venta que corresponde a esas prendas: si no, todo el gasto general del pedido caería sobre
   // unas pocas prendas y su costo por prenda se dispara.
@@ -6293,7 +6316,7 @@ function calcCosteo(p, c) {
   const k = R.gg && R.gg.pct != null ? R.gg.pct : null;
   R.ggMonto = k == null ? 0 : c.venta != null ? c.venta * k : R.directo * k / Math.max(0.05, 1 - k);
   if (k == null) R.faltan.push('% de gasto general (sin ventas en Ventas para esos meses)');
-  if (c.venta == null) R.faltan.push('venta en Ventas (gasto general sobre el costo)');
+  if (c.venta == null) R.faltan.push('venta en Ventas o precio de venta estimado (gasto general sobre el costo)');
   R.moldes.forEach(M => {
     M.gg = R.directo > 0 ? R.ggMonto * M.directo / R.directo : R.ggMonto * M.cant / (R.unidades || 1);
     M.total = M.directo + M.gg; M.porPrenda = M.cant ? M.total / M.cant : null;
@@ -6624,7 +6647,7 @@ async function cargarCosteo() {
   const proy = await todasLasFilas(api, `planificacion?select=${cols},telas${filtro}`).catch(() => todasLasFilas(api, `planificacion?select=${cols}${filtro}`)) || [];
   const ids = proy.map(p => p.id), rows = [], asig = [], tandas = [];
   for (let i = 0; i < ids.length; i += 100) tandas.push(ids.slice(i, i + 100).join(','));
-  await Promise.all([cargarInsumos(), cargarPrecios(), cargarBOM(), cargarEjecutantes(), estampOk(), cargarCortesSim(), cargarGG([mesesAntes(mesDe(d1), 3)[2], mesesAntes(mesDe(hoy), 15)[14]].sort()[0]),
+  await Promise.all([cargarInsumos(), cargarPrecios(), cargarBOM(), cargarEjecutantes(), estampOk(), cargarCortesSim(), cargarPreciosEst(), cargarGG([mesesAntes(mesDe(d1), 3)[2], mesesAntes(mesDe(hoy), 15)[14]].sort()[0]),
     Promise.all(tandas.map(t => todasLasFilas(api, `plan_costeo?select=*&planificacion_id=in.(${t})&order=id.asc`))).then(ls => { COSTEO_OK = true; ls.forEach(l => rows.push(...(l || []))); }).catch(() => { COSTEO_OK = false; }),
     Promise.all(tandas.map(t => todasLasFilas(api, `plan_asignaciones?select=planificacion_id,tipo_prenda,cantidad,precio_unit,ejecutante&etapa=eq.CONFEC&planificacion_id=in.(${t})`))).then(ls => ls.forEach(l => asig.push(...(l || [])))).catch(() => {})]);
   await cargarPromediosTipo().catch(() => { PROM_TIPO = {}; });   // para estimar los moldes sin registros (necesita los precios)
@@ -6640,10 +6663,13 @@ async function cargarCosteo() {
   await cargarFichasCosteo(proy.filter(p => moldesDePedido(p).some(t => !rows.some(r => r.planificacion_id === p.id && r.etapa === 'CORTE' && (r.molde || '') === t.tipo))).map(p => p.cot));
   return COSTEO_DATOS = { d1, d2, proy, rows, asig, ventas, cantV, cierre };
 }
-const costeoDe = p => { const D = COSTEO_DATOS, G = calcularGG();
+const costeoDe = p => { const D = COSTEO_DATOS, G = calcularGG(), b = normCot(baseCot(p.cot));
+  // COT-0000 (cotización sin número real): no se busca su venta, sería la de cualquier otro pedido sin número
+  const sinCot = /^COT-0+$/.test(b), vR = p.cot === baseCot(p.cot) && !sinCot && D.ventas[b] != null ? D.ventas[b] : null;
+  const simb = vR != null && vR < VENTA_MINIMA ? vR : null, venta = simb == null ? vR : null;
   return calcCosteo(p, { rows: D.rows.filter(r => r.planificacion_id === p.id), asig: D.asig.filter(a => a.planificacion_id === p.id), fc: COSTEO_FICHAS[p.cot] || null,
-    venta: p.cot === baseCot(p.cot) && D.ventas[normCot(p.cot)] != null ? D.ventas[normCot(p.cot)] : null, ventaCant: (D.cantV || {})[normCot(p.cot)] || null,
-    gg: G.pct(mesDe((D.cierre || {})[normCot(baseCot(p.cot))]) || mesDe(p.fecha_ingreso_ficha) || mesDe(F.hoy())) }); };
+    venta, ventaCant: simb != null || sinCot ? null : (D.cantV || {})[normCot(p.cot)] || null, ventaSimbolica: simb, cotProvisoria: sinCot, precioEst: precioEstNeto(p.id),
+    gg: G.pct((venta != null && mesDe((D.cierre || {})[b])) || mesDe(p.fecha_ingreso_ficha) || mesDe(F.hoy())) }); };
 const barraPeriodo = (D, q, conQ) => `<div class="toolbar"><label style="margin:0">Desde <input id="cs-desde" type="date" value="${D.d1}" onchange="renderCosteo()"></label>
       <label style="margin:0">Hasta <input id="cs-hasta" type="date" value="${D.d2}" onchange="renderCosteo()"></label>
       ${conQ ? `<input id="cs-q" placeholder="Buscar pedido, cliente o molde" value="${esc(q)}" oninput="renderCosteo()">` : ''}
@@ -6652,20 +6678,20 @@ async function pintarCosteoPedidos(v, chips) {
   const q = COSTEO_Q || '', D = await cargarCosteo();
   const lista = D.proy.map(p => ({ p, r: costeoDe(p) })).filter(({ p, r }) => !q || coincideQ(q, p.cot, p.cliente, ...r.moldes.map(m => m.nombre)));
   const tot = k => lista.reduce((s, x) => s + (x.r[k] || 0), 0), U = tot('unidades'), T = tot('total');
-  const conV = lista.filter(x => x.r.venta != null), margen = conV.reduce((s, x) => s + x.r.margen, 0), vConV = conV.reduce((s, x) => s + x.r.venta, 0);
+  const conV = lista.filter(x => x.r.venta != null), margen = conV.reduce((s, x) => s + x.r.margen, 0), vConV = conV.reduce((s, x) => s + x.r.venta, 0), nEst = conV.filter(x => x.r.ventaEst).length;
   const kgM = tot('kgMerma'), kgT = tot('kgTotal'), num = x => `<td style="text-align:right">${x}</td>`;
   v.innerHTML = '<h1>Costeo de prendas</h1>' + chips + avisoSql20() +
     `<p class="hint">Cada pedido con el costo de <b>cada molde por separado</b> (camisetas, shorts…): tela pesada en el corte de ese molde (o estimada), insumos por consumo, confección, mano de obra interna (sueldos de quienes hacen la prenda), ploteo y sublimación, y su parte del gasto general del mes.</p>
     ${barraPeriodo(D, q, true)}
     <div class="resumen">${dato('Pedidos', lista.length, false, U.toLocaleString('es-CL') + ' prendas')}${dato('Costo total', pesosCorto(T), false, 'con gasto general')}
-      ${dato('Margen', vConV ? pct(margen / vConV) : '—', vConV && margen < 0, vConV ? pesosCorto(margen) + ' sobre ' + pesosCorto(vConV) : 'sin ventas')}
+      ${dato('Margen', vConV ? pct(margen / vConV) : '—', vConV && margen < 0, vConV ? pesosCorto(margen) + ' sobre ' + pesosCorto(vConV) + (nEst ? ` · ${nEst} con venta estimada` : '') : 'sin ventas')}
       ${dato('Merma de tela', kgT ? pct(kgM / kgT) : '—', false, kgT ? numCL(kgM) + ' de ' + numCL(kgT) + ' kg' : 'sin registros de corte')}</div>
     <div class="panel" style="overflow-x:auto"><table class="mini" id="cs-tabla"><tr><th style="min-width:210px">Pedido y molde</th><th style="text-align:right">Prendas</th><th style="text-align:right">Tela</th><th style="text-align:right">Insumos</th>
       <th style="text-align:right">Confección</th><th style="text-align:right" title="Sueldos y leyes sociales de quienes hacen la prenda (diseño, producción, corte, calandra, estampado), por prenda">Mano de obra interna</th><th style="text-align:right" title="Papel y tinta de ploteo, protección de sublimación, aplicaciones y bajadas de plancha, otros costos">Ploteo, estampado y otros</th><th style="text-align:right">Gasto general</th><th style="text-align:right">Costo total</th>
       <th style="text-align:right">Costo por prenda</th><th style="text-align:right">Venta neta</th><th style="text-align:right">Margen</th><th></th></tr>
       ${lista.map(({ p, r }) => `<tr class="cs-ped" style="background:var(--fondo,#F4F5F7)"><td><b>${esc(p.cot)}</b> · ${esc(p.cliente)}<div class="hint">${F.corta(p.fecha_ingreso_ficha)} · gasto general ${pct(r.gg && r.gg.pct)}${r.gg && r.gg.provisorio ? ' (provisorio)' : ''}</div></td>
           ${num(r.unidades)}${num(pesos(r.tela))}${num(pesos(r.insumos))}${num(pesos(r.confeccion))}${num(pesos(r.manoObra))}${num(pesos(r.indirecto))}${num(pesos(r.ggMonto))}${num('<b>' + pesos(r.total) + '</b>')}<td></td>
-          ${num(r.venta != null ? pesos(r.venta) + (r.ventaTotal != null ? `<div class="hint">parte de ${pesos(r.ventaTotal)}</div>` : '') : '—')}<td style="text-align:right;color:${r.margen != null && r.margen < 0 ? '#A8121E' : 'inherit'}">${r.margenPct != null ? pct(r.margenPct) : '—'}</td>
+          ${num(r.venta != null ? pesos(r.venta) + (r.ventaEst ? `<div class="hint cs-est">${r.ventaEst.real != null ? `incluye ${r.ventaEst.prendas} estimadas` : 'estimada'}</div>` : '') + (r.ventaTotal != null ? `<div class="hint">parte de ${pesos(r.ventaTotal)}</div>` : '') : '—')}<td style="text-align:right;color:${r.margen != null && r.margen < 0 ? '#A8121E' : 'inherit'}">${r.margenPct != null ? pct(r.margenPct) + (r.ventaEst ? '<div class="hint">estimado</div>' : '') : '—'}</td>
           <td><button class="btn sm" onclick="verCosteo(${p.id})">Ver</button></td></tr>` +
         r.moldes.map(m => `<tr class="cs-molde" data-molde="${esc(m.tipo)}"><td style="padding-left:22px">${esc(m.tipo || 'Todo el pedido')}<div class="hint">${esc(m.tipo ? prendaDeTipo(m.tipo) : '')}${m.faltan.length ? ` · <span style="color:#A8121E">falta: ${esc(m.faltan.slice(0, 2).join(', '))}${m.faltan.length > 2 ? '…' : ''}</span>` : ''}</div></td>
           ${num(m.cant)}${num(pesos(m.tela) + (m.telaReal ? '' : '<div class="hint">estimada</div>'))}${num(pesos(m.insumos))}${num(pesos(m.confeccion) + (m.confecReal ? '' : '<div class="hint">tarifa</div>'))}${num(pesos(m.manoObra))}
@@ -6734,11 +6760,50 @@ async function verCosteo(pid) {
     <table class="mini">
       ${r.moldes.map(m => fila(esc(m.tipo || 'Todo el pedido') + ' · ' + m.cant + ' prendas', pesos(m.total), (m.porPrenda != null ? pesos(m.porPrenda) + ' por prenda' : ''))).join('')}
       ${otrosP.map((o, i) => fila(esc(o.tela), `${pesos(o.monto)} <button class="btn sm" title="Quitar" onclick="quitarOtroCosto(${pid},${i})">×</button>`, 'otro costo · ' + esc(o.molde || 'todo el pedido'))).join('')}
-      ${fila('Gasto general ' + pct(r.gg && r.gg.pct), pesos(r.ggMonto), r.gg && r.gg.meses.length ? `gasto general ÷ ventas netas de ${r.gg.meses.slice().reverse().map(mesTxt).join(', ')}` + (r.venta != null ? ', sobre la venta neta' : ', sobre el costo (sin venta en Ventas)') + (r.gg.provisorio ? ' · provisorio: hay gastos en revisión en Ventas' : '') : 'sin meses con datos desde el inicio del análisis')}
+      ${fila('Gasto general ' + pct(r.gg && r.gg.pct), pesos(r.ggMonto), r.gg && r.gg.meses.length ? `gasto general ÷ ventas netas de ${r.gg.meses.slice().reverse().map(mesTxt).join(', ')}` + (r.venta != null ? (r.ventaEst ? ', sobre la venta neta (con lo estimado)' : ', sobre la venta neta') : ', sobre el costo (sin venta en Ventas ni precio estimado)') + (r.gg.provisorio ? ' · provisorio: hay gastos en revisión en Ventas' : '') : 'sin meses con datos desde el inicio del análisis')}
       ${fila('<b>Costo total del pedido</b>', '<b>' + pesos(r.total) + '</b>')}
-      ${fila('Venta neta', r.venta != null ? pesos(r.venta) : '—', r.ventaTotal != null ? `parte de la venta de ${pesos(r.ventaTotal)} en Ventas: ${r.desgloseIncompleto.costeadas} de ${r.desgloseIncompleto.vendidas} prendas (el desglose por molde está incompleto)` : r.venta != null ? 'Ventas' : (p.cot !== baseCot(p.cot) ? 'parte de un pedido: la venta está en ' + esc(baseCot(p.cot)) : 'no se encontró en Ventas'))}
-      ${fila('Margen', r.margen != null ? `${pesos(r.margen)} · ${pct(r.margenPct)}` : '—')}
-    </table>`, pid);
+      ${fila('Venta neta' + (r.ventaEst ? ' <span style="background:#FFF4D6;color:#7A5B00;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:600">estimada</span>' : ''), r.venta != null ? pesos(r.venta) : '—', textoVentaCosteo(p, r))}
+      ${fila('Margen' + (r.ventaEst ? ' <span class="hint">(estimado)</span>' : ''), r.margen != null ? `${pesos(r.margen)} · ${pct(r.margenPct)}` : '—')}
+    </table>
+    ${bloquePrecioEst(p, r)}`, pid);
+}
+// de dónde sale la venta neta del pedido (Ventas, estimada o parte de ella)
+function textoVentaCosteo(p, r) {
+  const E = r.ventaEst, inc = r.desgloseIncompleto, x = PRECIO_EST[p.id] || {};
+  const est = E ? `${E.prendas} prenda${E.prendas !== 1 ? 's' : ''} × ${pesos(E.precio)} neto (${pesos(x.conIva)} con IVA)` : '';
+  const parte = r.ventaTotal != null ? ` · se usa la parte de ${inc.costeadas} de ${inc.vendidas} prendas (el desglose por molde está incompleto)` : '';
+  if (E && E.real != null) return `${pesos(E.real)} en Ventas (${E.reales} prendas) + estimado: ${est}${parte}`;
+  if (E) return est + parte;
+  if (r.ventaTotal != null) return `parte de la venta de ${pesos(r.ventaTotal)} en Ventas: ${inc.costeadas} de ${inc.vendidas} prendas (el desglose por molde está incompleto)`;
+  if (r.venta != null) return 'Ventas';
+  if (r.ventaSimbolica != null) return `en Ventas figura ${pesos(r.ventaSimbolica)}: no se toma como venta`;
+  return p.cot !== baseCot(p.cot) ? 'parte de un pedido: la venta está en ' + esc(baseCot(p.cot)) : /^COT-0+$/.test(normCot(baseCot(p.cot))) ? 'sin N° de cotización real' : 'no se encontró en Ventas';
+}
+// precio de venta estimado por prenda: para un pedido aún sin vender o vendido en parte (se anota con IVA)
+function bloquePrecioEst(p, r) {
+  const x = PRECIO_EST[p.id], vendido = r.venta != null && !r.ventaEst;
+  if (vendido && !x) return '';
+  return `<div class="panel" id="cs-precio-est" style="margin-top:12px;padding:10px 12px">
+    <b>Precio de venta estimado por prenda</b>
+    <p class="hint" style="margin:4px 0 8px">${vendido ? 'El pedido ya tiene su venta en Ventas: el precio estimado no se usa.'
+      : 'Para un pedido que aún no se vende (o se vendió una parte): con este precio se arma la venta de las prendas sin vender, y sobre ella el gasto general y el margen, marcados como estimados. Se anota con IVA; el costeo usa el neto.'}</p>
+    <div class="toolbar" style="margin:0"><label style="margin:0">Con IVA $ <input id="cs-pest" type="number" min="0" step="1" style="width:120px" value="${x ? +x.conIva : ''}" oninput="netoPrecioEst()"></label>
+      <span class="hint" id="cs-pest-neto">${x ? '= ' + pesos(+x.conIva / (1 + IVA_VENTA)) + ' neto' : ''}</span>
+      <button class="btn sm pri" onclick="guardarPrecioEst(${p.id})">Guardar</button>${x ? `<button class="btn sm" onclick="guardarPrecioEst(${p.id},true)">Quitar</button>` : ''}</div>
+    ${x ? `<div class="hint" style="margin-top:6px">Anotado por ${esc(x.usuario || '—')}${x.fecha ? ' el ' + F.corta(x.fecha) : ''}.</div>` : ''}</div>`;
+}
+function netoPrecioEst() { const v = numIn('cs-pest'), e = $('cs-pest-neto'); if (e) e.textContent = v > 0 ? '= ' + pesos(v / (1 + IVA_VENTA)) + ' neto' : ''; }
+async function guardarPrecioEst(pid, quitar) {
+  const v = quitar ? null : numIn('cs-pest');
+  if (!quitar && !(v > 0)) return toast('Anota el precio por prenda con IVA', 'warn');
+  if (quitar && !confirm('¿Quitar el precio de venta estimado de este pedido?')) return;
+  await cargarPreciosEst();   // lo último guardado (otro usuario puede haber anotado otro pedido)
+  const nuevo = Object.assign({}, PRECIO_EST);
+  if (quitar) delete nuevo[pid]; else nuevo[pid] = { conIva: Math.round(v), usuario: USER.nombre, fecha: F.hoy() };
+  try { await api('plan_config', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify({ clave: 'costeo_precio_est', valor: JSON.stringify(nuevo), updated_at: new Date().toISOString() }) }); }
+  catch (e) { return toast(String(e.message).includes('plan_config') ? 'Falta crear la tabla plan_config en Supabase' : 'No se pudo guardar', 'err'); }
+  PRECIO_EST = nuevo; toast(quitar ? 'Precio estimado quitado' : 'Precio estimado guardado: ' + pesos(v / (1 + IVA_VENTA)) + ' neto por prenda');
+  verCosteo(pid); renderCosteo();
 }
 // de dónde sale la mano de obra interna por prenda (sueldos y leyes de quienes hacen la prenda ÷ prendas vendidas)
 const textoManoObra = G => !G || !G.meses || !G.meses.length ? 'sin meses con datos desde el inicio del análisis'
@@ -6779,10 +6844,10 @@ function exportarCosteo() {
   const filas = [];
   D.proy.forEach(p => { const r = costeoDe(p); r.moldes.forEach(m => filas.push([p.cot, p.cliente, p.fecha_ingreso_ficha, m.tipo || 'Todo el pedido', m.tipo ? prendaDeTipo(m.tipo) : '', m.cant, m.cortadas || '',
     n(m.tela), numCL(m.kgTotal), numCL(m.kgMerma), m.kgTotal ? pct(m.kgMerma / m.kgTotal) : '', n(m.insumos), n(m.confeccion), n(m.manoObra), numCL(m.metros), n(m.papel + m.tinta), n(m.prot), n(m.estampado), n(m.otrosT),
-    n(m.directo), r.gg && r.gg.pct != null ? pct(r.gg.pct) : '', n(m.gg), n(m.total), n(m.porPrenda), n(r.venta), n(r.margen), m.faltan.join(' · ')])); });
+    n(m.directo), r.gg && r.gg.pct != null ? pct(r.gg.pct) : '', n(m.gg), n(m.total), n(m.porPrenda), n(r.venta), r.ventaEst ? n(r.ventaEst.monto) : '', n(r.margen), m.faltan.join(' · ')])); });
   const csv = '﻿' + ['Pedido', 'Cliente', 'Ingreso', 'Molde', 'Prenda', 'Cantidad', 'Prendas cortadas', 'Tela', 'Kg tela', 'Kg merma', '% merma', 'Insumos', 'Confección', 'Mano de obra interna', 'Metros ploteo',
     'Papel y tinta', 'Papel protección', 'Estampado y aplicaciones', 'Otros', 'Costo directo', '% gasto general', 'Gasto general', 'Costo total del molde', 'Costo por prenda', 'Venta neta (prendas costeadas)',
-    'Margen del pedido', 'Falta'].join(';') + '\n' + filas.map(f => f.map(esc2).join(';')).join('\n');
+    'Venta estimada incluida (pedido)', 'Margen del pedido', 'Falta'].join(';') + '\n' + filas.map(f => f.map(esc2).join(';')).join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
   a.download = `Costeo_PMK_${D.d1}_${D.d2}.csv`; a.click(); URL.revokeObjectURL(a.href);
 }
@@ -8153,6 +8218,7 @@ async function cargarConfig() {
       if (r.clave === 'margenHabiles') CONFIG.margenHabiles = parseInt(r.valor) || CONFIG.margenHabiles;
       else if (r.clave === 'costeo_valores') { try { Object.assign(COSTEO_VAL, JSON.parse(r.valor)); } catch (e) {} }
       else if (r.clave === 'costeo_gastos') { try { COSTEO_GASTOS = JSON.parse(r.valor); } catch (e) {} }
+      else if (r.clave === 'costeo_precio_est') { try { PRECIO_EST = JSON.parse(r.valor) || {}; } catch (e) {} }
       else if (CONFIG.tiempos[r.clave]) { const [mi, ma] = String(r.valor).split('-').map(n => parseInt(n)); if (mi) CONFIG.tiempos[r.clave] = { min: mi, max: ma || mi }; }
     });
   } catch (e) {}
