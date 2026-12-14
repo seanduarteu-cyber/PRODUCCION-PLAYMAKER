@@ -2,7 +2,8 @@
 
   entrega/Playmaker_UC_Archivo1_Antecedentes_Administrativos.pdf
 
-y los Anexos 1 a 4 sueltos, para firmarlos por separado, en entrega/anexos/.
+y los Anexos 1 a 4 sueltos, para firmarlos por separado, en entrega/anexos/, más los respaldos del Anexo 4
+(índice y facturas) en un PDF aparte, para adjuntarlos como documento propio.
 
 Contiene los Anexos 1, 2, 3 y 4 de las bases, cada uno con su firma, y el índice de los documentos legales que se
 adjuntan (sección 4 de las bases). Los datos que aún faltan quedan marcados en rojo como "Pendiente".
@@ -33,6 +34,7 @@ SUELTOS = {  # Anexos que también salen en un PDF propio, para firmar por separ
     3: ("Playmaker_UC_Anexo_3_Integridad_y_Probidad.pdf", "Anexo 3: Conflictos de interés, integridad y probidad"),
     4: ("Playmaker_UC_Anexo_4_Experiencia_y_Capacidad.pdf", "Anexo 4: Experiencia comercial y capacidad operativa"),
 }
+RESPALDOS_PDF = "Playmaker_UC_Anexo_4_Respaldos.pdf"  # índice y facturas del Anexo 4, en un PDF propio
 PRIVADO = AQUI / "privado" / "archivo1.json"
 PIE = "Playmaker SpA. Archivo 1: Antecedentes administrativos y requisitos de participación. Licitación UC 2027 a 2029"
 
@@ -285,10 +287,10 @@ el suministro de indumentaria deportiva de sus selecciones por 36 meses.</p>
     contingencia = ("Reserva local de 15% de las cantidades del año para reponer en 10 días hábiles; reposición de "
                     "prendas rechazadas en 3 días hábiles, sin costo para la UC; confirmación de cada orden de compra "
                     "en 2 días hábiles; y aviso a la UC dentro de 48 horas ante caso fortuito o fuerza mayor.")
-    lista_respaldos = (f"<p class='nota'>Respaldos adjuntos a continuación de este anexo: {len(RESPALDOS)} "
+    lista_respaldos = (f"<p class='nota'>Se adjuntan como respaldo {len(RESPALDOS)} "
                        f"{'factura electrónica' if len(RESPALDOS) == 1 else 'facturas electrónicas'} a los clientes "
-                       f"declarados, numeradas desde 4.1 y detalladas en el índice de respaldos.</p>"
-                       ) if RESPALDOS else ""
+                       f"declarados, numeradas desde 4.1 y detalladas en el documento Anexo 4, respaldos de la "
+                       f"experiencia comercial.</p>") if RESPALDOS else ""
     respaldos = indice_respaldos() + "".join(f"""
 <section class="nueva a1 respaldo">
 <div class="eyebrow">Anexo 4, respaldo 4.{i}</div>
@@ -411,9 +413,12 @@ def main():
     a_pdf(documento("".join(s[k] for k in orden), "Playmaker UC Archivo 1 Antecedentes Administrativos"), SALIDA, PIE)
     for n, (nombre, titulo) in SUELTOS.items():
         cuerpo = s[n].replace('<section class="nueva ', '<section class="', 1)  # sin salto de página inicial
-        if n == 4:
-            cuerpo += s["respaldos"]
         a_pdf(documento(cuerpo, "Playmaker UC " + titulo), ANEXOS / nombre,
+              f"Playmaker SpA. {titulo}. Licitación UC 2027 a 2029")
+    if RESPALDOS:  # los respaldos del Anexo 4 también salen aparte, para adjuntarlos como documento propio
+        titulo = "Anexo 4: Respaldos de la experiencia comercial"
+        cuerpo = s["respaldos"].replace('<section class="nueva ', '<section class="', 1)
+        a_pdf(documento(cuerpo, "Playmaker UC " + titulo), ANEXOS / RESPALDOS_PDF,
               f"Playmaker SpA. {titulo}. Licitación UC 2027 a 2029")
     faltan = pendientes()
     if faltan:
