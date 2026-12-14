@@ -160,7 +160,7 @@ def indice_respaldos():
         f"{'el oferente, ' if rut == OFERENTE['rut'] else ''}Playmaker SpA, RUT {e(rut)}"
         for rut, ns in por_emisor.items())
     relacion = ("" if RELACION is None else
-                f"<p class='intro'><b>Relación de la sociedad emisora con el oferente:</b> {v(RELACION)}</p>")
+                f"<p class='intro'><b>Continuidad de la marca:</b> {v(RELACION)}</p>")
     return f"""
 <section class="nueva a1 compacto">
 <div class="eyebrow">Anexo 4, respaldos</div>
