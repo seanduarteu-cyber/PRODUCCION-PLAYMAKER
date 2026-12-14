@@ -46,6 +46,11 @@ logos.json:
 - "excluir" (con "blanco"): caja dentro de la zona que no se toca (p. ej. la talla bajo la marca).
 - "borrar": borra la gráfica que hay dentro de la zona (sin los trazos chicos, p. ej. letras
   vecinas) y no pone nada.
+- "rotar": grados (positivo, contra el reloj): el logo nuevo se gira para seguir la inclinación del
+  anterior (fotos con la prenda puesta).
+- "sombra": fuerza (p. ej. 0.8): el logo nuevo toma la luz y la sombra de la tela de abajo (pliegues),
+  para que se vea estampado y no pegado encima.
+- "suavizar": radio de desenfoque del logo nuevo (p. ej. 0.5), para igualar la nitidez de una foto.
 - color "original": se pega con sus colores (blanco ajustado al brillo del render);
   color "tinta": se pinta del color del logo anterior (blanco sobre oscuro, negro sobre claro).
 
@@ -59,9 +64,26 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 UMBRAL = 60  # diferencia de color (suma RGB) para considerar que un píxel no es tela
+
+
+def sombrear(logo, base, px, py, fuerza):
+    """Luz y sombra de la tela (base, ya sin el logo anterior) sobre el logo nuevo pegado en (px, py)."""
+    gris = cv2.cvtColor(base, cv2.COLOR_BGR2GRAY).astype(np.float32)
+    alto, ancho = gris.shape
+    pad = 12
+    X0, Y0 = max(px - pad, 0), max(py - pad, 0)
+    X1, Y1 = min(px + logo.width + pad, ancho), min(py + logo.height + pad, alto)
+    zona = cv2.GaussianBlur(gris[Y0:Y1, X0:X1], (0, 0), 4)
+    luz = np.ones((logo.height, logo.width), np.float32)
+    trozo = zona[max(py - Y0, 0):py - Y0 + logo.height, max(px - X0, 0):px - X0 + logo.width]
+    luz[:trozo.shape[0], :trozo.shape[1]] = trozo / max(float(np.median(zona)), 1.0)
+    luz = np.clip(luz, 0.6, 1.2) ** fuerza
+    arr = np.asarray(logo).astype(np.float32)
+    arr[..., :3] *= luz[..., None]
+    return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGBA")
 
 
 def color_tela(img, x0, y0, x1, y1):
@@ -374,8 +396,15 @@ def procesar(ruta_img, ops, logos, ruta_salida, ruta_revision=None):
             base = Image.fromarray(capa, "RGBA")
             base.alpha_composite(e, (pad, pad))
             e = base
+        if "rotar" in op:  # sigue la inclinación del logo anterior
+            e = e.rotate(op["rotar"], resample=Image.BICUBIC, expand=True)
+        if op.get("suavizar"):
+            e = e.filter(ImageFilter.GaussianBlur(op["suavizar"]))
         cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-        lienzo.alpha_composite(e, (int(round(cx - e.width / 2)), int(round(cy - e.height / 2))))
+        px, py = int(round(cx - e.width / 2)), int(round(cy - e.height / 2))
+        if "sombra" in op:
+            e = sombrear(e, limpio, px, py, op["sombra"])
+        lienzo.alpha_composite(e, (px, py))
     ruta_salida.parent.mkdir(parents=True, exist_ok=True)
     lienzo.convert("RGB").save(ruta_salida, "JPEG", quality=93)
     return errores

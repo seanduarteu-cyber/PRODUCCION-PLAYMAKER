@@ -85,7 +85,10 @@
           591,
           380
         ],
-        "escala": 1.06
+        "escala": 1.2,
+        "rotar": 12,
+        "sombra": 0.8,
+        "suavizar": 0.3
       },
       {
         "logo": "escudo",
@@ -95,7 +98,10 @@
           620,
           866
         ],
-        "escala": 1.06
+        "escala": 1.1,
+        "rotar": 3.5,
+        "sombra": 0.8,
+        "suavizar": 0.3
       },
       {
         "logo": "escudo",
@@ -105,7 +111,10 @@
           431,
           1240
         ],
-        "escala": 1.06
+        "escala": 1.2,
+        "rotar": -5,
+        "sombra": 0.8,
+        "suavizar": 0.3
       },
       {
         "logo": "escudo",
@@ -115,7 +124,10 @@
           699,
           1272
         ],
-        "escala": 1.06
+        "escala": 1.2,
+        "rotar": -4.5,
+        "sombra": 0.8,
+        "suavizar": 0.3
       }
     ]
   }
