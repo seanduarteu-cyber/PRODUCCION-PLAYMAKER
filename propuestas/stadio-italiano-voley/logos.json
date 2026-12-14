@@ -128,6 +128,46 @@
         "rotar": -4.5,
         "sombra": 0.8,
         "suavizar": 0.3
+      },
+      {
+        "logo": "isotipo",
+        "zona": [
+          400,
+          345,
+          470,
+          400
+        ],
+        "blanco": true,
+        "minimo": 100,
+        "pegar_en": [
+          414,
+          357,
+          449,
+          389
+        ],
+        "rotar": 12,
+        "sombra": 0.8,
+        "suavizar": 0.3
+      },
+      {
+        "logo": "isotipo",
+        "zona": [
+          335,
+          822,
+          400,
+          875
+        ],
+        "blanco": true,
+        "minimo": 100,
+        "pegar_en": [
+          351,
+          834,
+          384,
+          864
+        ],
+        "rotar": 2,
+        "sombra": 0.8,
+        "suavizar": 0.3
       }
     ]
   }
