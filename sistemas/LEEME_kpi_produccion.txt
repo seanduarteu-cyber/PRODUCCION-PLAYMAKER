@@ -1,0 +1,59 @@
+KPIs DE PRODUCCIÓN, PRENDAS ADICIONALES Y PENDIENTES DE UNA PRENDA · Planificación
+================================================================================
+
+1. KPIs DE PRODUCCIÓN (Gerencia › «KPIs de producción»)
+-------------------------------------------------------
+Evaluación interna de cada área en un período. Cuenta las etapas terminadas en ese período (por su fecha de término).
+Período por defecto: los últimos 3 meses (botones: este mes, mes anterior, 3, 6 y 12 meses; o las fechas que se elijan).
+
+Arriba:
+- Tiempo total del pedido: días hábiles promedio desde el ingreso a producción hasta la entrega, contra lo comprometido.
+- Entregas a tiempo y etapas dentro de plazo (%).
+- Prendas a rehacer: pendientes registrados en el período (y qué % de las prendas entregadas son).
+- Área con más espera antes de empezar: el posible cuello de botella.
+
+Por área (Armado de mesa, Corte, Revisión, Ploteo, Sublimación, Confección, Estampado, Listo para entrega):
+- En el área: días hábiles desde que la empezaron hasta que la terminaron (el mismo día cuenta 1).
+- Espera antes de empezar: desde que quedó disponible (terminó lo anterior o, en la primera, ingresó a producción)
+  hasta que la empezaron.
+- Tiempo total: desde que quedó disponible hasta que se terminó (barra en rojo si supera el plan).
+- Plan: días que le asignó la planificación. Dentro de plazo y atraso promedio contra la fecha límite de la etapa.
+- Prendas por día hábil del período.
+- Rehacer por errores del área: pendientes cuyo tipo es un error de esa área (Error de diseño → Armado de mesa;
+  de impresión o ploteo → Ploteo; de sublimación → Sublimación; de corte → Corte; falla de confección → Confección;
+  de estampado → Estampado). Los demás tipos (tela dañada, talla o número equivocado, faltantes…) van aparte.
+- Ahora en el área: pedidos y prendas en curso, y cuántos ya pasaron su límite.
+Más abajo: el tiempo total de cada área mes a mes (▼ mejoró, ▲ empeoró) y los pedidos entregados en el período.
+Excel: una fila por área, con los meses.
+
+Notas:
+- Una parte de un pedido (COT-468-1) copia las etapas que ya estaban hechas: se cuentan una sola vez. Las etapas que un
+  adicional no necesitaba («No aplica») no se cuentan.
+- HISTORIA: a los 90 días de su ingreso se borra el detalle de cada pedido terminado (etapas, pendientes…). Para no
+  perderlo, correr el SQL 29A (base de PRODUCCIÓN): desde entonces, antes de borrarlo se guardan sus etapas y sus
+  pendientes en plan_kpi_etapas y plan_kpi_pendientes, y los KPIs los siguen contando. Si no logra guardarlos, ese día
+  no borra ese pedido (lo intenta al día siguiente). Sin el SQL 29A la pantalla avisa y mide solo lo que aún tiene detalle.
+
+2. PRENDAS ADICIONALES (detalle del pedido › «Agregar prendas adicionales»)
+--------------------------------------------------------------------------
+Cuando a un pedido que ya va en producción se le suman prendas (ej.: va en Sublimación y se agregan 2 camisetas):
+- Se anota cuántas de cada prenda (o de otro molde), desde dónde parten (por defecto, donde parte el pedido: Armado de
+  mesa y Corte a la vez; o la etapa que se elija), la entrega al cliente y el detalle (tallas, nombres y números).
+- Las adicionales van como un pedido propio, COT-468-1, marcado «Adicional de COT-468», que recorre las mismas áreas
+  hasta la entrega, con sus fechas planificadas desde hoy. Lleva los servicios del pedido (vinilo, estampado…) y sus
+  telas confirmadas; se descuenta del stock el estimado de tela, como al ingresar un pedido.
+- El pedido original NO vuelve atrás: sigue donde está, con sus prendas.
+- Las etapas que el adicional no necesita (si parte, por ejemplo, en Confección) quedan terminadas como «No aplica».
+- En las áreas, la tarjeta del adicional dice «Adicional de COT-468» y la del pedido original «Tiene adicionales: …
+  (en qué área van)». Al marcar el original como terminado, avisa si un adicional aún va en producción.
+- Las personas nuevas (talla, nombre y número) se agregan en la ficha del pedido original, en el panel de Fichas.
+- Lo pueden hacer el encargado de ingreso (Fichas), Producción y el Administrador.
+
+3. PENDIENTE DE UNA PRENDA (sin devolver el pedido completo)
+------------------------------------------------------------
+- «Registrar pendiente» (en la tarjeta del área o en el detalle del pedido): vuelven SOLO las prendas o piezas que se
+  anotan, desde la etapa que se elija, y siguen el recorrido del pedido hasta quedar listas. El pedido sigue donde está.
+- AHORA TAMBIÉN EN PEDIDOS TERMINADOS: Áreas › Terminados › Ver proyecto › «Registrar pendiente (solo esas prendas)».
+  El pedido sigue terminado; el pendiente aparece en el área donde vuelve a entrar y avanza con «Listo, pasa a …».
+- «Devolver a una etapa» devuelve el pedido COMPLETO: su pantalla ahora lo advierte y ofrece el pendiente (para una
+  prenda o pieza) o las prendas adicionales (para prendas nuevas).

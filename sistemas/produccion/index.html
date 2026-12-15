@@ -992,7 +992,7 @@ const textoCantMedias = c => TALLAS_MEDIAS.concat(Object.keys(c || {}).filter(t 
 // código de Producción según la talla: infantil → MEDIAS-INF; S, M, L o adulto → MEDIAS-ADL
 const codigoMedias = t => /infantil/i.test(t) ? 'MEDIAS-INF' : 'MEDIAS-ADL';
 const codigosMedias = c => Array.from(new Set(Object.keys(c || {}).filter(t => parseInt(c[t], 10) > 0).map(codigoMedias)));
-const NOM_ACC = { ficha_ingresada: 'Ficha ingresada', ingreso_forzado: 'Ingreso forzado', devuelto: 'Devuelto', diseno_aprobacion_deshecha: 'Devuelto a Diseño', diseno_parte_editada: 'Prendas de Diseño corregidas', inicio: 'Inicio', termino: 'Terminado', bloqueo: 'Bloqueo', desbloqueo: 'Desbloqueo', replanificacion: 'Replanificación', cambio_fecha_entrega: 'Cambio de fecha de entrega', cambio_tipo: 'Cambio de tipo', cambio_desglose: 'Cambio de desglose', listo_entrega: 'Listo para entrega', entregado: 'Terminado', recalculo: 'Recálculo', reingreso: 'Devuelto a una etapa' };
+const NOM_ACC = { ficha_ingresada: 'Ficha ingresada', ingreso_forzado: 'Ingreso forzado', devuelto: 'Devuelto', diseno_aprobacion_deshecha: 'Devuelto a Diseño', diseno_parte_editada: 'Prendas de Diseño corregidas', inicio: 'Inicio', termino: 'Terminado', bloqueo: 'Bloqueo', desbloqueo: 'Desbloqueo', replanificacion: 'Replanificación', cambio_fecha_entrega: 'Cambio de fecha de entrega', cambio_tipo: 'Cambio de tipo', cambio_desglose: 'Cambio de desglose', listo_entrega: 'Listo para entrega', entregado: 'Terminado', recalculo: 'Recálculo', reingreso: 'Devuelto a una etapa', adicional: 'Prendas adicionales', adicional_creado: 'Adicional creado', pendiente: 'Pendiente' };
 const TAB_NOMBRE = { proyectos: 'Proyectos', estado: 'Estado', calendario: 'Calendario', area: 'Mi área', fichas: 'Ingreso a producción', diseno: 'Diseño', tallas: 'Fichas de pedidos', gerencia: 'Gerencia', talleres: 'Talleres', rendimiento: 'Rendimiento', costeo: 'Costeo', inventario: 'Inventario', moldes: 'Moldes', config: 'Configuración' };
 
 let USER = null, TAB = null, AREA_SEL = 'ARMADO';
@@ -1652,6 +1652,9 @@ async function entregarGrupo(cliente) {
    Cada fila guarda su recorrido («ruta») y las dos partes de una misma línea comparten «grupo» (SQL 10A).
    Las filas sin recorrido guardado (las de antes, o si falta el SQL) siguen el orden de siempre, una etapa tras otra. */
 let PEND = [], PEND_LINEAS = [];
+// el pedido del pendiente que se está registrando: uno en producción o uno ya terminado (leído de la base)
+let PEND_PED = null;
+const pedPend = pid => PROY.find(x => x.id === pid) || (PEND_PED && PEND_PED.id === pid ? PEND_PED : null);
 async function cargarPendientes() {
   try { PEND = await api('plan_pendientes?select=*&estado=neq.resuelto&order=created_at.desc&limit=1000') || []; } catch (e) { PEND = []; }
 }
@@ -1680,7 +1683,7 @@ function iniciosPendiente(p) {
 }
 const etapasInicio = v => v === AMBOS ? ['ARMADO', 'CORTE'] : [v];
 function abrirPendiente(pid, etapaOrigen) {
-  const p = PROY.find(x => x.id === pid); if (!p) return;
+  const p = pedPend(pid); if (!p) return;
   const ops = iniciosPendiente(p);
   PEND_LINEAS = [{ id: Date.now(), tipo: tipoInicialPend(p), pieza: 'Prenda completa', lado: '', numero: '', talla: '', cant: 1 }];
   abrirModal(`<h3>Registrar pendiente · ${esc(p.cot)} · ${esc(p.cliente)}</h3>
@@ -1832,7 +1835,7 @@ async function responsablePendiente(pid, etapa, tipo) {
       return actual(a.ejecutante_id, a.ejecutante);
     }
   } catch (e) {}
-  const p = PROY.find(x => x.id === pid), e = p && p.et[etapa];
+  const p = pedPend(pid), e = p && p.et[etapa];
   const nom = e && e.responsable && e.responsable !== 'Planilla OT' ? String(e.responsable).split(',')[0].trim() : '';
   if (!nom) return vacio;
   const nom2 = nombreDeUsuario(nom) || nom;
@@ -1848,10 +1851,12 @@ function rutaPendiente(p, desde, x) {
 }
 // La otra parte de la misma línea (la de Armado de mesa si esta es la de Corte, y al revés), si sigue sin terminar
 const otraParte = x => x.grupo ? PEND.find(y => y.grupo === x.grupo && y.id !== x.id) : null;
-const rutaDe = x => { const p = PROY.find(y => y.cot === x.cot); return p ? rutaPendiente(p, x.etapa, x) : [x.etapa]; };
+// un pedido que ya no está en producción (terminado) sigue el recorrido guardado en el pendiente
+const rutaDe = x => { const p = PROY.find(y => y.cot === x.cot); if (p) return rutaPendiente(p, x.etapa, x);
+  if (x.ruta) { const r = String(x.ruta).split('>'), i = r.indexOf(x.etapa); if (i >= 0) return r.slice(i); } return [x.etapa]; };
 let RUTA_N = 0;   // solo vale la última consulta de responsable
 function pintarRuta(pid) {
-  const p = PROY.find(x => x.id === pid), n = ++RUTA_N, c = ctxDe(p);
+  const p = pedPend(pid), n = ++RUTA_N, c = ctxDe(p);
   const v = $('pe-etapa').value, ks = etapasInicio(v), nom = z => esc(ETAPAS[z].nombre);
   if (ks.length > 1) {
     const r0 = rutaFlujo(c, ks[0]), union = rutaFlujo(c, ks[1])[1];
@@ -1866,7 +1871,7 @@ function pintarRuta(pid) {
   });
 }
 function renderPendLineas(pid) {
-  const p = PROY.find(x => x.id === pid), tipos = tiposPend(p);
+  const p = pedPend(pid), tipos = tiposPend(p);
   const L = id => `PEND_LINEAS.find(x=>x.id===${id})`;
   const opcion = (v, t, l) => `<option value="${esc(v)}" ${l.tipo === v ? 'selected' : ''}>${t}</option>`;
   $('pe-lineas').innerHTML = PEND_LINEAS.map(l => {
@@ -1899,7 +1904,7 @@ function renderPendLineas(pid) {
       <div class="pe-quien" id="pe-quien-${l.id}">${quienPend(l)}</div></div>`;
   }).join('') +
     `<p class="hint" style="margin:4px 0 8px">Si son varias prendas con distinto número o talla, agrega una línea por cada una.</p>` +
-    `<button class="btn sm" onclick="PEND_LINEAS.push({id:Date.now()+Math.random(),tipo:tipoInicialPend(PROY.find(x=>x.id===${pid})),pieza:'Prenda completa',lado:'',numero:'',talla:'',cant:1});renderPendLineas(${pid})">+ Agregar prenda o pieza</button>`;
+    `<button class="btn sm" onclick="PEND_LINEAS.push({id:Date.now()+Math.random(),tipo:tipoInicialPend(pedPend(${pid})),pieza:'Prenda completa',lado:'',numero:'',talla:'',cant:1});renderPendLineas(${pid})">+ Agregar prenda o pieza</button>`;
 }
 // sin el SQL 10A la tabla no tiene «ruta» ni «grupo»; sin el 12A, ni el tipo, el lado, el número ni la talla
 const faltaColRuta = e => /ruta|grupo/.test(String(e.message)) && /PGRST204|42703|column/i.test(String(e.message));
@@ -1920,7 +1925,7 @@ async function enviarPendientes(filas, ks) {
   }
 }
 async function guardarPendiente(pid, origen) {
-  const p = PROY.find(x => x.id === pid), c = ctxDe(p);
+  const p = pedPend(pid), c = ctxDe(p);
   const motivo = $('pe-motivo').value.trim(), tipoPend = $('pe-tipo').value;
   const ks = etapasInicio($('pe-etapa').value), nomIni = ks.map(k => ETAPAS[k].nombre).join(' y ');
   const usar = PEND_LINEAS.filter(l => l.cant > 0);
@@ -1950,6 +1955,13 @@ async function guardarPendiente(pid, origen) {
     `Pendiente registrado: entra en ${nomIni}${ks.length > 1 ? ' a la vez' : ''}` + (quien.length ? ` · vuelve a ${quien.join(' y ')}` : '') +
     (sinDetalle ? ' · falta el SQL 12A: el tipo, el lado, el número y la talla quedaron escritos en el detalle' : ''), viejo || sinDetalle ? 'warn' : '');
   await recargar();
+}
+// Pedido ya terminado (entregado): vuelve a producción SOLO lo que se registra como pendiente; el pedido sigue terminado
+async function abrirPendienteTerminado(pid) {
+  if (!puedeEditarProyecto()) return toast('Solo el encargado de ingreso o el Administrador pueden registrar pendientes de un pedido terminado', 'err');
+  let p = null; try { p = await leerPedido(pid); } catch (e) {}
+  if (!p) return toast('Este pedido ya no está en Planificación', 'err');
+  PEND_PED = p; abrirPendiente(pid, '');
 }
 // Terminar un pendiente en un área lo pasa a la siguiente etapa de su recorrido; recién en la última queda resuelto.
 // Donde se juntan Armado de mesa y Corte, la parte que termina primero queda lista y la que termina después sigue sola:
@@ -2081,7 +2093,7 @@ async function verTerminado(pid) {
     <table class="mini"><tr><th>Ingreso a producción</th><th>Entrega comprometida</th><th>Terminado</th></tr>
       <tr><td>${fecha(p.fecha_ingreso_ficha)}</td><td>${fecha(p.fecha_entrega_cliente)}</td><td><b>${fecha(p.fin)}</b></td></tr></table>
     ${resumenDesglose(p.desglose) ? `<p class="desg" style="margin-top:10px"><b>Desglose:</b> ${esc(resumenDesglose(p.desglose))}</p>` : ''}
-    ${puedeEditarProyecto() ? `<div class="acciones" style="justify-content:flex-start;margin-top:10px"><button class="btn pri" onclick="abrirReingreso(${pid})" title="Vuelve a producción para completar lo que falta">Reabrir: devolver a una etapa</button></div>` : ''}
+    ${puedeEditarProyecto() ? `<div class="acciones" style="justify-content:flex-start;margin-top:10px"><button class="btn" style="color:#A8121E;border-color:#EFA6AF" onclick="abrirPendienteTerminado(${pid})" title="Vuelven solo esas prendas o piezas; el pedido sigue terminado">Registrar pendiente (solo esas prendas)</button><button class="btn pri" onclick="abrirReingreso(${pid})" title="Vuelve a producción para completar lo que falta">Reabrir: devolver a una etapa</button></div>` : ''}
     ${p.resumido_at ? '<div class="aviso" style="margin-top:10px">El detalle de este proyecto (etapas, ficha e historial) se borró a los 90 días de su ingreso a producción. Queda este resumen hasta 6 meses después de terminado.</div>'
       : `${pdf ? `<div class="acciones" style="justify-content:flex-start;margin-top:10px"><a class="btn" style="text-decoration:none" href="${pdf}" target="_blank" rel="noopener">Ver ficha (PDF)</a></div>` : ''}
       <div class="tl">${ks.map(k => { const e = et[k]; return `<div class="paso ${e.estado === 'terminado' ? 'hecho' : ''}"><div class="ic">${e.estado === 'terminado' ? '✓' : ETAPAS[k].orden}</div><div><div class="nom">${ETAPAS[k].nombre}</div>
@@ -2106,6 +2118,7 @@ async function limpiezaTerminados() {
   for (const r of rows) {
     let fin = null;
     try { const [e] = await api(`planificacion_etapas?select=fecha_termino_real&planificacion_id=eq.${r.id}&etapa=eq.ENTREGA`) || []; fin = e ? e.fecha_termino_real : null; } catch (e) {}
+    if (!(await archivarKpi(r.id))) continue;   // sin poder guardar sus tiempos para los KPIs, esta vez no se borra
     let res;
     try { res = await api('rpc/plan_resumir', { method: 'POST', body: JSON.stringify({ p_id: r.id, p_terminado: fin }) }); } catch (e) { console.warn('limpieza', r.cot, e); continue; }
     if (!res || !res.ok) continue;
@@ -2222,6 +2235,8 @@ function tarjetaTarea(p, k, n) {
       <div class="meta"><span>Límite <b>${F.corta(e.fecha_limite)}</b></span><span>Entrega cliente <b>${F.corta(p.fecha_entrega_cliente)}</b></span><span>Prendas <b>${p.prendas}</b></span><span>Estado <b>${estadoTxt}</b></span></div>
       ${bloq && e.observaciones ? `<div class="motivo">Motivo: ${esc(e.observaciones)}</div>` : ''}
       ${avisoReingreso(p)}
+      ${adicionalDe(p) ? `<div class="motivo" style="color:#1F5FA8">＋ Adicional de ${esc(adicionalDe(p))}: ${esc((p.observaciones.match(/^Adicional de \S+?: ([^,]+)/) || [])[1] || '')}</div>` : ''}
+      ${adicionalesDe(p).length ? `<div class="motivo" style="color:#1F5FA8">＋ Tiene adicionales: ${esc(adicionalesDe(p).map(x => `${x.cot} (${x.prendas}, en ${dondeVa(x)})`).join(' · '))}</div>` : ''}
       ${esTaller() ? `<div class="desg"><b>Tu parte:</b> ${esc(miParte(p.cot).map(a => `${a.tipo_prenda} ${a.cantidad}`).join(' · '))}${miMonto(p.cot) ? ` · ${money(miMonto(p.cot))}` : ''}</div>`
         : resumenDesglose(p.desglose) ? `<div class="desg">${esc(resumenDesglose(p.desglose))}</div>` : ''}
       ${moldesCorto(p.moldes).map(t => `<div class="desg" style="color:var(--suave)">${esc(t)}</div>`).join('')}
@@ -2464,6 +2479,7 @@ async function accionEtapa(pid, k, accion, op) {
         if (!suma) { toast(`Antes de terminar, registra quién hizo ${nom}`, 'warn'); return abrirAsignacion(p.id, k); }
         if (suma < (p.prendas || 0) && !confirm(`Hay ${suma} de ${p.prendas} prendas asignadas en ${nom}.\n\n¿Terminar igual?`)) return;
       }
+      if (k === 'ENTREGA' && adicionalesDe(p).length && !confirm(`${p.cot} tiene prendas adicionales que aún van en producción: ${adicionalesDe(p).map(x => `${x.cot} en ${dondeVa(x)}`).join(', ')}.\n\n¿Marcarlo como terminado igual? (el adicional sigue por su cuenta)`)) return;
       if (k === 'ENTREGA' && nPendientes(p.cot) && !confirm(`${p.cot} tiene ${nPendientes(p.cot)} pendiente(s) por rehacer sin resolver.\n\n¿Marcarlo como terminado de todas formas?`)) return;
       // Corte y Ploteo registran lo que usaron (kilos de tela y merma, metros ploteados) para el costeo
       if (COSTEO_REG[k] && !op.sinCosteo && await faltaCosteo(p, k)) return abrirRegistroCosteo(p.id, k, true);
@@ -2495,6 +2511,105 @@ async function accionEtapa(pid, k, accion, op) {
   await recargar();
   if ($('fondo').classList.contains('on') && $('modal').dataset.pid == pid) verProyecto(pid);
 }
+/* ---------- Prendas adicionales ----------
+   Prendas que se suman a un pedido que ya va en producción (ej.: 2 camisetas más cuando el pedido va en Sublimación).
+   Van como un pedido propio, COT-468-1 («Adicional de COT-468»), que parte donde parte el pedido (Armado de mesa y
+   Corte, a la vez) o desde la etapa que se elija, y recorre las mismas áreas hasta la entrega, con sus fechas. El pedido
+   original sigue donde está: no vuelve atrás. Las etapas que el adicional no necesita quedan terminadas como «No aplica».
+   Sus personas (talla, nombre y número) se agregan en la ficha del pedido original. */
+const adicionalDe = p => { const x = String((p && p.observaciones) || '').match(/^Adicional de (\S+?):/); return x ? x[1] : null; };
+const adicionalesDe = p => PROY.filter(x => adicionalDe(x) === p.cot);
+const dondeVa = p => etapasActivas(p).map(k => ETAPAS[k].nombre).join(' y ') || (p.estado_general === 'listo_entrega' ? 'Listo para entrega' : 'producción');
+function abrirAdicional(pid) {
+  const p = PROY.find(x => x.id === pid); if (!p) return;
+  if (!puedeEditarProyecto()) return toast('Solo el encargado de ingreso o el Administrador pueden agregar prendas', 'err');
+  if (adicionalDe(p)) return alert(`${p.cot} ya es un adicional de ${adicionalDe(p)}: agrega las prendas al pedido original.`);
+  const ops = iniciosPendiente(p), tipos = tiposDe(p);
+  abrirModal(`<h3 style="padding-right:80px">Prendas adicionales · ${esc(p.cot)} · ${esc(p.cliente)}</h3>
+    <p class="hint">Las prendas que se suman van como un pedido propio («Adicional de ${esc(p.cot)}») que parte donde parte el pedido y recorre las mismas áreas hasta la entrega. <b>${esc(p.cot)}</b> sigue en ${esc(dondeVa(p))}: no vuelve atrás.</p>
+    <table class="mini"><tr><th>Prenda</th><th style="text-align:right">En el pedido</th><th style="text-align:right">Adicionales</th></tr>
+      ${tipos.map((t, i) => `<tr><td><b>${esc(t.tipo)}</b><div class="hint">${esc(prendaDeTipo(t.tipo))}</div></td><td style="text-align:right">${t.cant}</td>
+        <td style="text-align:right"><input type="number" id="ad-n-${i}" min="0" placeholder="0" style="width:90px;text-align:center" oninput="pintarAdicional(${pid})"></td></tr>`).join('')}
+      <tr><td colspan="2"><select id="ad-otro" onchange="pintarAdicional(${pid})"><option value="">Otra prenda (otro molde)…</option>${opcionesMoldes('', '')}</select></td>
+        <td style="text-align:right"><input type="number" id="ad-n-otro" min="0" placeholder="0" style="width:90px;text-align:center" oninput="pintarAdicional(${pid})"></td></tr>
+    </table>
+    <label for="ad-etapa" style="margin-top:12px">Parten en</label>
+    <select id="ad-etapa" onchange="pintarAdicional(${pid})">${ops.map(([v, t], i) => `<option value="${v}" ${i === 0 ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>
+    <p class="hint" id="ad-ruta" style="margin-top:6px"></p>
+    <div class="grid2"><div><label for="ad-entrega">Entrega al cliente</label><input id="ad-entrega" type="date" min="${F.hoy()}" value="${p.fecha_entrega_cliente && p.fecha_entrega_cliente >= F.hoy() ? p.fecha_entrega_cliente : ''}"></div>
+      <div><label for="ad-det">Detalle (tallas, nombres y números)</label><input id="ad-det" maxlength="300" placeholder="Ej: 2 camisetas M, N° 23 Pérez y N° 7 Soto"></div></div>
+    <p class="hint">Agrega también a esas personas en la ficha del pedido (panel de Fichas), con su talla, nombre y número.</p>
+    <div id="md-err"></div>
+    <div class="acciones"><button class="btn" onclick="verProyecto(${pid})">Volver</button><button class="btn pri" id="ad-ok" onclick="guardarAdicional(${pid})">Agregar prendas</button></div>`, pid);
+  pintarAdicional(pid);
+}
+function leerAdicional(p) {
+  const out = [];
+  tiposDe(p).forEach((t, i) => { const n = Math.max(0, parseInt(($('ad-n-' + i) || {}).value, 10) || 0); if (n) out.push({ tipo: t.tipo, n }); });
+  const num = ($('ad-otro') || {}).value, n2 = Math.max(0, parseInt(($('ad-n-otro') || {}).value, 10) || 0);
+  if (num && n2) { const tipo = claveMolde(+num, false), ya = out.find(x => x.tipo === tipo); if (ya) ya.n += n2; else out.push({ tipo, n: n2 }); }
+  return out;
+}
+function pintarAdicional(pid) {
+  const p = PROY.find(x => x.id === pid), el = $('ad-ruta'); if (!p || !el) return;
+  const c = ctxDe(p), ks = etapasInicio($('ad-etapa').value), ls = leerAdicional(p), n = ls.reduce((s, t) => s + t.n, 0), nom = k => esc(ETAPAS[k].nombre);
+  const ruta = ks.length > 1 ? rutaFlujo(c, ks[0]).map(nom).join(' → ') + `; a la vez ${nom(ks[1])}, que se junta en ${nom(rutaFlujo(c, ks[1])[1] || 'SUBL')}` : rutaFlujo(c, ks[0]).map(nom).join(' → ');
+  el.innerHTML = `Recorrido: ${ruta} → Listo para entrega.` + (n ? ` <b>${n} prenda${n !== 1 ? 's' : ''}:</b> ${esc(txtTipos(ls))}.` : '');
+}
+async function guardarAdicional(pid) {
+  const p = PROY.find(x => x.id === pid); if (!p) return;
+  const err = m => { $('md-err').innerHTML = `<div class="aviso crit">${esc(m)}</div>`; };
+  const ls = leerAdicional(p), n = ls.reduce((s, t) => s + t.n, 0);
+  if (($('ad-otro') || {}).value && !(parseInt(($('ad-n-otro') || {}).value, 10) > 0)) return err('Escribe cuántas prendas de la otra prenda elegida.');
+  if (!n) return err('Escribe cuántas prendas adicionales de cada tipo.');
+  const entrega = $('ad-entrega').value; if (!entrega) return err('Indica la fecha de entrega al cliente de las prendas adicionales.');
+  const c = ctxDe(p), ks = etapasInicio($('ad-etapa').value), necesarias = new Set(ks.flatMap(k => [k, ...descendientesDe(k, c)]));
+  const btn = $('ad-ok'), listo = () => { btn.disabled = false; btn.textContent = 'Agregar prendas'; };
+  btn.disabled = true; btn.textContent = 'Preparando…';
+  const ref = await siguienteRefParte(p.cot), ahora = new Date().toISOString(), det = $('ad-det').value.trim(), donde = dondeVa(p), inicio = ks.map(k => ETAPAS[k].nombre).join(' y ');
+  if (!confirm(`${ref}: ${txtTipos(ls)} adicionales parten en ${inicio}.\n${p.cot} sigue en ${donde}.\n\n¿Agregar las prendas?`)) return listo();
+  btn.textContent = 'Guardando…';
+  let nueva = null;
+  try {
+    const [orig] = await api(`planificacion?select=*&id=eq.${p.id}`) || [];
+    const ets = await api(`planificacion_etapas?select=*&planificacion_id=eq.${p.id}`) || [];
+    if (!orig) throw new Error('no se encontró el pedido');
+    // desglose: solo las prendas nuevas; los servicios (estampado, vinilo…) valen también para ellas
+    const d = {}; Object.entries(jsonDe(orig.desglose) || {}).forEach(([key, v]) => { if (typeof v !== 'number') d[key] = v; });
+    ls.forEach(t => { d[t.tipo] = (d[t.tipo] || 0) + t.n; });
+    const etsN = ets.map(e => { const x = { ...e }; ['id', 'planificacion_id', 'created_at', 'updated_at'].forEach(k => delete x[k]);
+      return necesarias.has(e.etapa) ? Object.assign(x, { estado: 'pendiente', fecha_inicio_real: null, fecha_termino_real: null, responsable: null, observaciones: null })
+        : Object.assign(x, { estado: 'terminado', fecha_inicio_real: null, fecha_termino_real: ahora, responsable: 'No aplica (adicional)', observaciones: null }); });
+    const fila = { ...orig }; ['id', 'created_at', 'updated_at'].forEach(k => delete fila[k]);
+    Object.assign(fila, { cot: ref, prendas: n, desglose: d, estado_general: 'en_produccion', fecha_entrega_cliente: entrega,
+      observaciones: `Adicional de ${p.cot}: ${txtTipos(ls)}, agregadas el ${F.corta(F.hoy())} (el pedido iba en ${donde}).` + (det ? ' ' + det : '') });
+    if ('telas' in orig) {   // las telas confirmadas de esos moldes (SQL 26A), con las prendas nuevas
+      const t = (jsonDe(orig.telas) || []).filter(x => ls.some(y => y.tipo === x.molde)).map(x => ({ ...x, prendas: ls.find(y => y.tipo === x.molde).n }));
+      fila.telas = t.length ? t : null;
+    }
+    [nueva] = await api('planificacion', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify(fila) });
+    try { await api('planificacion_etapas', { method: 'POST', body: JSON.stringify(etsN.map(e => ({ ...e, planificacion_id: nueva.id }))) }); }
+    catch (e2) { try { await api(`planificacion?id=eq.${nueva.id}`, { method: 'DELETE' }); } catch (e3) {} throw e2; }   // sin sus etapas no queda a medias
+    await log(p.id, p.cot, null, 'adicional', null, `${ref}: ${txtTipos(ls)}`, `Parten en ${inicio}; ${p.cot} sigue en ${donde}`);
+    await log(nueva.id, ref, ks[0], 'adicional_creado', null, txtTipos(ls), `Adicional de ${p.cot}` + (det ? ': ' + det : ''));
+  } catch (er) { listo(); return err('No se pudieron agregar: ' + er.message); }
+  COTS_PLAN.add(ref);
+  cerrarModal();
+  await recargar();
+  const np = PROY.find(x => x.id === nueva.id);
+  if (np) {
+    try { await aplicarReplan(np, replanificar(np, null), 'Prendas adicionales de ' + p.cot); } catch (e) {}
+    // tela: se descuenta el estimado de esos moldes, como al ingresar un pedido
+    if (INSUMOS_OK !== false) {
+      try { if (!INS.length) await cargarInsumos();
+        const movs = telasPlan(np).filter(y => y.kg_prenda > 0 && y.prendas > 0).map(y => movTela(np, y, y.kg_prenda * y.prendas, notaEstimado(y))).filter(Boolean);
+        if (movs.length) await api('plan_insumos_mov', { method: 'POST', body: JSON.stringify(movs) }); } catch (e) {}
+    }
+    await recargar();
+  }
+  toast(`${ref}: ${n} prenda${n !== 1 ? 's' : ''} adicional${n !== 1 ? 'es' : ''} en ${inicio} · ${p.cot} sigue en ${donde}`);
+}
+
 /* ---------- Cerrar una parte del pedido ----------
    En pedidos grandes que no salen completos, el área cierra solo lo que ya terminó: esa parte pasa a la etapa
    siguiente como un pedido propio con sufijo (COT-468 → COT-468-1) y el resto sigue en el área como COT-468.
@@ -2730,6 +2845,8 @@ async function verProyecto(pid) {
       <tr><td>${F.corta(p.fecha_ingreso_ficha)}</td><td>${F.corta(T)}</td><td><b>${F.corta(p.fecha_entrega_cliente)}</b></td>
       <td>${r === 'CRITICO' ? '<b style="color:#C8102E">Riesgo crítico de incumplimiento</b>' : r === 'SIN_MARGEN' ? '<b style="color:#7A5B00">Sin margen (usa colchón)</b>' : '<b style="color:#1B6B3E">Dentro del plazo</b>'}</td></tr></table>
     ${resumenDesglose(p.desglose) ? `<p class="desg" style="margin-top:10px"><b>Desglose:</b> ${esc(resumenDesglose(p.desglose))}</p>` : ''}
+    ${adicionalDe(p) ? `<div class="aviso" style="margin-top:10px">＋ <b>Adicional de ${esc(adicionalDe(p))}</b>: prendas que se sumaron a ese pedido y van por su cuenta.</div>` : ''}
+    ${adicionalesDe(p).length ? `<div class="aviso" style="margin-top:10px">＋ <b>Prendas adicionales:</b> ${adicionalesDe(p).map(x => `${esc(x.cot)} (${x.prendas} prenda${x.prendas !== 1 ? 's' : ''}, en ${esc(dondeVa(x))})`).join(' · ')}</div>` : ''}
     ${REING[p.id] ? `<div class="aviso warn" style="margin-top:10px">↺ <b>Reingreso</b> (${F.corta(REING[p.id].fecha.slice(0, 10))}, vuelve a ${esc((ETAPAS[REING[p.id].etapa] || {}).nombre || '')}): falta ${esc(REING[p.id].falta)}</div>` : ''}
     ${nPendientes(p.cot) ? `<div class="aviso crit" style="margin-top:10px"><b>${nPendientes(p.cot)} pendiente(s) por rehacer:</b> ${esc(pendientesDe(p.cot).map(x => `${ETAPAS[x.etapa].nombre} · ${detallePend(x)}${x.tipo_pendiente ? ' (' + x.tipo_pendiente + ')' : ''}${x.ejecutante ? ' (' + x.ejecutante + ')' : ''}`).join(' · '))}</div>` : ''}
     ${(p.moldes && p.moldes.length) ? `<h3 style="font-size:20px;margin:14px 0 0">Moldes y tallas</h3>${tablaMoldes(p.moldes)}` : ''}
@@ -2739,7 +2856,8 @@ async function verProyecto(pid) {
       <a class="btn" style="text-decoration:none" href="${linkFichas('ref=' + encodeURIComponent((p.ficha && p.ficha.ref) || p.cot), p.id)}">Editar en Fichas</a></div>
     <div class="tl"><div class="paso hecho"><div class="ic">✓</div><div><div class="nom">Ficha ingresada</div><div class="det">${F.corta(p.fecha_ingreso_ficha)}${p.responsable_ficha ? ' · ' + esc(p.responsable_ficha) : ''}</div></div><div></div></div>${pasos}</div>
     ${ed ? `<div class="acciones" style="justify-content:flex-start">
-      <button class="btn" style="color:#A8121E;border-color:#EFA6AF" onclick="abrirPendiente(${p.id},'')">Registrar pendiente</button>
+      <button class="btn" style="color:#A8121E;border-color:#EFA6AF" onclick="abrirPendiente(${p.id},'')" title="Vuelven solo esas prendas o piezas; el pedido sigue donde está">Registrar pendiente</button>
+      ${adicionalDe(p) ? '' : `<button class="btn" onclick="abrirAdicional(${p.id})" title="Se suman prendas nuevas: solo ellas parten desde el inicio; el pedido sigue donde está">Agregar prendas adicionales</button>`}
       <button class="btn" onclick="editarDesglose(${p.id})">Editar desglose</button>
       <button class="btn" onclick="abrirInventarioPedido(${p.id})">Descontar de bodega</button>
       ${p.ficha && p.ficha.entrega_cliente ? '' : `<button class="btn" onclick="abrirCambioFecha(${p.id})">Cambiar fecha de entrega</button>`}
@@ -3738,6 +3856,7 @@ async function abrirReingreso(pid) {
   const estTxt = k => { const e = p.et[k]; return !e ? (term ? 'terminada' : 'pendiente') : e.estado === 'terminado' ? 'terminada' : e.estado === 'en_proceso' ? 'en proceso' : e.estado === 'bloqueado' ? 'bloqueada' : 'pendiente'; };
   abrirModal(`<h3 style="padding-right:80px">Devolver a una etapa · ${esc(p.cot)} · ${esc(p.cliente || '')}</h3>
     <p class="hint">Hoy: <b>${term ? 'Terminado' + (fin ? ' el ' + F.corta(fin) : '') : esc(etapaActualTexto(p))}</b>. La etapa elegida y las que dependen de ella se vuelven a hacer; las demás quedan como están, las terminadas con sus fechas.</p>
+    <div class="aviso" style="margin:6px 0">Esto devuelve <b>el pedido completo</b>. Si son solo algunas prendas o piezas por rehacer, usa <a href="#" onclick="${term ? `abrirPendienteTerminado(${pid})` : `abrirPendiente(${pid},'')`};return false">Registrar pendiente</a>: vuelven solo esas, y el pedido sigue donde está. Si se suman prendas nuevas, ${term ? 'regístralas como un pedido nuevo' : `<a href="#" onclick="abrirAdicional(${pid});return false">Agregar prendas adicionales</a>`}.</div>
     ${p.resumido_at ? '<div class="aviso warn">El detalle de este pedido se borró a los 90 días: sus etapas se vuelven a crear (las que no se rehacen quedan terminadas, sin fecha). Su ficha ya no está en Fichas.</div>' : ''}
     <label for="re-dest">¿A qué etapa vuelve?</label>
     <select id="re-dest" onchange="elegirDestinoReingreso(this.value)"><option value="">Elige la etapa…</option>
@@ -6079,7 +6198,8 @@ const dato = (titulo, valor, alerta, nota) => `<div class="dato ${alerta ? 'aler
 let ENTREGADOS = null;
 async function renderGerencia() {
   const v = $('view-gerencia');
-  if (!ENTREGADOS) v.innerHTML = '<h1>Gerencia</h1><p class="hint">Cargando historial…</p>';
+  if (GER_MODO === 'kpi') return renderKpi();
+  if (!ENTREGADOS) v.innerHTML = '<h1>Gerencia</h1>' + chipsGerencia() + '<p class="hint">Cargando historial…</p>';
   try {
     if (!ENTREGADOS) {
       const ps = await api('planificacion?select=*&estado_general=eq.entregado&order=fecha_entrega_cliente.desc&limit=300') || [];
@@ -6118,7 +6238,7 @@ async function renderGerencia() {
   });
   const prendasActivas = PROY.reduce((s, p) => s + (p.prendas || 0), 0);
   const color = pct => pct === null ? 'var(--suave)' : pct >= 90 ? '#23884F' : pct >= 70 ? '#C79300' : '#A8121E';
-  v.innerHTML = `<h1>Gerencia</h1>
+  v.innerHTML = `<h1>Gerencia</h1>${chipsGerencia()}
     <p class="hint">Cumplimiento de entregas y carga por área. Considera ${ENTREGADOS.length} pedidos entregados y ${PROY.length} activos.</p>
     <div class="resumen">
       ${dato('Cumplimiento de entregas', cumpl === null ? '—' : cumpl + '%', cumpl !== null && cumpl < 80, `${aTiempo.length} a tiempo de ${conFecha.length}`)}
@@ -6142,6 +6262,174 @@ async function renderGerencia() {
         <td style="color:${d > 0 ? '#A8121E' : '#23884F'};font-weight:700">${d > 0 ? d + ' días tarde' : 'A tiempo'}</td></tr>`; }).join('') ||
         '<tr><td colspan="6" class="hint">Aún no hay entregas registradas en este sistema.</td></tr>'}
     </table></div>`;
+}
+
+/* ---------- Gerencia › KPIs de producción ----------
+   Evaluación interna de cada área en un período (por la fecha en que se terminó cada etapa):
+   - En el área: días hábiles desde que la empezaron hasta que la terminaron (el mismo día cuenta 1).
+   - Espera: días hábiles desde que quedó disponible (terminó lo anterior o, en la primera, ingresó a producción) hasta
+     que la empezaron. Total: desde que quedó disponible hasta que se terminó. Plan: días asignados por la planificación.
+   - Dentro de plazo y atraso contra la fecha límite de la etapa; prendas por día hábil del período.
+   - Rehacer: pendientes registrados en el período cuyo tipo es un error de esa área (corte, sublimación, confección…).
+   - Tiempo total del pedido: del ingreso a producción a la entrega, contra lo comprometido.
+   A los 90 días de su ingreso se borra el detalle de cada pedido terminado; con el SQL 29A, antes de borrarlo se
+   guardan sus etapas y pendientes (plan_kpi_etapas y plan_kpi_pendientes) y estos indicadores no pierden historia.
+   Una parte (COT-468-1) copia las etapas ya hechas del pedido: se cuentan una vez. Las etapas que un adicional no
+   necesitaba («No aplica») no se cuentan. */
+let GER_MODO = 'entregas', KPI = null, KPI_PER = null, KPI_ARCH = null, KPI_CALC = null;
+const chipsGerencia = () => `<div class="chips" style="margin-bottom:10px"><button class="chip ${GER_MODO === 'entregas' ? 'on' : ''}" onclick="GER_MODO='entregas';renderGerencia()">Entregas y carga</button>
+  <button class="chip ${GER_MODO === 'kpi' ? 'on' : ''}" onclick="GER_MODO='kpi';renderGerencia()">KPIs de producción</button></div>`;
+// tipo de pendiente → área cuyo error fue
+const AREA_DE_PEND = { 'Error de diseño': 'ARMADO', 'Error de impresión o ploteo': 'PLOTEO', 'Error de sublimación': 'SUBL', 'Error de corte': 'CORTE', 'Falla de confección': 'CONFEC', 'Error de estampado': 'ESTAMP' };
+const tandasDe = ids => { const t = []; for (let i = 0; i < ids.length; i += 100) t.push(ids.slice(i, i + 100).join(',')); return t; };
+const promKpi = a => a.length ? Math.round(a.reduce((s, n) => s + n, 0) / a.length * 10) / 10 : null;
+const diasKpi = x => x == null ? '—' : numCL(x) + (x === 1 ? ' día' : ' días');
+function periodoKpi(tipo) {
+  const h = F.hoy(), m0 = h.slice(0, 7), mes = n => mesesAntes(m0, n)[n - 1];
+  const d = { mes: [m0 + '-01', h], anterior: [mes(1) + '-01', finDeMes(mes(1))], tres: [mes(2) + '-01', h], seis: [mes(5) + '-01', h], doce: [mes(11) + '-01', h] }[tipo];
+  if (d) KPI_PER = { d1: d[0], d2: d[1] }; renderKpi();
+}
+const finDeMes = m => { const [y, mm] = m.split('-').map(Number); return new Date(Date.UTC(y, mm, 0)).toISOString().slice(0, 10); };
+async function cargarKpi(d1, d2) {
+  if (KPI && KPI.d1 === d1 && KPI.d2 === d2 && Date.now() - KPI.t < 120000) return KPI;
+  const sel = 'planificacion_id,etapa,estado,fecha_limite,dias_asignados,fecha_inicio_real,fecha_termino_real,responsable';
+  const rango = `fecha_termino_real=gte.${d1}T00:00:00&fecha_termino_real=lte.${d2}T23:59:59`;
+  let vivas = [], arch = [];
+  try { vivas = await todasLasFilas(api, `planificacion_etapas?select=${sel}&estado=eq.terminado&${rango}`) || []; } catch (e) { vivas = []; }
+  try { arch = await todasLasFilas(api, `plan_kpi_etapas?select=*&estado=eq.terminado&${rango}`) || []; KPI_ARCH = true; } catch (e) { KPI_ARCH = false; }
+  const P = {}, idsV = [...new Set(vivas.map(e => e.planificacion_id))], idsA = [...new Set(arch.map(e => e.planificacion_id))].filter(id => !idsV.includes(id));
+  // todas las etapas de esos pedidos: para saber cuándo quedó disponible cada etapa
+  for (const t of tandasDe(idsV)) {
+    try { (await api(`planificacion?select=id,cot,cliente,prendas,tipo,requiere_sublimacion,requiere_estampado,fecha_ingreso_ficha,fecha_entrega_cliente&id=in.(${t})`) || []).forEach(p => { P[p.id] = { ...p, et: {} }; }); } catch (e) {}
+    try { (await todasLasFilas(api, `planificacion_etapas?select=${sel}&planificacion_id=in.(${t})`) || []).forEach(e => { if (P[e.planificacion_id]) P[e.planificacion_id].et[e.etapa] = e; }); } catch (e) {}
+  }
+  for (const t of tandasDe(idsA)) {
+    try { (await todasLasFilas(api, `plan_kpi_etapas?select=*&planificacion_id=in.(${t})`) || []).forEach(e => {
+      const p = P[e.planificacion_id] = P[e.planificacion_id] || { id: e.planificacion_id, cot: e.cot, cliente: e.cliente, prendas: e.prendas, tipo: e.tipo, requiere_sublimacion: e.requiere_sublimacion,
+        requiere_estampado: e.requiere_estampado, fecha_ingreso_ficha: e.fecha_ingreso, fecha_entrega_cliente: e.fecha_entrega_cliente, et: {}, archivado: true };
+      p.et[e.etapa] = e; }); } catch (e) {}
+  }
+  let pend = [];
+  const rangoP = c => `${c}=gte.${d1}T00:00:00&${c}=lte.${d2}T23:59:59`;
+  try { pend = await todasLasFilas(api, `plan_pendientes?select=id,planificacion_id,cot,tipo_pendiente,cantidad,detectado_en,etapa,created_at&${rangoP('created_at')}`) || []; } catch (e) {}
+  if (KPI_ARCH) { try { (await todasLasFilas(api, `plan_kpi_pendientes?select=*&${rangoP('creado_at')}`) || []).forEach(x => { if (!pend.some(y => y.id === x.pendiente_id))
+    pend.push({ id: x.pendiente_id, planificacion_id: x.planificacion_id, cot: x.cot, tipo_pendiente: x.tipo_pendiente, cantidad: x.cantidad, detectado_en: x.detectado_en, etapa: x.etapa, created_at: x.creado_at }); }); } catch (e) {} }
+  return KPI = { d1, d2, t: Date.now(), P: Object.values(P), pend };
+}
+function calcKpi(K) {
+  const A = {}, nuevo = k => ({ k, n: 0, prendas: 0, proc: [], esp: [], tot: [], plan: [], ok: 0, conLim: 0, atraso: [], rehN: 0, rehPr: 0, mes: {} });
+  AREAS.forEach(k => { A[k] = nuevo(k); });
+  const visto = new Set(), lead = [];
+  K.P.forEach(p => { const c = ctxDe(p);
+    Object.values(p.et).forEach(e => {
+      if (e.estado !== 'terminado' || !e.fecha_termino_real || !A[e.etapa]) return;
+      const fin = e.fecha_termino_real.slice(0, 10); if (fin < K.d1 || fin > K.d2) return;
+      if (/^No aplica/.test(e.responsable || '')) return;   // etapa que un adicional no necesitaba
+      const clave = baseCot(p.cot) + '|' + e.etapa + '|' + e.fecha_termino_real; if (visto.has(clave)) return; visto.add(clave);
+      const a = A[e.etapa], ini = e.fecha_inicio_real ? e.fecha_inicio_real.slice(0, 10) : null, deps = depsDe(e.etapa, c);
+      const fins = deps.map(d => p.et[d] && p.et[d].fecha_termino_real ? p.et[d].fecha_termino_real.slice(0, 10) : null);
+      const disp = deps.length ? (fins.every(Boolean) ? fins.sort().slice(-1)[0] : null) : (p.fecha_ingreso_ficha || null);
+      a.n++; a.prendas += +p.prendas || 0;
+      const tot = disp && disp <= fin ? Math.max(1, habilesEntre(disp, fin)) : ini ? Math.max(1, habilesEntre(ini, fin)) : null;
+      if (ini) a.proc.push(Math.max(1, habilesEntre(ini, fin)));
+      if (ini && disp) a.esp.push(Math.max(0, diffHabiles(disp, ini)));
+      if (tot != null) { a.tot.push(tot); (a.mes[fin.slice(0, 7)] = a.mes[fin.slice(0, 7)] || []).push(tot); }
+      if (+e.dias_asignados > 0) a.plan.push(+e.dias_asignados);
+      if (e.fecha_limite) { a.conLim++; if (fin <= e.fecha_limite) a.ok++; else a.atraso.push(diffHabiles(e.fecha_limite, fin)); }
+      if (e.etapa === 'ENTREGA' && p.fecha_ingreso_ficha) lead.push({ p, dias: Math.max(1, habilesEntre(p.fecha_ingreso_ficha, fin)), plan: p.fecha_entrega_cliente ? Math.max(1, habilesEntre(p.fecha_ingreso_ficha, p.fecha_entrega_cliente)) : null,
+        ok: p.fecha_entrega_cliente ? fin <= p.fecha_entrega_cliente : null, prendas: +p.prendas || 0 });
+    }); });
+  const sinArea = { n: 0, prendas: 0 };
+  K.pend.forEach(x => { const k = AREA_DE_PEND[x.tipo_pendiente]; if (k && A[k]) { A[k].rehN++; A[k].rehPr += +x.cantidad || 0; } else { sinArea.n++; sinArea.prendas += +x.cantidad || 0; } });
+  const hoy = F.hoy(), dias = Math.max(1, habilesEntre(K.d1, K.d2 < hoy ? K.d2 : hoy));
+  const filas = AREAS.map(k => { const a = A[k], carga = PROY.filter(p => etapasActivas(p).includes(k));
+    return Object.assign(a, { nombre: ETAPAS[k].nombre, pProc: promKpi(a.proc), pEsp: promKpi(a.esp), pTot: promKpi(a.tot), pPlan: promKpi(a.plan), pct: a.conLim ? Math.round(a.ok * 100 / a.conLim) : null,
+      pAtraso: promKpi(a.atraso), porDia: Math.round(a.prendas / dias * 10) / 10, tasaReh: a.prendas ? a.rehPr / a.prendas : null,
+      ahora: { pedidos: carga.length, prendas: carga.reduce((s, p) => s + (+p.prendas || 0), 0), atrasados: carga.filter(p => p.et[k] && p.et[k].fecha_limite && p.et[k].fecha_limite < hoy).length } }); })
+    .filter(a => a.n || a.ahora.pedidos || a.rehN);
+  const conEsp = filas.filter(a => a.esp.length >= 2 && a.pEsp > 0), espera = conEsp.length ? conEsp.reduce((m, a) => a.pEsp > m.pEsp ? a : m) : null;
+  const meses = [...new Set(filas.flatMap(a => Object.keys(a.mes)))].sort();
+  return { filas, lead, sinArea, espera, meses, dias, prendasEntregadas: lead.reduce((s, x) => s + x.prendas, 0), rehPr: K.pend.reduce((s, x) => s + (+x.cantidad || 0), 0), rehN: K.pend.length };
+}
+async function renderKpi() {
+  const v = $('view-gerencia');
+  if (!KPI_PER) { const m0 = F.hoy().slice(0, 7); KPI_PER = { d1: mesesAntes(m0, 2)[1] + '-01', d2: F.hoy() }; }
+  const d1 = ($('kp-desde') || {}).value || KPI_PER.d1, d2 = ($('kp-hasta') || {}).value || KPI_PER.d2; KPI_PER = { d1, d2 };
+  if (!KPI || KPI.d1 !== d1 || KPI.d2 !== d2) v.innerHTML = '<h1>Gerencia</h1>' + chipsGerencia() + '<p class="hint">Calculando los KPIs de producción…</p>';
+  const K = await cargarKpi(d1, d2);
+  if (TAB !== 'gerencia' || GER_MODO !== 'kpi') return;
+  const R = KPI_CALC = calcKpi(K), mx = Math.max(1, ...R.filas.map(a => a.pTot || 0));
+  const color = pct => pct === null ? 'var(--suave)' : pct >= 90 ? '#23884F' : pct >= 70 ? '#C79300' : '#A8121E';
+  const td = (x, st) => `<td style="text-align:right;white-space:nowrap${st ? ';' + st : ''}">${x}</td>`, pLead = promKpi(R.lead.map(x => x.dias)), pPlanL = promKpi(R.lead.filter(x => x.plan).map(x => x.plan));
+  const okL = R.lead.filter(x => x.ok === true).length, conL = R.lead.filter(x => x.ok !== null).length;
+  const totEt = R.filas.reduce((s, a) => s + a.conLim, 0), okEt = R.filas.reduce((s, a) => s + a.ok, 0);
+  const mesTxtC = m => mesTxt(m).replace(/ \d{4}$/, '').slice(0, 3) + ' ' + m.slice(2, 4);
+  v.innerHTML = `<h1>Gerencia</h1>${chipsGerencia()}
+    <p class="hint">Evaluación interna de cada área de producción: cuánto demora, cuánto espera antes de empezar, si cumple su plazo, cuánto produce y cuánto se rehace por sus errores. Se cuentan las etapas terminadas en el período.</p>
+    <div class="toolbar"><span class="hint" style="align-self:center">Desde</span><input type="date" id="kp-desde" value="${d1}" onchange="renderKpi()">
+      <span class="hint" style="align-self:center">hasta</span><input type="date" id="kp-hasta" value="${d2}" onchange="renderKpi()">
+      <button class="btn" onclick="periodoKpi('mes')">Este mes</button><button class="btn" onclick="periodoKpi('anterior')">Mes anterior</button>
+      <button class="btn" onclick="periodoKpi('tres')">3 meses</button><button class="btn" onclick="periodoKpi('seis')">6 meses</button><button class="btn" onclick="periodoKpi('doce')">12 meses</button>
+      <button class="btn" onclick="exportarKpi()" style="color:#1B6B3E;border-color:#A9D8BC">⬇ Excel</button></div>
+    ${KPI_ARCH === false ? '<div class="aviso warn">El detalle de cada pedido terminado se borra a los 90 días de su ingreso: para medir períodos más largos sin perder historia, corre el SQL 29A en Supabase de Producción (desde entonces se guarda antes de borrarse).</div>' : ''}
+    <div class="resumen" id="kp-resumen">
+      ${dato('Tiempo total del pedido', diasKpi(pLead), !!(pLead && pPlanL && pLead > pPlanL), R.lead.length ? `hábiles, del ingreso a la entrega · plan ${diasKpi(pPlanL)} · ${R.lead.length} pedido${R.lead.length !== 1 ? 's' : ''}` : 'sin pedidos entregados en el período')}
+      ${dato('Entregas a tiempo', conL ? Math.round(okL * 100 / conL) + '%' : '—', !!(conL && okL * 100 / conL < 80), conL ? `${okL} de ${conL}` : '')}
+      ${dato('Etapas dentro de plazo', totEt ? Math.round(okEt * 100 / totEt) + '%' : '—', !!(totEt && okEt * 100 / totEt < 80), totEt ? `${okEt} de ${totEt}` : '')}
+      ${dato('Prendas a rehacer', R.rehPr.toLocaleString('es-CL'), R.rehPr > 0, R.rehN ? `${R.rehN} pendiente${R.rehN !== 1 ? 's' : ''}${R.prendasEntregadas ? ' · ' + pct(R.rehPr / R.prendasEntregadas) + ' de las entregadas' : ''}` : 'sin pendientes')}
+      ${dato('Más espera antes de empezar', R.espera ? esc(R.espera.nombre) : '—', !!R.espera, R.espera ? diasKpi(R.espera.pEsp) + ' en promedio: posible cuello de botella' : 'sin esperas')}</div>
+    <h2>Tiempos y cumplimiento por área</h2>
+    <div class="panel" style="overflow-x:auto"><table class="mini" id="kp-areas"><tr><th>Área</th><th style="text-align:right">Etapas terminadas</th><th style="text-align:right">Prendas</th>
+      <th style="text-align:right" title="Desde que la empezaron hasta que la terminaron">En el área</th><th style="text-align:right" title="Desde que quedó disponible hasta que la empezaron">Espera antes de empezar</th>
+      <th style="min-width:150px" title="Desde que quedó disponible hasta que se terminó">Tiempo total</th><th style="text-align:right" title="Días asignados por la planificación">Plan</th>
+      <th style="text-align:right">Dentro de plazo</th><th style="text-align:right">Atraso promedio</th><th style="text-align:right">Prendas por día hábil</th>
+      <th style="text-align:right" title="Pendientes del período cuyo tipo es un error de esta área">Rehacer por errores del área</th><th style="text-align:right">Ahora en el área</th></tr>
+      ${R.filas.map(a => `<tr data-area="${a.k}"><td><b>${esc(a.nombre)}</b>${R.espera === a ? ' <span class="tag crit">más espera</span>' : ''}</td>${td(a.n)}${td(a.prendas.toLocaleString('es-CL'))}${td(diasKpi(a.pProc))}${td(diasKpi(a.pEsp))}
+        <td><div style="display:flex;align-items:center;gap:6px"><div style="height:8px;border-radius:4px;background:${a.pPlan && a.pTot > a.pPlan ? '#C8102E' : 'var(--marca)'};width:${a.pTot ? Math.max(4, Math.round(a.pTot / mx * 90)) : 0}px"></div><b>${diasKpi(a.pTot)}</b></div></td>
+        ${td(diasKpi(a.pPlan))}${td(a.pct === null ? '—' : a.pct + '%', `color:${color(a.pct)};font-weight:700`)}${td(a.pAtraso === null ? '—' : diasKpi(a.pAtraso))}${td(numCL(a.porDia))}
+        ${td(a.rehN ? `${a.rehPr} prendas · ${a.rehN} pend.${a.tasaReh != null ? `<div class="hint">${pct(a.tasaReh)} de lo hecho</div>` : ''}` : '—', a.rehN ? 'color:#A8121E' : '')}
+        ${td(a.ahora.pedidos ? `${a.ahora.pedidos} ped. · ${a.ahora.prendas} prendas${a.ahora.atrasados ? `<div style="color:#A8121E">${a.ahora.atrasados} atrasado${a.ahora.atrasados !== 1 ? 's' : ''}</div>` : ''}` : '—')}</tr>`).join('')
+        || '<tr><td colspan="12" class="hint">Sin etapas terminadas en el período.</td></tr>'}
+    </table>
+    ${R.sinArea.n ? `<p class="hint" style="margin-top:8px">Además, ${R.sinArea.prendas} prenda${R.sinArea.prendas !== 1 ? 's' : ''} en ${R.sinArea.n} pendiente${R.sinArea.n !== 1 ? 's' : ''} sin un área responsable (tela dañada, talla o número equivocado, faltantes u otros).</p>` : ''}
+    <p class="hint" style="margin-top:8px">Días hábiles. <b>En el área</b>: desde que la empezaron hasta que la terminaron (el mismo día cuenta 1). <b>Espera</b>: desde que quedó disponible (terminó lo anterior o, en la primera, ingresó a producción) hasta que la empezaron. <b>Tiempo total</b>: desde que quedó disponible hasta que se terminó; en rojo si supera el plan. <b>Rehacer</b>: pendientes cuyo tipo es un error de esa área.</p></div>
+    ${R.meses.length > 1 ? `<h2>Tiempo total por área, mes a mes</h2>
+    <div class="panel" style="overflow-x:auto"><table class="mini" id="kp-meses"><tr><th>Área</th>${R.meses.map(m => `<th style="text-align:right">${esc(mesTxtC(m))}</th>`).join('')}</tr>
+      ${R.filas.filter(a => a.n).map(a => `<tr><td><b>${esc(a.nombre)}</b></td>${R.meses.map(m => { const x = promKpi(a.mes[m] || []), y = R.meses[R.meses.indexOf(m) - 1], px = y ? promKpi(a.mes[y] || []) : null;
+        return td(x == null ? '—' : diasKpi(x) + (px != null && x !== px ? ` <span style="color:${x < px ? '#23884F' : '#A8121E'}">${x < px ? '▼' : '▲'}</span>` : '')); }).join('')}</tr>`).join('')}
+    </table><p class="hint" style="margin-top:8px">▼ menos días que el mes anterior (mejoró) · ▲ más días.</p></div>` : ''}
+    ${R.lead.length ? `<h2>Pedidos entregados en el período</h2>
+    <div class="panel" style="overflow-x:auto"><table class="mini" id="kp-pedidos"><tr><th>Pedido</th><th style="text-align:right">Prendas</th><th style="text-align:right">Del ingreso a la entrega</th><th style="text-align:right">Comprometido</th><th>Resultado</th></tr>
+      ${R.lead.slice().sort((a, b) => b.dias - a.dias).slice(0, 30).map(x => `<tr><td><b>${esc(x.p.cot)}</b> · ${esc(x.p.cliente || '')}</td>${td(x.prendas)}${td(diasKpi(x.dias))}${td(diasKpi(x.plan))}
+        <td style="color:${x.ok === false ? '#A8121E' : '#23884F'};font-weight:700">${x.ok === null ? '—' : x.ok ? 'A tiempo' : 'Tarde'}</td></tr>`).join('')}
+    </table>${R.lead.length > 30 ? `<p class="hint" style="margin-top:8px">Los 30 que más demoraron de ${R.lead.length}.</p>` : ''}</div>` : ''}`;
+}
+function exportarKpi() {
+  const R = KPI_CALC; if (!R || !R.filas.length) return toast('Sin datos en el período', 'warn');
+  const esc2 = v => /[";\n]/.test(String(v ?? '')) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v ?? ''), n = x => x == null ? '' : numCL(x);
+  const csv = '﻿' + ['Área', 'Etapas terminadas', 'Prendas', 'En el área (días hábiles)', 'Espera antes de empezar', 'Tiempo total', 'Plan', 'Dentro de plazo %', 'Atraso promedio', 'Prendas por día hábil',
+    'Pendientes por errores del área', 'Prendas a rehacer', 'Pedidos ahora', 'Prendas ahora', 'Atrasados ahora'].concat(R.meses.map(m => 'Tiempo total ' + mesTxt(m))).join(';') + '\n' +
+    R.filas.map(a => [a.nombre, a.n, a.prendas, n(a.pProc), n(a.pEsp), n(a.pTot), n(a.pPlan), a.pct ?? '', n(a.pAtraso), n(a.porDia), a.rehN, a.rehPr, a.ahora.pedidos, a.ahora.prendas, a.ahora.atrasados]
+      .concat(R.meses.map(m => n(promKpi(a.mes[m] || [])))).map(esc2).join(';')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+  a.download = `KPIs_produccion_PMK_${KPI_PER.d1}_a_${KPI_PER.d2}.csv`; a.click(); URL.revokeObjectURL(a.href);
+}
+// antes de borrar el detalle de un pedido terminado (limpieza de los 90 días), sus etapas y pendientes quedan para los
+// KPIs (SQL 29A). true: guardado o sin el SQL (se sigue como antes); false: no se pudo guardar (no se borra esta vez)
+async function archivarKpi(pid) {
+  if (KPI_ARCH === false) return true;
+  try {
+    const [p] = await api(`planificacion?select=id,cot,cliente,prendas,tipo,requiere_sublimacion,requiere_estampado,fecha_ingreso_ficha,fecha_entrega_cliente&id=eq.${pid}`) || [];
+    const ets = await api(`planificacion_etapas?select=*&planificacion_id=eq.${pid}`) || [];
+    const merge = { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' } };
+    if (p && ets.length) await api('plan_kpi_etapas?on_conflict=planificacion_id,etapa', { ...merge, body: JSON.stringify(ets.map(e => ({ planificacion_id: pid, cot: p.cot, cliente: p.cliente, prendas: p.prendas,
+      tipo: p.tipo, requiere_sublimacion: p.requiere_sublimacion, requiere_estampado: p.requiere_estampado, fecha_ingreso: p.fecha_ingreso_ficha, fecha_entrega_cliente: p.fecha_entrega_cliente,
+      etapa: e.etapa, estado: e.estado, fecha_limite: e.fecha_limite, dias_asignados: e.dias_asignados ?? null, fecha_inicio_real: e.fecha_inicio_real, fecha_termino_real: e.fecha_termino_real, responsable: e.responsable || null }))) });
+    let pe = []; try { pe = await api(`plan_pendientes?select=*&planificacion_id=eq.${pid}`) || []; } catch (e) {}
+    if (pe.length) await api('plan_kpi_pendientes?on_conflict=pendiente_id', { ...merge, body: JSON.stringify(pe.map(x => ({ pendiente_id: x.id, planificacion_id: pid, cot: x.cot,
+      tipo_pendiente: x.tipo_pendiente || null, tipo_prenda: x.tipo_prenda || null, cantidad: x.cantidad, detectado_en: x.detectado_en || null, etapa: x.etapa, estado: x.estado, creado_at: x.created_at }))) });
+    KPI_ARCH = true; return true;
+  } catch (e) { if (/plan_kpi|PGRST205|does not exist|404/.test(String(e.message))) { KPI_ARCH = false; return true; } return false; }
 }
 
 /* ---------- Vista: Moldes (catálogo vigente, guías de tallas) ---------- */

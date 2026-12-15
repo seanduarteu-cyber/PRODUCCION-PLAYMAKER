@@ -10,7 +10,7 @@ Código fuente de los sistemas web. Cada carpeta se publica en Netlify arrastran
 | `ventas/` | ventas-playmaker | Ventas `nnisdusdujcpkrbjqnhe` | `index.html` |
 
 - **Página principal:** `https://planificacion-playmaker.netlify.app/sistemas.html`. Ahí se hace el ingreso único (usuario de Planificación). Fichas y Ventas reciben la sesión desde ahí.
-- **Detalle de cambios:** `HISTORIAL.txt` (lista de cambios), `LEEME_acceso_unico.txt`, `LEEME_velocidad.txt`, `LEEME_costeo.txt` y `LEEME_clasificacion_gastos.txt` (incluye cómo crear la función de Claude).
+- **Detalle de cambios:** `HISTORIAL.txt` (lista de cambios), `LEEME_acceso_unico.txt`, `LEEME_velocidad.txt`, `LEEME_costeo.txt`, `LEEME_kpi_produccion.txt` (KPIs de producción, prendas adicionales y pendientes de una prenda) y `LEEME_clasificacion_gastos.txt` (incluye cómo crear la función de Claude).
 
 ## Pendiente: respaldos y seguridad
 
@@ -45,6 +45,7 @@ Se corren una vez en el SQL Editor de la base indicada en cada archivo.
 | `SQL_25A_FICHAS_catalogo_18_11_moldes_nuevos.sql` | Fichas | (Reemplazado por el 28A.) Catálogo del 18-11-2026 (104 moldes): agrega 85 a 93 (FUT-SH femenino e infantil, vóley 87 y 88, calza larga 89, buzo 90 y Running y atletismo 91 a 93) y pone el orden y la sección de los 104. No cambia los moldes que ya existen ni las fichas. Se puede volver a correr. |
 | `SQL_26A_PRODUCCION_telas_del_pedido.sql` | Producción | Agrega la columna `telas` a `planificacion`: las telas confirmadas al ingresar a producción (molde, tela, proveedor, prendas y kg por prenda estimado). La usan el corte (pesar obligatoriamente lo que no tiene estimado), el stock de telas y el costeo (precio del proveedor). No cambia datos. Se puede volver a correr. |
 | `SQL_28A_FICHAS_catalogo_03_12_moldes_nuevos.sql` | Fichas | Catálogo del 03-12-2026 (110 moldes): agrega 94 RB-CSUB RETRO, 95 y 96 de vóleibol infantil, E12 HO-MUJ03 espalda cubierta, E13 FUTHOMU02 U de Chile y E14 RB-CSUB RETRO Nómades (N° 112 a 114) y pone el orden y la sección de los 110. No cambia los moldes que ya existen ni las fichas. Se puede volver a correr. |
+| `SQL_29A_PRODUCCION_historial_kpi.sql` | Producción | Historial para los KPIs de producción (Gerencia): tablas `plan_kpi_etapas` y `plan_kpi_pendientes`, donde Planificación copia las etapas y pendientes de cada pedido terminado antes de la limpieza de los 90 días. Solo se leen y se agregan. No cambia ni borra datos. Se puede volver a correr. |
 | `SQL_27A_VENTAS_prospeccion_crm.sql` | Ventas | Prospección de clientes (Ventas › Prospección): tablas `crm_oportunidades` (club, qué busca, etapa, vendedor, monto neto y cantidad estimados, contacto, origen y campaña, próxima acción, motivo de pérdida y la COT de la venta) y `crm_actividades` (contactos y notas; los cambios de etapa los anota solo un disparador, con quién y cuándo). La llave pública no borra oportunidades (se archivan) ni modifica el historial. Si no es la base de Ventas se detiene sin cambiar nada. Se puede volver a correr. |
 
 Los SQL 1A a 14A se corrieron antes y no están en este repositorio.
