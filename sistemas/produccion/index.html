@@ -2176,6 +2176,7 @@ function renderArea() {
     <h1>${esTaller() ? esc(USER.ejecutante_nombre || 'Mi taller') : ETAPAS[k].nombre + ': plan de hoy'}</h1>
     <p class="hint" style="text-transform:none">${fecha} · ${esTaller() ? `${listos.length} pedido${listos.length !== 1 ? 's' : ''} asignado${listos.length !== 1 ? 's' : ''} a tu taller` : `${listos.length} pedido${listos.length !== 1 ? 's' : ''} disponible${listos.length !== 1 ? 's' : ''} · ${espera.length} esperando etapa previa${deOtros ? ` · ${deOtros} tomado${deOtros !== 1 ? 's' : ''} por otros compañeros (no se muestran)` : ''}`}</p>
     ${tarjetasPendientes(k)}
+    ${k === 'CORTE' && !esTaller() ? '<div id="corte-unir"></div>' : ''}
     <h2>Qué hago hoy</h2>
     <div class="cola">${hoyL.length ? hoyL.map(tarjeta).join('') : `<div class="vacio">Nada vence hoy en ${ETAPAS[k].nombre}. Avanza con lo siguiente de la lista.</div>`}</div>
     <h2>Qué va después</h2>
@@ -2183,6 +2184,7 @@ function renderArea() {
     ${espera.length && !esTaller() ? `<h2>Próximamente</h2><p class="hint" style="margin-bottom:8px">Pedidos que llegarán cuando terminen su etapa previa.</p>
       <div class="espera">${espera.map(p => `<div><b>${esc(p.cot)} · ${esc(p.cliente)}</b><span>Espera: ${depsPendientes(p, k).join(', ')} · límite ${F.corta(p.et[k].fecha_limite)}</span></div>`).join('')}</div>` : ''}`;
   devolverFoco('q-ar', foco);
+  if (k === 'CORTE' && !esTaller()) pintarCorteUnir();
 }
 function tarjetaTarea(p, k, n) {
   const e = p.et[k]; const pr = prioridad(e.fecha_limite); const bloq = e.estado === 'bloqueado';
@@ -2227,6 +2229,212 @@ function tarjetaTarea(p, k, n) {
     </div>
     <div class="acc">${botones}</div>
   </div>`;
+}
+
+/* ---------- Corte: cortes que se pueden unir ----------
+   Pedidos en Corte que llevan el mismo molde en la misma tela se tienden y se cortan juntos, con un solo tizado. Arriba
+   del plan de Corte se sugieren: cada sugerencia con sus pedidos, las prendas y tallas de cada molde y el límite de corte
+   más próximo. Si los mismos pedidos comparten más de un molde (camiseta y short), van en la misma sugerencia; si solo
+   algunos comparten otro molde, esa es otra sugerencia y se avisa. La tela de cada molde es la confirmada al ingresar a
+   producción (SQL 26A) o, si no, la de la ficha; una tela con otra variante (color) es otra tela. Un molde que ya tiene
+   sus kilos registrados en ese pedido ya se cortó y no se sugiere.
+   «Cortar juntos» asigna el cortador a esos moldes en cada pedido y deja su corte en proceso (las otras prendas del
+   pedido siguen como estaban). «Registrar kilos del corte unido»: se pesa el tendido completo de cada tela y se reparte
+   entre los pedidos según sus prendas cortadas: queda en el costeo y en el stock de tela de cada pedido. */
+let CU_CACHE = null, CU_SUG = [], CU_ABIERTA = null;
+const pedidosCorteUnir = () => PROY.filter(p => p.et && p.et.CORTE && !['terminado', 'bloqueado'].includes(p.et.CORTE.estado) && visibleParaMi(p, 'CORTE'));
+const claveTela = t => { const i = insumoPorNombre(t); return i ? 'i' + i.id : 'n' + normIns(t); };
+const txtTallas = o => Object.keys(o || {}).sort((a, b) => ordenTalla(a) - ordenTalla(b) || a.localeCompare(b)).map(t => `${t} ${o[t]}`).join(' · ');
+const sumaTallas = items => items.reduce((o, x) => { Object.entries(x.tallas || {}).forEach(([t, n]) => { o[t] = (o[t] || 0) + n; }); return o; }, {});
+const ordenTipoCU = t => { const i = infoClave(t); return i ? ordenInfo(i) : 99999; };
+// tallas de cada molde (tipo de prenda) según las personas de la ficha
+function tallasFicha(fc) {
+  const out = {}; if (!fc) return out;
+  const specs = jsonDe(fc.f.specs) || {};
+  fc.dets.forEach(d => { const t = jsonDe(d.tallas) || {};
+    Object.keys(t).forEach(pr => { if (!t[pr] || esMediasFicha(pr)) return;
+      const mv = ((specs[pr] || {}).moldes || {})[d.calce] || '', tipo = claveDeFicha(mv, d.manga) || nomPrendaFicha(pr);
+      const x = out[tipo] = out[tipo] || {}; x[t[pr]] = (x[t[pr]] || 0) + 1; }); });
+  return out;
+}
+// lo que ya está cortado (kilos registrados por molde), quién corta cada molde y las fichas de los pedidos
+async function datosCorteUnir(ped) {
+  if (CU_CACHE && CU_CACHE.proy === PROY && Date.now() - CU_CACHE.t < 60000) return CU_CACHE;
+  const ids = ped.map(p => p.id), hechos = new Set(), asig = [], tandas = [];
+  for (let i = 0; i < ids.length; i += 100) tandas.push(ids.slice(i, i + 100).join(','));
+  await Promise.all([INS.length || INSUMOS_OK === false ? null : cargarInsumos().catch(() => {}), cargarFichasCosteo(ped.map(p => p.cot)),
+    ...tandas.map(t => todasLasFilas(api, `plan_costeo?select=planificacion_id,molde&etapa=eq.CORTE&planificacion_id=in.(${t})`).then(l => (l || []).forEach(r => hechos.add(r.planificacion_id + '|' + (r.molde || '')))).catch(() => {})),
+    ...tandas.map(t => todasLasFilas(api, `plan_asignaciones?select=planificacion_id,tipo_prenda,ejecutante&etapa=eq.CORTE&planificacion_id=in.(${t})`).then(l => asig.push(...(l || []))).catch(() => {}))]);
+  return CU_CACHE = { proy: PROY, t: Date.now(), hechos, asig };
+}
+function sugerenciasCorte(ped, D) {
+  const lineas = {}, sinTela = {};
+  ped.forEach(p => { const fc = COSTEO_FICHAS[p.cot] || null, teo = teoricoFicha(fc), tal = tallasFicha(fc), pl = telasPlan(p);
+    tiposDe(p).forEach(t => { if (D.hechos.has(p.id + '|' + t.tipo)) return;
+      const conf = pl.filter(x => x.molde === t.tipo && x.tela).map(x => x.tela), telas = conf.length ? conf : Object.keys((teo.porTipo[t.tipo] || {}).telas || {});
+      const item = { p, cant: t.cant, tallas: tal[t.tipo] || {} };
+      if (!telas.length) { (sinTela[t.tipo] = sinTela[t.tipo] || []).push(item); return; }
+      Array.from(new Set(telas.map(claveTela))).forEach(k => { const tela = telas.find(x => claveTela(x) === k), i = insumoPorNombre(tela);
+        const L = lineas[t.tipo + '|' + k] = lineas[t.tipo + '|' + k] || { tipo: t.tipo, tela: i ? i.nombre : tela, items: [] };
+        if (!L.items.some(x => x.p.id === p.id)) L.items.push(item); }); }); });
+  // sin tela conocida: se unen entre sí por el molde (tela por confirmar) y aparecen como posibles en las de su molde
+  Object.entries(sinTela).forEach(([tipo, items]) => { if (items.length >= 2) lineas[tipo + '|?'] = { tipo, tela: '', items }; });
+  const L = Object.values(lineas).filter(l => l.items.length >= 2);
+  L.forEach(l => { l.posibles = l.tela ? (sinTela[l.tipo] || []) : []; l.prendas = l.items.reduce((s, x) => s + x.cant, 0); });
+  // los mismos pedidos → una sola sugerencia con todos los moldes que comparten
+  const grupos = {};
+  L.forEach(l => { const k = l.items.map(x => x.p.id).sort((a, b) => a - b).join(','); (grupos[k] = grupos[k] || { pids: k.split(',').map(Number), lineas: [] }).lineas.push(l); });
+  const out = Object.values(grupos);
+  out.forEach(g => { g.ped = g.pids.map(id => ped.find(p => p.id === id)).sort((a, b) => (a.et.CORTE.fecha_limite || '9999').localeCompare(b.et.CORTE.fecha_limite || '9999') || a.id - b.id);
+    g.limite = g.ped[0].et.CORTE.fecha_limite || '';
+    g.lineas.forEach(l => l.items.sort((x, y) => g.ped.indexOf(x.p) - g.ped.indexOf(y.p)));   // en el mismo orden que los pedidos
+    g.lineas.sort((a, b) => ordenTipoCU(a.tipo) - ordenTipoCU(b.tipo) || a.tipo.localeCompare(b.tipo) || a.tela.localeCompare(b.tela));
+    const u = {}; g.lineas.forEach(l => l.items.forEach(x => { u[x.p.id + '|' + l.tipo] = x.cant; })); g.prendas = Object.values(u).reduce((s, n) => s + n, 0); });
+  // dos o más de sus pedidos también van juntos en otra sugerencia
+  out.forEach(g => { g.tambien = out.filter(h => h !== g).map(h => ({ h, comun: h.pids.filter(id => g.pids.includes(id)) })).filter(x => x.comun.length >= 2); });
+  return out.sort((a, b) => (a.limite || '9999').localeCompare(b.limite || '9999') || b.prendas - a.prendas);
+}
+async function pintarCorteUnir() {
+  if (!$('corte-unir')) return;
+  const ped = pedidosCorteUnir();
+  const D = ped.length >= 2 ? await datosCorteUnir(ped) : null, c = $('corte-unir'); if (!c) return;   // la vista cambió mientras cargaba
+  const S = CU_SUG = D ? sugerenciasCorte(ped, D) : [];
+  if (!S.length) { c.innerHTML = ''; return; }
+  const op = puedeOperar('CORTE'), nom = id => esc((PROY.find(p => p.id === id) || {}).cot || '');
+  const quien = (l, D) => { const n = Array.from(new Set(l.items.map(x => (D.asig.find(a => a.planificacion_id === x.p.id && a.tipo_prenda === l.tipo) || {}).ejecutante || ''))); return n.length === 1 ? n[0] : ''; };
+  c.innerHTML = `<h2>Cortes que se pueden unir</h2>
+    <p class="hint" style="margin-bottom:8px">Pedidos que llevan el mismo molde en la misma tela: se tienden y se cortan juntos, con un solo tizado. Si los mismos pedidos comparten más de un molde (camiseta y short), van en la misma sugerencia. Primero la que tiene el límite de corte más próximo.</p>
+    ${S.map((g, gi) => `<div class="panel cu-sug" data-cu="${gi}" style="margin-bottom:10px;border-left:4px solid var(--marca)">
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline">
+        <div><b>${g.ped.map(p => esc(p.cot)).join(' + ')}</b> <span class="hint">· ${g.ped.length} pedidos · ${g.prendas} prendas${g.limite ? ' · cortar antes del ' + F.corta(g.limite) : ''}</span></div>
+        ${op ? `<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm pri" onclick="abrirCortarJuntos(${gi})">Cortar juntos</button><button class="btn sm" onclick="abrirKilosUnidos(${gi})">Registrar kilos del corte unido</button></div>` : ''}</div>
+      ${g.lineas.map(l => { const tal = sumaTallas(l.items), q = quien(l, D);
+        return `<div class="cu-linea" style="margin-top:8px"><div><b>${esc(l.tipo)}</b> · ${esc(prendaDeTipo(l.tipo))} · ${l.tela ? 'tela <b>' + esc(l.tela) + '</b>' : '<span style="color:#A8121E">tela por confirmar: revisa que sea la misma</span>'} — <b>${l.prendas} prendas</b> en un tendido${q ? ` <span class="tag est">En corte: ${esc(q)}</span>` : ''}</div>
+          <div class="hint">${l.items.map(x => `${esc(x.p.cot)}: ${x.cant}${Object.keys(x.tallas).length ? ' (' + txtTallas(x.tallas) + ')' : ''}`).join(' · ')}</div>
+          ${Object.keys(tal).length ? `<div class="hint">Tallas del tendido: ${txtTallas(tal)}</div>` : ''}
+          ${l.posibles.length ? `<div class="hint">También llevan este molde, sin tela confirmada: ${l.posibles.map(x => esc(x.p.cot)).join(', ')}</div>` : ''}</div>`; }).join('')}
+      <div class="hint cu-peds" style="margin-top:8px">${g.ped.map(p => { const lim = p.et.CORTE.fecha_limite, ad = g.limite && lim && lim > g.limite ? diffHabiles(g.limite, lim) : 0;
+        return `${esc(p.cot)} · ${esc(p.cliente)} · límite ${F.corta(lim)}${ad > 0 ? ` (se adelanta ${ad} día${ad !== 1 ? 's' : ''} hábil${ad !== 1 ? 'es' : ''})` : ''}${p.et.CORTE.estado === 'en_proceso' ? ' · en proceso' : ''}`; }).join('<br>')}</div>
+      ${g.tambien.length ? `<div class="hint" style="margin-top:6px">${g.tambien.map(x => `${x.comun.map(nom).join(' y ')} también van juntos en ${x.h.lineas.map(l => esc(l.tipo) + (l.tela ? ' (' + esc(l.tela) + ')' : '')).join(', ')}`).join(' · ')}</div>` : ''}
+    </div>`).join('')}`;
+}
+// moldes de la sugerencia que lleva un pedido, con sus prendas
+const tiposUnidos = (g, p) => { const out = []; g.lineas.forEach(l => { const x = l.items.find(y => y.p.id === p.id); if (x && !out.some(t => t.tipo === l.tipo)) out.push({ tipo: l.tipo, cant: x.cant }); }); return out; };
+const checksPedidosCU = (g, pref) => g.ped.map(p => `<label style="display:flex;gap:8px;align-items:center;margin:6px 0;text-transform:none;font-weight:400">
+    <input type="checkbox" id="${pref}-${p.id}" checked style="width:auto" ${pref === 'cuk' ? 'onchange="repartoKilosUnidos()"' : ''}>
+    <span><b>${esc(p.cot)}</b> · ${esc(p.cliente)} · ${tiposUnidos(g, p).map(t => t.cant + ' ' + esc(t.tipo)).join(' · ')}</span></label>`).join('');
+async function abrirCortarJuntos(gi) {
+  const g = CU_ABIERTA = CU_SUG[gi]; if (!g) return;
+  await cargarEjecutantes();
+  const yo = yoEnArea('Corte');
+  abrirModal(`<h3>Cortar juntos · ${g.ped.map(p => esc(p.cot)).join(' + ')}</h3>
+    <p class="hint">Un solo tendido y un solo tizado para ${g.lineas.map(l => esc(l.tipo) + (l.tela ? ' en ' + esc(l.tela) : '')).join(' y ')}. Se asigna el cortador a esos moldes en cada pedido y su corte queda en proceso. Las otras prendas de cada pedido siguen como estaban.</p>
+    ${ejecDe('Corte').length ? '' : '<div class="aviso warn">Todavía no hay cortadores registrados: agrégalos en Configuración › Personas y talleres.</div>'}
+    <label for="cu-cort">Cortador</label><select id="cu-cort"><option value="">— Corte —</option>${ejecDe('Corte').map(e => `<option value="${e.id}" ${String(yo) === String(e.id) ? 'selected' : ''}>${esc(e.nombre)}</option>`).join('')}</select>
+    <div style="margin-top:10px"><b>Pedidos que van en el corte</b>${checksPedidosCU(g, 'cuj')}</div>
+    <div class="acciones"><button class="btn" onclick="cerrarModal()">Cancelar</button><button class="btn pri" onclick="guardarCortarJuntos()">Cortar juntos</button></div>`);
+}
+async function guardarCortarJuntos() {
+  const g = CU_ABIERTA; if (!g) return;
+  const e = EJEC.find(x => String(x.id) === String(($('cu-cort') || {}).value)); if (!e) return toast('Elige el cortador', 'warn');
+  const sel = g.ped.filter(p => ($('cuj-' + p.id) || {}).checked);
+  if (sel.length < 2) return toast('Elige al menos dos pedidos para cortar juntos', 'warn');
+  const now = new Date().toISOString(), otros = p => sel.filter(x => x !== p).map(x => x.cot).join(', ');
+  try {
+    for (const p of sel) {
+      const ts = tiposUnidos(g, p);
+      for (const t of ts) await api(`plan_asignaciones?planificacion_id=eq.${p.id}&etapa=eq.CORTE&tipo_prenda=eq.${encodeURIComponent(t.tipo)}`, { method: 'DELETE' });
+      await api('plan_asignaciones', { method: 'POST', body: JSON.stringify(ts.map(t => ({ planificacion_id: p.id, cot: p.cot, cliente: p.cliente, etapa: 'CORTE', ejecutante_id: e.id, ejecutante: e.nombre,
+        tipo_prenda: t.tipo, cantidad: t.cant, precio_unit: 0, usuario: USER.nombre }))) });
+      await log(p.id, p.cot, 'CORTE', 'asignacion', null, `Corte unido con ${otros(p)} · ${e.nombre}: ${ts.map(t => t.cant + ' ' + t.tipo).join(' · ')}`);
+      const et = p.et.CORTE;
+      if (et && et.estado === 'pendiente' && etapaDisponible(p, 'CORTE')) {
+        await patchEtapa(et, { estado: 'en_proceso', fecha_inicio_real: now, responsable: e.nombre });
+        await log(p.id, p.cot, 'CORTE', 'inicio', 'pendiente', 'en_proceso', 'Corte unido con ' + otros(p));
+      }
+    }
+  } catch (err) { return alert('No se pudo guardar: ' + err.message); }
+  cerrarModal(); CU_CACHE = null; toast(`Corte unido: ${sel.map(p => p.cot).join(' + ')}, lo corta ${e.nombre}`); await recargar();
+}
+// se pesa el tendido completo de cada tela y se reparte entre los pedidos según sus prendas cortadas
+async function abrirKilosUnidos(gi) {
+  const g = CU_ABIERTA = CU_SUG[gi]; if (!g) return;
+  if (COSTEO_OK === false) return toast('Falta correr el SQL 20A (costeo) en Supabase de Producción', 'err');
+  if (!INS.length) await cargarInsumos();
+  const tipos = Array.from(new Set(g.lineas.map(l => l.tipo))), telasIns = INS.filter(i => i.activo !== false && i.categoria === 'Tela');
+  abrirModal(`<h3>Kilos del corte unido · ${g.ped.map(p => esc(p.cot)).join(' + ')}</h3>
+    <p class="hint">Pesa el <b>tendido completo</b> de cada tela: la tela cortada (las piezas de todos los pedidos) y la merma. Se reparte entre los pedidos según las prendas cortadas de cada uno y queda en el costeo y en el stock de tela de cada pedido.</p>
+    <table class="mini"><tr><th>Molde y tela</th><th style="text-align:right">Tela cortada (kg)</th><th style="text-align:right">Merma (kg)</th><th style="text-align:right">% merma</th></tr>
+      ${g.lineas.map((l, i) => `<tr><td><b>${esc(l.tipo)}</b><div class="hint">${l.tela ? esc(l.tela) : `<select id="cuk-t-${i}" onchange="repartoKilosUnidos()"><option value="">Tela…</option>${telasIns.map(x => `<option>${esc(x.nombre)}</option>`).join('')}</select>`}</div></td>
+        <td style="text-align:right"><input id="cuk-c-${i}" type="number" inputmode="decimal" min="0" step="0.01" style="width:110px;text-align:right" oninput="repartoKilosUnidos()"></td>
+        <td style="text-align:right"><input id="cuk-m-${i}" type="number" inputmode="decimal" min="0" step="0.01" style="width:110px;text-align:right" oninput="repartoKilosUnidos()"></td>
+        <td style="text-align:right" id="cuk-p-${i}"></td></tr>`).join('')}
+    </table>
+    <h4 style="margin:12px 0 6px">Prendas cortadas de cada pedido</h4>
+    <table class="mini"><tr><th>Pedido</th>${tipos.map(t => `<th style="text-align:right">${esc(t)}</th>`).join('')}</tr>
+      ${g.ped.map(p => `<tr><td><label style="display:flex;gap:6px;align-items:center;margin:0;text-transform:none;font-weight:400"><input type="checkbox" id="cuk-${p.id}" checked style="width:auto" onchange="repartoKilosUnidos()"> <b>${esc(p.cot)}</b></label></td>
+        ${tipos.map((t, j) => { const x = tiposUnidos(g, p).find(y => y.tipo === t);
+          return `<td style="text-align:right">${x ? `<input id="cuk-u-${p.id}-${j}" type="number" min="0" value="${x.cant}" style="width:80px;text-align:right" oninput="repartoKilosUnidos()">` : '—'}</td>`; }).join('')}</tr>`).join('')}
+    </table>
+    <div id="cuk-rep" class="hint" style="margin-top:10px"></div>
+    <div class="acciones"><button class="btn" onclick="cerrarModal()">Cancelar</button><button class="btn pri" onclick="guardarKilosUnidos()">Guardar</button></div>`);
+  repartoKilosUnidos();
+}
+// lo escrito en el formulario: kilos de cada molde y tela, y el reparto entre los pedidos marcados
+function leerKilosUnidos() {
+  const g = CU_ABIERTA; if (!g) return null;
+  const tipos = Array.from(new Set(g.lineas.map(l => l.tipo))), sel = g.ped.filter(p => ($('cuk-' + p.id) || {}).checked);
+  const prendas = (p, tipo) => { const el = $(`cuk-u-${p.id}-${tipos.indexOf(tipo)}`); return el ? Math.max(0, parseInt(el.value, 10) || 0) : 0; };
+  const r3 = x => Math.round(x * 1000) / 1000;
+  const lineas = g.lineas.map((l, i) => {
+    const c = numIn('cuk-c-' + i) || 0, m = numIn('cuk-m-' + i) || 0, tela = l.tela || (($('cuk-t-' + i) || {}).value || '');
+    const ps = sel.filter(p => l.items.some(x => x.p.id === p.id)).map(p => ({ p, u: prendas(p, l.tipo) })).filter(x => x.u > 0), tot = ps.reduce((s, x) => s + x.u, 0);
+    let rc = c, rm = m;   // la última parte se lleva lo que queda: la suma es exactamente lo pesado
+    const partes = ps.map((x, j) => { const ult = j === ps.length - 1, pc = ult ? r3(rc) : r3(c * x.u / tot), pm = ult ? r3(rm) : r3(m * x.u / tot); rc -= pc; rm -= pm; return { p: x.p, u: x.u, c: pc, m: pm }; });
+    return { l, i, c, m, tela, tot, partes };
+  });
+  return { g, sel, lineas };
+}
+function repartoKilosUnidos() {
+  const K = leerKilosUnidos(), el = $('cuk-rep'); if (!K || !el) return;
+  K.lineas.forEach(x => { const q = $('cuk-p-' + x.i); if (q) q.textContent = x.c + x.m > 0 ? pct(x.m / (x.c + x.m)) : ''; });
+  const con = K.lineas.filter(x => x.c + x.m > 0 && x.tot > 0);
+  el.innerHTML = con.length ? '<b>Reparto:</b><br>' + con.map(x => `${esc(x.l.tipo)}${x.tela ? ' · ' + esc(x.tela) : ''}: ` + x.partes.map(y => `${esc(y.p.cot)} ${numCL(y.c)} kg + ${numCL(y.m)} merma (${y.u} de ${x.tot} prendas)`).join(' · ')).join('<br>') : '';
+}
+async function guardarKilosUnidos() {
+  const K = leerKilosUnidos(); if (!K) return;
+  if (K.sel.length < 2) return toast('Marca al menos dos pedidos: es un corte unido', 'warn');
+  const con = K.lineas.filter(x => x.c + x.m > 0);
+  if (!con.length) return toast('Anota los kilos de al menos una tela', 'warn');
+  if (con.some(x => !x.tela)) return toast('Elige la tela de cada molde pesado', 'warn');
+  if (con.some(x => !x.tot)) return toast('Anota las prendas cortadas de cada pedido', 'warn');
+  const ahora = new Date().toISOString(), up = filas => api(ON_CONFLICT_COSTEO, { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify(filas) });
+  const hechos = [];
+  try {
+    for (const p of K.sel) {
+      const mias = con.flatMap(x => x.partes.filter(y => y.p.id === p.id).map(y => ({ molde: x.l.tipo, tela: x.tela, c: y.c, m: y.m, prendas: y.u, tot: x.tot, C: x.c, M: x.m })));
+      if (!mias.length) continue;
+      const teo = teoricoFicha(await fichaCosteo(p.cot)), otros = K.sel.filter(q => q !== p).map(q => q.cot).join(', ');
+      const filas = mias.map(x => ({ planificacion_id: p.id, cot: p.cot, etapa: 'CORTE', molde: x.molde, tela: x.tela, kg_cortado: x.c, kg_merma: x.m, prendas: x.prendas,
+        piezas: ((teo.porTipo[x.molde] || {}).piezasTela || {})[x.tela] || null, usuario: USER.nombre, updated_at: ahora }));
+      try { await up(filas); }
+      catch (e) { if (!/piezas/.test(String(e.message))) throw e; await up(filas.map(({ piezas, ...r }) => r)); }   // sin el SQL 23B
+      // el stock se rehace con todo lo pesado del pedido: lo de antes (otros moldes) y lo de este corte
+      let previas = []; try { previas = await api(`plan_costeo?select=molde,tela,kg_cortado,kg_merma,prendas&planificacion_id=eq.${p.id}&etapa=eq.CORTE`) || []; } catch (e) {}
+      await stockCorte(p, previas.map(r => ({ molde: r.molde || '', tela: r.tela, c: +r.kg_cortado || 0, m: +r.kg_merma || 0, prendas: r.prendas })));
+      await log(p.id, p.cot, 'CORTE', 'costeo', null, `Corte unido con ${otros}: ` + mias.map(x => `${x.molde} · ${x.tela}: ${numCL(x.c)} kg + ${numCL(x.m)} kg merma (${x.prendas} de ${x.tot} prendas; tendido ${numCL(x.C)} + ${numCL(x.M)} kg)`).join(' · '));
+      hechos.push(p);
+    }
+  } catch (e) { return toast(errorCosteo(e), 'err'); }
+  CORTES_SIM = null; SIM_DATOS = {}; PROM_TIPO = null; COSTEO_DATOS = null; CU_CACHE = null;
+  cerrarModal(); toast(`Kilos del corte unido repartidos entre ${hechos.map(p => p.cot).join(', ')}`);
+  if (!hechos.length) return recargar();
+  // los pedidos que ya tienen pesados todos sus moldes pueden terminar su corte
+  let pesados = []; try { pesados = await api(`plan_costeo?select=planificacion_id,molde&etapa=eq.CORTE&planificacion_id=in.(${hechos.map(p => p.id).join(',')})`) || []; } catch (e) {}
+  const listos = hechos.filter(p => p.et.CORTE && p.et.CORTE.estado !== 'terminado' && tiposDe(p).every(t => pesados.some(r => r.planificacion_id === p.id && (r.molde || '') === t.tipo)));
+  if (listos.length && confirm(`${listos.map(p => p.cot).join(', ')} ya ${listos.length === 1 ? 'tiene' : 'tienen'} todos sus moldes pesados.\n\n¿Terminar su corte?`)) {
+    for (const p of listos) await accionEtapa(p.id, 'CORTE', 'terminar', { sinCosteo: true, confirmado: true });
+  } else await recargar();
 }
 
 /* ---------- Acciones sobre etapas ---------- */

@@ -198,6 +198,23 @@ CORTADORES (Costeo › Cortadores)
   en un mes, mirar varios meses.
 - No necesita SQL nuevo: usa las etapas de Corte, las asignaciones, las telas del pedido (SQL 26A) y los pesos (SQL 20A).
 
+CORTES QUE SE PUEDEN UNIR (Áreas › Corte)
+- Arriba del plan de Corte, «Cortes que se pueden unir»: pedidos en Corte que llevan el MISMO MOLDE en la MISMA TELA se
+  tienden y se cortan juntos, con un solo tizado. Cada sugerencia trae los pedidos, las prendas de cada uno con sus
+  tallas (de la ficha), las tallas del tendido completo, el límite de corte más próximo («cortar antes del…») y cuántos
+  días se adelanta cada pedido. Primero la del límite más próximo.
+- Si los mismos pedidos comparten más de un molde (camiseta y short), van en la misma sugerencia. Si solo algunos
+  comparten otro molde, esa es otra sugerencia y se avisa («COT-A y COT-B también van juntos en 46 · BK-SH»).
+- La tela de cada molde es la confirmada al ingresar a producción (SQL 26A) o, si no, la de la ficha. Otra variante
+  (color) es otra tela. Un pedido sin tela conocida para ese molde aparece como «sin tela confirmada»: revisar antes.
+- No se unen: telas distintas, manga larga con manga corta (otro tizado), ni un molde que ya tiene sus kilos
+  registrados en ese pedido (ya se cortó). Un pedido bloqueado tampoco.
+- «Cortar juntos»: se elige el cortador y los pedidos que van; queda asignado a esos moldes en cada pedido y su corte
+  en proceso. Las otras prendas de cada pedido siguen como estaban.
+- «Registrar kilos del corte unido»: se pesa el tendido completo de cada tela (tela cortada y merma) y se reparte entre
+  los pedidos según sus prendas cortadas (se pueden corregir). Queda en el costeo y en el stock de tela de cada pedido,
+  igual que si se hubiera pesado por separado. Si un pedido ya tiene pesados todos sus moldes, ofrece terminar su corte.
+
 SIMULAR COSTO
 - Se elige el molde, la TELA PRINCIPAL (el frente y las mangas van siempre en ella) y, si alguna otra pieza va en otra
   tela (espalda microperforada o meche, cuello en rib, entrepierna de lycra…), su tela. Y si es sublimada.
