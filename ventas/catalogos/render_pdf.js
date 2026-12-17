@@ -21,21 +21,39 @@ const { chromium } = require('playwright');
     const out = [];
     document.querySelectorAll('.page').forEach((pg, i) => {
       const n = 'P' + String(i + 1).padStart(2, '0');
-      const b = pg.querySelector('.body');
-      if (b) {
-        const fondo = b.getBoundingClientRect().bottom;
-        const max = Math.max(...[...b.querySelectorAll('*')].map(e => e.getBoundingClientRect().bottom));
-        if (max > fondo + 1) out.push(`${n}: el contenido se sale ${Math.round(max - fondo)}px por abajo`);
-      }
-      pg.querySelectorAll('.flex').forEach(f => {
-        const h = f.getBoundingClientRect().height;
-        if (h < 260) out.push(`${n}: un espacio de foto quedó de ${Math.round(h)}px de alto`);
+      const pgr = pg.getBoundingClientRect();
+      // contenido que pisa el pie (o el borde inferior de la página)
+      const pie = pg.querySelector(':scope > .pie:not(.sobre)');
+      const limite = pie ? pie.getBoundingClientRect().top : pgr.bottom;
+      let max = 0;
+      pg.querySelectorAll(':scope > *:not(.pie):not(.marca-agua):not(.ondas):not(.pestana):not(.sello) *').forEach(e => {
+        if (e.closest('.iso-gigante')) return;
+        const r = e.getBoundingClientRect();
+        if (r.height > 0) max = Math.max(max, r.bottom);
       });
-      pg.querySelectorAll('.chips, .incluye, .fila-btn, .canal').forEach(c => {
-        if (c.scrollWidth > c.clientWidth + 1) out.push(`${n}: una fila se sale por el ancho`);
+      if (max > limite + 1) out.push(`${n}: el contenido se sale ${Math.round(max - limite)}px por abajo`);
+      // portadilla: la lista no debe salirse del bloque de color
+      const col = pg.querySelector('.color');
+      if (col) {
+        const fin = Math.max(...[...col.querySelectorAll('.lista a, .etiqueta')].map(e => e.getBoundingClientRect().bottom));
+        if (fin > col.getBoundingClientRect().bottom + 1) out.push(`${n}: la lista se sale del bloque de color`);
+      }
+      // espacios de foto demasiado bajos
+      pg.querySelectorAll('.foto').forEach(f => {
+        const h = f.getBoundingClientRect().height;
+        if (h < 110) out.push(`${n}: un espacio de foto quedó de ${Math.round(h)}px de alto`);
+      });
+      // textos que se salen por el ancho
+      pg.querySelectorAll('.barra .nom, .lista a, .insignias, .canal, .cta .t, .cab h2, .dos, .perso').forEach(c => {
+        if (c.scrollWidth > c.clientWidth + 1) out.push(`${n}: una fila se sale por el ancho (${c.className})`);
+      });
+      pg.querySelectorAll('*').forEach(e => {
+        const r = e.getBoundingClientRect();
+        if (r.width > 0 && r.right > pgr.right + 1 && !e.closest('.marca-agua, .iso-gigante, .ondas'))
+          out.push(`${n}: un elemento se sale por la derecha (${e.className.baseVal ?? e.className})`);
       });
     });
-    return out;
+    return [...new Set(out)];
   });
   await page.pdf({ path: salida, width: '1080px', height: '1920px', printBackground: true, preferCSSPageSize: true });
   await browser.close();

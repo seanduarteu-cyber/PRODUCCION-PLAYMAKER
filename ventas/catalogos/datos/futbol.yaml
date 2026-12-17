@@ -1,11 +1,11 @@
-# CATÁLOGO FÚTBOL — módulos propios de la disciplina (portada, vitrina, fichas y packs).
+# CATÁLOGO FÚTBOL — módulos propios de la disciplina (portadilla, fichas y packs).
 # Los campos de las prendas son los mismos que en presentacion_salida.yaml.
 
 codigo: FUT
 disciplina: Fútbol
 archivo: Playmaker_Catalogo_Futbol.pdf
-portada:
-  foto: {codigo: FUT-PORTADA, descripcion: "Jugador/a en acción con uniforme Playmaker. Parte de abajo oscura para el texto"}
+apertura:   # portadilla de la sección (página naranja con la lista de prendas); la foto ocupa la mitad de abajo
+  foto: {codigo: FUT-APERTURA, descripcion: "Foto de acción en cancha: jugadores/as con uniforme Playmaker, horizontal"}
 
 grupos: [Competencia, Entrenamiento]
 

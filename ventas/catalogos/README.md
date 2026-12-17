@@ -10,12 +10,13 @@ Formato vertical 9:16 (una página = una pantalla de celular), con índice y bot
 
 ## Estilo
 
-Estilo editorial y sobrio:
-- La foto manda, con fotos de borde a borde.
-- Mucho aire.
-- Títulos finos con letras espaciadas y textos en Poppins Light.
-- Líneas delgadas en vez de cajas y botones rectos.
-- El naranjo se usa solo como acento: numerales, filetes cortos y el botón de cotizar.
+Estilo de catálogo comercial de equipamiento deportivo, con los colores, letras y logo de Playmaker:
+- **Portada** negra con ondas suaves, el nombre de la disciplina en grande (cursiva y negrita) y el slogan.
+- **Índice** en barras de color (naranjo y negro alternados), con número de página, nombre y miniatura. Cada barra lleva a su sección.
+- **Portadillas de sección** (disciplina en naranjo; "Presentación y salida" en negro): isotipo gigante de fondo, el título en una caja blanca, la lista de prendas con su página y una foto de acción abajo.
+- **Páginas de producto** blancas: filete grueso sobre el título ("FÚTBOL / COMPETENCIA"), una foto grande y otra de detalle, el nombre y el N° sobre la foto, viñetas cortas, insignias de líneas y telas, el sello "Se pide por separado" y la pestaña de la sección en el borde derecho.
+- **Títulos** en mayúscula, cursiva y negrita. **Textos** en Poppins.
+- **Botón de cotizar:** una barra negra con una flecha en un cuadro naranjo.
 
 Todo el estilo está en `plantillas/catalogo.css`.
 
@@ -27,7 +28,7 @@ Todos los catálogos salen de la misma fuente. Si se corrige un módulo común, 
 |---|---|---|
 | `datos/comun.yaml` | Quiénes somos, líneas, telas, personalización, cómo trabajamos, royalty, pedido mínimo, contacto | En los 7 catálogos |
 | `datos/presentacion_salida.yaml` | Módulo "Presentación y salida" | En los 6 por disciplina y una vez en el general |
-| `datos/futbol.yaml` | Portada, prendas y packs de fútbol | Solo en fútbol |
+| `datos/futbol.yaml` | Foto de la portadilla, prendas y packs de fútbol | Solo en fútbol |
 
 Un dato en `null` sale en el PDF como **POR CONFIRMAR**. Para sacar una prenda o un pack, se agrega `incluir: false`.
 
@@ -35,7 +36,7 @@ Un dato en `null` sale en el PDF como **POR CONFIRMAR**. Para sacar una prenda o
 
 - **Fotos:** se guardan en `assets/fotos/` con el código como nombre de archivo (ej. `FUT-CAMISETA-1.jpg`), en vertical y de al menos 1080 px de ancho. Cada foto reemplaza su espacio marcado de forma automática y se comprime para que el PDF siga liviano. Los códigos están en `salida/Pendientes_*.md`.
 - **Logos:** van en `assets/marca/` como `imagotipo_blanco.svg`, `imagotipo_negro.svg`, `isotipo_blanco.svg` e `isotipo_negro.svg`. Mientras no estén, el encabezado muestra el nombre en texto.
-- **Gothic CG Nº1:** se copia a `assets/fuentes/` con un nombre que empiece con "gothic". Mientras no esté, los títulos usan Oswald como reemplazo. Antes de usarla hay que confirmar que su licencia permite incrustarla en un PDF.
+- **Gothic CG Nº1:** se copia a `assets/fuentes/` con un nombre que empiece con "gothic". Mientras no esté, los títulos usan Barlow Condensed (libre, con cursivas reales) como reemplazo. Antes de usarla hay que confirmar que su licencia permite incrustarla en un PDF.
 
 ## Generar los PDF
 
