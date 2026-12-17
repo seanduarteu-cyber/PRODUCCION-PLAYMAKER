@@ -1,0 +1,146 @@
+{
+  "logos": {
+    "isotipo": {
+      "archivo": "../_recursos/playmaker_isotipo_blanco.png",
+      "color": "original"
+    },
+    "isotipo_cuello": {
+      "archivo": "../_recursos/playmaker_isotipo_blanco.png",
+      "color": "tinta"
+    }
+  },
+  "salida": "img/con_logos",
+  "renders": {
+    "img/camiseta_hincha.png": [
+      {
+        "logo": "isotipo",
+        "caja": [
+          340,
+          405,
+          408,
+          483
+        ],
+        "poligono": [
+          [
+            373,
+            405
+          ],
+          [
+            357,
+            419
+          ],
+          [
+            345,
+            411
+          ],
+          [
+            340,
+            414
+          ],
+          [
+            340,
+            418
+          ],
+          [
+            367,
+            478
+          ],
+          [
+            374,
+            482
+          ],
+          [
+            381,
+            475
+          ],
+          [
+            405,
+            424
+          ],
+          [
+            407,
+            414
+          ],
+          [
+            402,
+            411
+          ],
+          [
+            390,
+            419
+          ],
+          [
+            381,
+            409
+          ]
+        ],
+        "pegar_en": [
+          339,
+          410,
+          409,
+          474
+        ],
+        "escala": 0.93,
+        "contorno": [
+          3,
+          [
+            18,
+            18,
+            18
+          ]
+        ],
+        "clonar": [
+          0,
+          80
+        ]
+      },
+      {
+        "logo": "isotipo_cuello",
+        "zona": [
+          494,
+          122,
+          514,
+          142
+        ],
+        "blanco": true,
+        "tela": [
+          14,
+          14,
+          14
+        ],
+        "solo_tela": true,
+        "aislar": true,
+        "pegar_en": [
+          497,
+          127,
+          511,
+          140
+        ]
+      },
+      {
+        "logo": "isotipo_cuello",
+        "zona": [
+          584,
+          121,
+          604,
+          141
+        ],
+        "blanco": true,
+        "rotar": 5,
+        "tela": [
+          14,
+          14,
+          14
+        ],
+        "solo_tela": true,
+        "aislar": true,
+        "pegar_en": [
+          587,
+          126,
+          601,
+          139
+        ]
+      }
+    ]
+  }
+}

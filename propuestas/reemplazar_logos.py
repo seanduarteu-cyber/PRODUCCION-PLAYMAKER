@@ -40,9 +40,13 @@ logos.json:
   para que se lea sobre telas claras.
 - "aislar" (con "tela"): el logo está al borde de la prenda; para reconstruir la tela no se usa lo que
   hay al otro lado del borde (fondo de la foto).
+- "solo_tela" (con "tela"): el logo está en una cinta angosta (cuello, puño); se repinta solo la cinta:
+  lo que no es ni la cinta ni el logo anterior (la franja de al lado) queda como en el original.
 - "rgb": [r, g, b]: color fijo del logo nuevo (en vez del color del anterior).
 - "textura": [x0, y0, x1, y1]: zona de tela limpia de la que se copia el relieve (malla, felpa) sobre lo
   reconstruido, repetida en mosaico, para que no quede una mancha lisa donde estaba el logo anterior.
+- "clonar": [dx, dy]: el hueco del logo anterior se rellena con lo que hay dx, dy píxeles más allá
+  (sello de clonar), para telas con ilustraciones o tramas que el inpainting deja como una mancha.
 - "excluir" (con "blanco"): caja dentro de la zona que no se toca (p. ej. la talla bajo la marca).
 - "borrar": borra la gráfica que hay dentro de la zona (sin los trazos chicos, p. ej. letras
   vecinas) y no pone nada.
@@ -346,12 +350,26 @@ def procesar(ruta_img, ops, logos, ruta_salida, ruta_revision=None):
             z[np.abs(z.astype(int) - tela).sum(axis=2) > UMBRAL] = tela
     limpio = cv2.inpaint(fuente, total, 5, cv2.INPAINT_TELEA)
     limpio[total == 0] = img[total == 0]
+    for op, _c, m, tela in pegar:
+        if op.get("solo_tela") and tela is not None:
+            ajeno = cv2.dilate(m, np.ones((3, 3), np.uint8)) == 0
+            if op.get("blanco"):  # un píxel de color vivo nunca es parte del logo anterior blanco
+                ajeno |= (img.max(axis=2).astype(int) - img.min(axis=2)) > 60
+            ajeno &= np.abs(img.astype(int) - tela).sum(axis=2) > UMBRAL
+            ajeno &= cv2.dilate(m, np.ones((15, 15), np.uint8)) > 0
+            limpio[ajeno] = img[ajeno]
     for op, caja, _m, _t in pegar:
         if "extruir" in op:
             extruir(limpio, img, op.get("caja") or op["borrar"], op["extruir"])
     for op, _c, m, _t in pegar:
         if "textura" in op:
             texturizar(limpio, img, cv2.dilate(m, np.ones((9, 9), np.uint8)) & total, op["textura"])
+        if "clonar" in op:  # sello de clonar: el hueco toma la gráfica de otra parte de la prenda
+            dx, dy = op["clonar"]
+            hueco = cv2.dilate(m, np.ones((7, 7), np.uint8)).astype(np.float32) / 255
+            a = cv2.GaussianBlur(hueco, (0, 0), 1.5)[..., None]
+            copia = np.roll(img, (-dy, -dx), axis=(0, 1)).astype(np.float32)
+            limpio[:] = np.clip(limpio * (1 - a) + copia * a, 0, 255).astype(np.uint8)
 
     lienzo = Image.fromarray(cv2.cvtColor(limpio, cv2.COLOR_BGR2RGB)).convert("RGBA")
     for op, caja, m, tela in pegar:
