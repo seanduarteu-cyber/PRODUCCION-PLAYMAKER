@@ -1,0 +1,61 @@
+# MÓDULO COMÚN "PRESENTACIÓN Y SALIDA"
+# Va igual en los 6 catálogos por disciplina y una sola vez en el general. Se edita solo aquí.
+#
+# Campos de cada prenda:
+#   confirmada: false      -> la página sale con sello POR CONFIRMAR
+#   incluir: false         -> la prenda no se imprime
+#   descripcion: null      -> una línea, máximo 15 palabras
+#   lineas / telas / personaliza: null = se muestran todas las opciones con POR CONFIRMAR;
+#                                 una lista = solo esas opciones (ej. lineas: [Oro, Diamante])
+#   variantes: {valores: [...], confirmado: false}
+#   alerta: texto corto que se muestra como POR CONFIRMAR
+
+titulo: "Presentación y salida"
+bajada: "Buzos, polerones, cortavientos, parcas y poleras de presentación."
+foto_apertura: {codigo: PS-APERTURA, descripcion: "Foto grupal del equipo con ropa de presentación"}
+
+prendas:
+  - id: buzo
+    nombre: Buzo
+    confirmada: true
+    descripcion: null
+    variantes: {valores: [Conjunto, Chaqueta, Pantalón], confirmado: false}
+    alerta: "¿Conjunto, o chaqueta y pantalón por separado?"
+    fotos:
+      - {codigo: PS-BUZO-1, descripcion: "Buzo completo de frente, fondo negro"}
+      - {codigo: PS-BUZO-2, descripcion: "Detalle de escudo o espalda"}
+
+  - id: poleron
+    nombre: Polerón
+    confirmada: true
+    descripcion: null
+    variantes: {valores: [Femenino, Infantil], confirmado: false}
+    fotos:
+      - {codigo: PS-POLERON-1, descripcion: "Polerón de frente, fondo negro"}
+      - {codigo: PS-POLERON-2, descripcion: "Espalda o detalle"}
+
+  - id: cortaviento
+    nombre: Cortaviento
+    confirmada: true
+    descripcion: null
+    fotos:
+      - {codigo: PS-CORTAVIENTO-1, descripcion: "Cortaviento de frente, fondo negro"}
+      - {codigo: PS-CORTAVIENTO-2, descripcion: "Espalda o detalle"}
+
+  - id: parca
+    nombre: Parca
+    confirmada: true
+    descripcion: null
+    alerta: "Fabricación en taller propio"
+    fotos:
+      - {codigo: PS-PARCA-1, descripcion: "Parca de frente, fondo negro"}
+      - {codigo: PS-PARCA-2, descripcion: "Espalda o detalle"}
+
+  - id: polera
+    nombre: Polera de presentación
+    confirmada: true
+    descripcion: null
+    alerta: "Nombre: ¿polera de presentación o camiseta de salida?"
+    fotos:
+      - {codigo: PS-POLERA-1, descripcion: "Polera de presentación de frente, fondo negro"}
+      - {codigo: PS-POLERA-2, descripcion: "Espalda o detalle"}

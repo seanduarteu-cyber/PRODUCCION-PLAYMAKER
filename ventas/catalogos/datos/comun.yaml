@@ -1,0 +1,99 @@
+# DATOS COMUNES A LOS 7 CATÁLOGOS
+# Todo lo que está en "null" sale marcado como POR CONFIRMAR en el PDF.
+# Al completar un dato aquí, se actualiza en los 7 catálogos al regenerarlos.
+
+version: "2027-01 · Borrador"     # se imprime en la página de contacto (no va en el nombre del archivo)
+anio_catalogo: null               # ej. 2027
+
+marca:
+  nombre: Playmaker
+  slogan: "Un club, una familia."
+  # Logos: poner los archivos en assets/marca/ con estos nombres y se usan solos:
+  #   imagotipo_blanco.svg  (para fondos negros)   imagotipo_negro.svg (para fondos blancos)
+  #   isotipo_blanco.svg / isotipo_negro.svg       (marca de agua)
+
+contacto:
+  whatsapp: null         # ej. "56912345678" (solo números, con 56)
+  instagram: null        # ej. "playmaker.cl" (sin @)
+  correo: null
+  web: null              # ej. "playmaker.cl"
+
+links:
+  # Links fijos de OneDrive (o links cortos propios) de cada catálogo. Se usan en los botones.
+  catalogo_general: null
+
+quienes_somos:
+  texto: "Fabricamos indumentaria deportiva 100% personalizada, a pedido y sin stock, en taller propio."
+  pilares:
+    - {icono: palette, titulo: "100% personalizada"}
+    - {icono: clipboard-list, titulo: "A pedido, sin stock"}
+    - {icono: factory, titulo: "Taller propio"}
+  foto: {codigo: C-TALLER, descripcion: "Taller o equipo Playmaker trabajando"}
+  pendientes: ["Año de inicio", "Ciudad del taller", "N° de clubes atendidos", "Logos de clientes (con autorización)"]
+
+lineas:
+  titulo: "Elige tu línea"
+  # Mismos criterios, en el mismo orden, para las tres líneas. Borra un criterio si no marca una diferencia real.
+  criterios: [Tela, Terminaciones, Personalización]
+  items:
+    - nombre: Plata
+      pensada_para: null
+      valores: [null, null, null]
+      foto: {codigo: C-LINEA-PLATA, descripcion: "La misma camiseta, versión línea Plata (mismo encuadre que las otras dos)"}
+    - nombre: Oro
+      pensada_para: null
+      valores: [null, null, null]
+      foto: {codigo: C-LINEA-ORO, descripcion: "La misma camiseta, versión línea Oro (mismo encuadre)"}
+    - nombre: Diamante
+      pensada_para: null
+      valores: [null, null, null]
+      foto: {codigo: C-LINEA-DIAMANTE, descripcion: "La misma camiseta, versión línea Diamante (mismo encuadre)"}
+  como_elegir:           # preguntas guía: "pregunta" -> "linea"
+    - {pregunta: null, linea: null}
+    - {pregunta: null, linea: null}
+    - {pregunta: null, linea: null}
+
+telas:
+  titulo: "Telas"
+  items:
+    - nombre: Nacional
+      datos: {"Composición": null, "Gramaje": null, "Uso": null}
+      disponible_en: null
+      foto: {codigo: C-TELA-NACIONAL, descripcion: "Primer plano de la textura de la tela nacional"}
+    - nombre: Pro
+      datos: {"Composición": null, "Gramaje": null, "Uso": null}
+      disponible_en: null
+      foto: {codigo: C-TELA-PRO, descripcion: "Primer plano de la textura de la tela pro"}
+
+personalizacion:
+  titulo: "Personalización"
+  foto: {codigo: C-PERSONALIZACION, descripcion: "Camiseta de frente y espalda con escudo ficticio \"Club Demo\", nombre y número"}
+  items:
+    - {icono: shield, nombre: Escudo, texto: null}
+    - {icono: palette, nombre: Colores, texto: null}
+    - {icono: type, nombre: Nombre, texto: null}
+    - {icono: hash, nombre: Número, texto: null}
+
+proceso:
+  titulo: "Cómo trabajamos"
+  pasos:
+    - {icono: pen-tool, nombre: "Diseño"}
+    - {icono: circle-check, nombre: "Aprobación"}
+    - {icono: lock-open, nombre: "Apertura de preventa"}
+    - {icono: lock, nombre: "Cierre de preventa"}
+    - {icono: scissors, nombre: "Producción"}
+    - {icono: package-check, nombre: "Entrega al club, identificada por persona"}
+  pendiente: "Qué hace el club y qué hace Playmaker en cada paso"
+
+royalty:
+  titulo: "Tu club puede recibir un royalty por las ventas"
+  foto: {codigo: C-ROYALTY, descripcion: "Familias e hinchas del club con la camiseta"}
+  preguntas:
+    - {icono: calculator, pregunta: "¿Cómo se calcula?", respuesta: null}
+    - {icono: calendar-check, pregunta: "¿Cuándo aplica?", respuesta: null}
+    - {icono: wallet, pregunta: "¿Cómo se paga?", respuesta: null}
+
+pedido_minimo:
+  cantidad: 10
+  unidad: "unidades por prenda"
+  aclaracion: null       # ej. si se suman tallas, si es por diseño, cómo cuenta en packs

@@ -1,0 +1,88 @@
+# CATÁLOGO FÚTBOL — módulos propios de la disciplina (portada, vitrina, fichas y packs).
+# Los campos de las prendas son los mismos que en presentacion_salida.yaml.
+
+codigo: FUT
+disciplina: Fútbol
+archivo: Playmaker_Catalogo_Futbol.pdf
+portada:
+  foto: {codigo: FUT-PORTADA, descripcion: "Jugador/a en acción con uniforme Playmaker. Parte de abajo oscura para el texto"}
+
+grupos: [Competencia, Entrenamiento]
+
+prendas:
+  - id: camiseta
+    nombre: Camiseta de juego
+    grupo: Competencia
+    confirmada: true
+    descripcion: null
+    variantes: {valores: [Manga larga, Femenina, Infantil], confirmado: false}
+    fotos:
+      - {codigo: FUT-CAMISETA-1, descripcion: "Camiseta sola de frente, fondo negro"}
+      - {codigo: FUT-CAMISETA-2, descripcion: "Espalda con nombre y número"}
+
+  - id: short
+    nombre: Short de juego
+    grupo: Competencia
+    confirmada: true
+    descripcion: null
+    fotos:
+      - {codigo: FUT-SHORT-1, descripcion: "Short solo de frente, fondo negro"}
+      - {codigo: FUT-SHORT-2, descripcion: "Detalle de número o escudo"}
+
+  - id: medias
+    nombre: Medias
+    grupo: Competencia
+    confirmada: true
+    descripcion: null
+    alerta: "Fabricación y personalización"
+    fotos:
+      - {codigo: FUT-MEDIAS-1, descripcion: "Par de medias, fondo negro"}
+      - {codigo: FUT-MEDIAS-2, descripcion: "Detalle del puño o diseño"}
+
+  - id: arquero
+    nombre: Camiseta de arquero
+    grupo: Competencia
+    confirmada: false
+    descripcion: null
+    fotos:
+      - {codigo: FUT-ARQUERO-1, descripcion: "Camiseta de arquero de frente, fondo negro"}
+      - {codigo: FUT-ARQUERO-2, descripcion: "Espalda con nombre y número"}
+
+  - id: entrenamiento
+    nombre: Camiseta de entrenamiento
+    grupo: Entrenamiento
+    confirmada: false
+    descripcion: null
+    fotos:
+      - {codigo: FUT-ENTRENAMIENTO-1, descripcion: "Camiseta de entrenamiento de frente, fondo negro"}
+      - {codigo: FUT-ENTRENAMIENTO-2, descripcion: "En uso, durante un entrenamiento"}
+
+  - id: peto
+    nombre: Peto
+    grupo: Entrenamiento
+    confirmada: false
+    descripcion: null
+    fotos:
+      - {codigo: FUT-PETO-1, descripcion: "Peto de frente, fondo negro"}
+      - {codigo: FUT-PETO-2, descripcion: "En uso, durante un entrenamiento"}
+
+# incluye: ids de las prendas de arriba (cada una enlaza a su ficha)
+packs:
+  - id: duo
+    nombre: Dúo pack
+    incluye: [camiseta, short]
+    confirmado: true
+    foto: {codigo: FUT-PACK-DUO, descripcion: "Camiseta + short juntos, vista cenital o en jugador/a"}
+
+  - id: kit
+    nombre: Kit
+    incluye: [camiseta, medias]
+    confirmado: false
+    alerta: "Composición: en registros, \"kit\" es camiseta + short"
+    foto: {codigo: FUT-PACK-KIT, descripcion: "Camiseta + medias juntos, vista cenital o en jugador/a"}
+
+  - id: otro
+    nombre: null          # null = POR CONFIRMAR
+    incluye: null
+    confirmado: false
+    foto: {codigo: FUT-PACK-OTRO, descripcion: "Prendas del pack juntas"}
