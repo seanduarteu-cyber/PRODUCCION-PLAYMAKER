@@ -8,6 +8,17 @@ Formato vertical 9:16 (una página = una pantalla de celular), con índice y bot
 | `salida/Playmaker_Catalogo_Futbol.pdf` | Borrador para revisar (fotos y datos marcados como POR CONFIRMAR) |
 | `salida/Pendientes_Futbol.md` | Lista de todo lo que falta, con su página |
 
+## Estilo
+
+Estilo editorial y sobrio:
+- La foto manda, con fotos de borde a borde.
+- Mucho aire.
+- Títulos finos con letras espaciadas y textos en Poppins Light.
+- Líneas delgadas en vez de cajas y botones rectos.
+- El naranjo se usa solo como acento: numerales, filetes cortos y el botón de cotizar.
+
+Todo el estilo está en `plantillas/catalogo.css`.
+
 ## Cómo está armado
 
 Todos los catálogos salen de la misma fuente. Si se corrige un módulo común, se actualizan los 7.

@@ -115,8 +115,8 @@ class Catalogo:
                 im.save(destino, 'JPEG', quality=80, optimize=True, progressive=True)
             return Markup(f'<div class="foto {clase}"{estilo}><img class="real" src="img/{codigo}.jpg" alt=""></div>')
         self.reg.foto(codigo, desc)
-        return Markup(f'<div class="foto {clase}"{estilo}><div class="ph">{self.icono("camera")}'
-                      f'<div class="cod">{escape(codigo)}</div><div class="desc">{escape(desc)}</div></div></div>')
+        return Markup(f'<div class="foto {clase}"{estilo}><div class="ph">'
+                      f'<div class="cod">FOTO · {escape(codigo)}</div><div class="desc">{escape(desc)}</div></div></div>')
 
     def logo(self, fondo):
         src = self._archivo('marca', f'imagotipo_{fondo}', ['svg', 'png'])
@@ -140,7 +140,7 @@ class Catalogo:
             url = self.wa(f'Hola, vi el catálogo de {self.disc["disciplina"]} y quiero cotizar')
             svg = segno.make(url, error='m').svg_inline(dark='#000', light=None, border=0, omitsize=True)
             return Markup(f'<div class="qr">{svg}</div>')
-        return Markup(f'<div class="qr vacio">{self.icono("layout-grid")}<b>QR de WhatsApp</b>{self.pc(registrar=False)}</div>')
+        return Markup('<div class="qr vacio"><b>QR de WhatsApp</b><span>Se genera solo al ingresar el número</span></div>')
 
     # ------------------------------------------------------------------ armado de páginas
     @staticmethod
@@ -167,8 +167,9 @@ class Catalogo:
         for k in packs:
             k['incluye_prendas'] = [por_id[i] for i in (k.get('incluye') or []) if i in por_id]
         ps_prendas = self._visibles(self.ps['prendas'])
-        for x in prendas + ps_prendas:
+        for i, x in enumerate(prendas + ps_prendas, 1):
             x['pendientes_ficha'] = self._pendientes_ficha(x)
+            x['num'] = f'{i:02d}'
 
         P = []
 
@@ -182,16 +183,17 @@ class Catalogo:
         grupos = [dict(nombre=g, prendas=[x for x in prendas if x['grupo'] == g]) for g in D['grupos']]
         grupos = [g for g in grupos if g['prendas']]
         filas = sum(math.ceil(len(g['prendas']) / 2) for g in grupos)
-        alto_mini = int(min(380, (ALTO_PAG - ALTO_HDR - ALTO_FTR - 200 - len(grupos) * 110 - filas * 130) / filas))
-        add('vitrina', f'{disc} · Prendas', 'prendas', f'Prendas de {disc.lower()}', grupos=grupos, alto_mini=alto_mini)
+        alto_mini = int(min(420, (ALTO_PAG - ALTO_HDR - ALTO_FTR - 170 - len(grupos) * 120 - filas * 100
+                                  - (filas - len(grupos)) * 40) / filas))
+        add('vitrina', disc, 'prendas', f'Prendas de {disc.lower()}', grupos=grupos, alto_mini=alto_mini)
         for x in prendas:
             pack_de = next((k['id'] for k in packs if x['id'] in (k.get('incluye') or [])), None)
-            add('ficha', f'{disc} · {x["grupo"]}', f'prenda-{x["id"]}', x['nombre'], prenda=x, pack_de=pack_de, padre='prendas')
+            add('ficha', disc, f'prenda-{x["id"]}', x['nombre'], prenda=x, pack_de=pack_de, padre='prendas', grupo=x['grupo'])
         for k in packs:
             add('pack', f'{disc} · Packs', f'pack-{k["id"]}', k.get('nombre') or 'Pack por confirmar', pack=k, padre='packs')
         add('ps_apertura', self.ps['titulo'], 'presentacion-salida', self.ps['titulo'])
         for x in ps_prendas:
-            add('ficha', self.ps['titulo'], f'ps-{x["id"]}', x['nombre'], prenda=x, pack_de=None, padre='ps')
+            add('ficha', self.ps['titulo'], f'ps-{x["id"]}', x['nombre'], prenda=x, pack_de=None, padre='ps', grupo='Presentación')
         add('lineas', 'Líneas', 'lineas', 'Líneas plata, oro y diamante')
         add('telas', 'Telas', 'telas', 'Telas')
         add('personalizacion', 'Personalización', 'personalizacion', 'Personalización')
@@ -260,13 +262,13 @@ class Catalogo:
     def _fuentes(self):
         F = ASSETS / 'fuentes'
         reglas = [f"@font-face{{font-family:'Poppins';font-weight:{w};src:url('{(F / f'poppins-latin-{w}-normal.woff2').as_uri()}')}}"
-                  for w in (400, 500, 600, 700)]
+                  for w in (300, 400, 500, 600, 700)]
         gothic = sorted(F.glob('[Gg]othic*'))
         if gothic:
             reglas.append(f"@font-face{{font-family:'Titular';font-weight:100 900;src:url('{gothic[0].as_uri()}')}}")
         else:
             reglas += [f"@font-face{{font-family:'Titular';font-weight:{w};src:url('{(F / f'oswald-latin-{w}-normal.woff2').as_uri()}')}}"
-                       for w in (500, 600, 700)]
+                       for w in (200, 300, 400, 500, 600, 700)]
         return ''.join(reglas)
 
     # ------------------------------------------------------------------ PDF

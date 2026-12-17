@@ -1,6 +1,6 @@
 # Catálogo Fútbol — pendientes
 
-Generado por `construir.py` · versión 2027-01 · Borrador · 26 páginas · 0.6 MB · archivo `Playmaker_Catalogo_Futbol.pdf`
+Generado por `construir.py` · versión 2027-01 · Borrador · 26 páginas · 0.2 MB · archivo `Playmaker_Catalogo_Futbol.pdf`
 
 Al completar un dato en `datos/*.yaml` o agregar una foto en `assets/fotos/`, vuelve a generar y esta lista se actualiza sola.
 
@@ -76,16 +76,16 @@ Guardar cada foto en `assets/fotos/` con el código como nombre (ej. `FUT-CAMISE
 | `FUT-PACK-KIT` | Camiseta + medias juntos, vista cenital o en jugador/a | P12 |
 | `FUT-PACK-OTRO` | Prendas del pack juntas | P13 |
 | `PS-APERTURA` | Foto grupal del equipo con ropa de presentación | P14 |
-| `PS-BUZO-1` | Buzo completo de frente, fondo negro | P14, P15 |
-| `PS-POLERON-1` | Polerón de frente, fondo negro | P14, P16 |
-| `PS-CORTAVIENTO-1` | Cortaviento de frente, fondo negro | P14, P17 |
-| `PS-PARCA-1` | Parca de frente, fondo negro | P14, P18 |
-| `PS-POLERA-1` | Polera de presentación de frente, fondo negro | P14, P19 |
 | `PS-BUZO-2` | Detalle de escudo o espalda | P15 |
+| `PS-BUZO-1` | Buzo completo de frente, fondo negro | P15 |
 | `PS-POLERON-2` | Espalda o detalle | P16 |
+| `PS-POLERON-1` | Polerón de frente, fondo negro | P16 |
 | `PS-CORTAVIENTO-2` | Espalda o detalle | P17 |
+| `PS-CORTAVIENTO-1` | Cortaviento de frente, fondo negro | P17 |
 | `PS-PARCA-2` | Espalda o detalle | P18 |
+| `PS-PARCA-1` | Parca de frente, fondo negro | P18 |
 | `PS-POLERA-2` | Espalda o detalle | P19 |
+| `PS-POLERA-1` | Polera de presentación de frente, fondo negro | P19 |
 | `C-LINEA-PLATA` | La misma camiseta, versión línea Plata (mismo encuadre que las otras dos) | P20 |
 | `C-LINEA-ORO` | La misma camiseta, versión línea Oro (mismo encuadre) | P20 |
 | `C-LINEA-DIAMANTE` | La misma camiseta, versión línea Diamante (mismo encuadre) | P20 |
