@@ -11,7 +11,7 @@
   },
   "salida": "img/con_logos",
   "renders": {
-    "img/camiseta_hincha.png": [
+    "img/base/camiseta_hincha.png": [
       {
         "logo": "isotipo",
         "caja": [
