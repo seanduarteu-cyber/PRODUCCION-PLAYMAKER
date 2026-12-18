@@ -18,6 +18,8 @@ from PIL import Image
 
 DIR = Path(__file__).parent
 MONTAJE = DIR / "img" / "con_logos" / "camiseta_hincha.jpg"
+# foto de la camiseta puesta en un concierto (solo en local, ver .gitignore); sin ella la página 5 va sin foto
+FOTO = DIR / "img" / "con_logos" / "foto_concierto.jpg"
 IMG = DIR / "img" / "propuesta"
 HTML = DIR / "propuesta.html"
 PDF = DIR / "Propuesta_Comercial_Camiseta_22_2027.pdf"
@@ -158,6 +160,8 @@ table.tabla th { background: var(--negro); color: #fff; font-size: 6pt; letter-s
 table.tabla th.n, table.tabla td.n { text-align: right; white-space: nowrap; }
 table.tabla td { font-size: 8pt; padding: 6px 8px; border-bottom: 0.6pt solid var(--linea); vertical-align: top; line-height: 1.4; color: var(--suave); }
 table.tabla td.b { font-weight: 600; color: var(--negro); white-space: nowrap; }
+.vivo { height: 106mm; margin-top: 10px; border-radius: 4px; overflow: hidden; background: var(--negro); }
+.vivo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 1%; display: block; }
 /* modalidades */
 .modalidades { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
 .modalidades > div { border-radius: 4px; padding: 14px 15px 16px; }
@@ -324,6 +328,9 @@ def paginas():
 </section>""")
     # 5. camiseta nivel Oro: versiones y condiciones
     tela = "".join(f"<li>{t}</li>" for t in TELA_ORO)
+    foto = ("""<h2>LA CAMISETA EN VIVO</h2>
+  <div class="vivo"><img src="img/con_logos/foto_concierto.jpg" alt="La camiseta oficial en un concierto"></div>
+  <p class="leyenda">Imagen de referencia: la camiseta oficial de la hinchada en un concierto.</p>""" if FOTO.exists() else "")
     ver = "".join(f"""<div class="{'pro' if k else ''}"><div class="tope"></div><small>VERSIÓN {k + 1}</small><h3>{t}</h3>
       <p>{d}</p><div class="precio"><strong>{pesos(v)}</strong><span>por camiseta, IVA incluido</span></div></div>"""
                   for k, (t, d, v) in enumerate(VERSIONES))
@@ -335,6 +342,7 @@ def paginas():
   <div class="tela-oro"><div class="tope"></div><b>TELA NIVEL ORO</b><ul>{tela}</ul></div>
   <div class="versiones">{ver}</div>
   <p class="leyenda">Valores por unidad, en pesos chilenos, IVA incluido. Pedido mínimo de 10 unidades.</p>
+  {foto}
   {pie(5)}
 </section>""")
     # 6. modalidades de venta
