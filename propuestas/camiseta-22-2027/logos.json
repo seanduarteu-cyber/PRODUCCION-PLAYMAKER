@@ -11,7 +11,7 @@
   },
   "salida": "img/con_logos",
   "renders": {
-    "img/base/camiseta_hincha.png": [
+    "img/camiseta_hincha.png": [
       {
         "logo": "isotipo",
         "caja": [
@@ -97,9 +97,9 @@
       {
         "logo": "isotipo_cuello",
         "zona": [
-          494,
+          489,
           122,
-          514,
+          509,
           142
         ],
         "blanco": true,
@@ -111,18 +111,18 @@
         "solo_tela": true,
         "aislar": true,
         "pegar_en": [
-          497,
-          127,
-          511,
-          140
+          492,
+          126,
+          506,
+          139
         ]
       },
       {
         "logo": "isotipo_cuello",
         "zona": [
-          584,
+          582,
           121,
-          604,
+          602,
           141
         ],
         "blanco": true,
@@ -135,10 +135,10 @@
         "solo_tela": true,
         "aislar": true,
         "pegar_en": [
-          587,
-          126,
-          601,
-          139
+          585,
+          125,
+          599,
+          138
         ]
       }
     ]

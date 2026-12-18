@@ -1,7 +1,6 @@
 """Propuesta comercial de la camiseta oficial de la hinchada de Camiseta 22 (PDF, A4).
 
 Uso (desde cualquier carpeta):
-    python3 propuestas/camiseta-22-2027/escudo_cuello_22.py
     (cd propuestas/camiseta-22-2027 && python3 ../reemplazar_logos.py logos.json)
     python3 propuestas/camiseta-22-2027/generar_propuesta.py
 
@@ -38,8 +37,8 @@ VERSIONES = [  # (título, detalle, valor)
 
 DETALLES = [  # (archivo, caja en el montaje, título, texto)
     ("det_cuello.jpg", (436, 70, 696, 330), "Cuello",
-     "Cinta interior negra con PLAYMAKER e isotipos, y el escudo de la banda con el 22 del logo."),
-    ("det_escudo.jpg", (616, 310, 816, 510), "Escudo de la banda",
+     "Cinta interior negra con PLAYMAKER e isotipos, y el 22 del logo de la banda en el interior."),
+    ("det_escudo.jpg", (616, 330, 816, 530), "Escudo de la banda",
      "Al pecho izquierdo, sobre la franja roja, con tres estrellas."),
     ("det_franjas.jpg", (300, 690, 800, 1000), "Franjas ilustradas",
      "Rojo y verde con la hinchada dibujada en línea negra."),
@@ -298,8 +297,8 @@ def paginas():
     <div class="foto"><img src="img/propuesta/camiseta_sin_fondo.png" alt="Camiseta oficial de la hinchada, vista frontal"></div>
     <div class="specs">
       <div><b>TALLAS</b><div class="tallas">4 a 4XL</div></div>
-      <div><b>CUELLO</b><p>Cuello en V negro con borde verde. Cinta interior negra con PLAYMAKER e isotipos, y escudo de
-        la banda impreso en el interior de la espalda.</p></div>
+      <div><b>CUELLO</b><p>Cuello en V negro con borde verde. Cinta interior negra con PLAYMAKER e isotipos, y el 22
+        del logo de la banda en el interior de la espalda.</p></div>
       <div><b>CUERPO</b><p>Negro, con tres franjas verticales (roja, verde y roja) ilustradas con la hinchada en línea
         negra.</p></div>
       <div><b>MANGAS</b><p>Raglán verdes, ilustradas con la hinchada, con vivo blanco en la costura y puño negro.</p></div>
