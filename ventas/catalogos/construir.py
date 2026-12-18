@@ -11,8 +11,9 @@ este script y se reemplazan los PDF en OneDrive con el mismo nombre (así el lin
 
 Salida: salida/<archivo>.pdf y salida/Pendientes_<Disciplina>.md (todo lo que falta: datos y fotos).
 Fotos: si existe assets/fotos/<CÓDIGO>.jpg (o .png/.webp) se usa sola; si no, queda el espacio marcado.
-Logos: assets/marca/imagotipo_blanco.svg, imagotipo_negro.svg, isotipo_blanco.svg, isotipo_negro.svg.
-Fuente de títulos: si se copia Gothic CG Nº1 a assets/fuentes/ (archivo que empiece con "gothic"), se usa en vez de Barlow Condensed.
+Logos: assets/marca/ (logo_horizontal_*, isotipo_*, url_*), sacados del Manual de Marca con herramientas/extraer_marca.py.
+Fuente de títulos: si se copia Gothic CG Nº1 a assets/fuentes/ (archivo que empiece con "gothic"), se usa en vez de
+League Gothic (versión libre del mismo diseño, Alternate Gothic Nº1).
 """
 import json
 import re
@@ -118,10 +119,19 @@ class Catalogo:
                       f'<div class="cod">FOTO · {escape(codigo)}</div><div class="desc">{escape(desc)}</div></div></div>')
 
     def logo(self, fondo):
-        src = self._archivo('marca', f'imagotipo_{fondo}', ['svg', 'png'])
+        # logo horizontal (isotipo + PLAYMAKER); "blanco" para fondos negros y "negro" para fondos blancos
+        src = self._archivo('marca', f'logo_horizontal_{fondo}', ['svg', 'png'])
         if src:
-            return Markup(f'<img class="logo-img" src="{src.as_uri()}" alt="Playmaker">')
-        return Markup(f'<span class="logo-txt">{escape(self.comun["marca"]["nombre"])}</span>')
+            return Markup(f'<img class="logo" src="{src.as_uri()}" alt="Playmaker">')
+        return Markup(f'<span class="tit logo">{escape(self.comun["marca"]["nombre"])}</span>')
+
+    def url_marca(self, fondo):
+        # WWW.PLAYMAKER.CL en Gobold Bold Italic (dibujo SVG), acompaña al logo (Manual 2.4.2)
+        web = self.comun['contacto'].get('web')
+        src = self._archivo('marca', f'url_{fondo}', ['svg', 'png'])
+        if not (web and src):
+            return ''
+        return Markup(f'<a href="https://{escape(web)}"><img class="url" src="{src.as_uri()}" alt="{escape(web)}"></a>')
 
     def isotipo(self, fondo):
         src = self._archivo('marca', f'isotipo_{fondo}', ['svg', 'png'])
@@ -146,11 +156,6 @@ class Catalogo:
     def _visibles(prendas):
         return [x for x in prendas if x.get('incluir', True)]
 
-    @staticmethod
-    def _alto_apertura(n_items, lineas=1):
-        # logo + etiqueta blanca (1 o 2 líneas de título) + lista de 66 px por ítem; el resto de la página es foto
-        return 520 + (lineas - 1) * 150 + n_items * 66 + 70
-
     def _pendientes_ficha(self, x):
         faltan = []
         if not x.get('descripcion'):
@@ -171,9 +176,34 @@ class Catalogo:
         for k in packs:
             k['incluye_prendas'] = [por_id[i] for i in (k.get('incluye') or []) if i in por_id]
         ps_prendas = self._visibles(self.ps['prendas'])
-        for i, x in enumerate(prendas + ps_prendas, 1):
+        for x in prendas + ps_prendas:
             x['pendientes_ficha'] = self._pendientes_ficha(x)
-            x['num'] = f'{i:02d}'
+        primer_pack = f'pack-{packs[0]["id"]}' if packs else None
+        com = self.comun
+
+        # índice = secciones numeradas como en el manual (1, 2, 3…); prendas y packs llevan sub-número (1.1, 1.2…)
+        indice = [
+            dict(clave='prendas', titulo=f'Prendas de {disc.lower()}', icono='shirt', ancla='prendas', foto=D['apertura']['foto']),
+            dict(clave='packs', titulo='Packs', icono='package', ancla=primer_pack, foto=packs[0]['foto'] if packs else None),
+            dict(clave='ps', titulo=self.ps['titulo'], icono='users', ancla='presentacion-salida', foto=self.ps['foto_apertura']),
+            dict(clave='lineas', titulo='Líneas plata, oro y diamante', icono='layers', ancla='lineas', foto=com['lineas']['items'][1]['foto']),
+            dict(clave='telas', titulo='Telas', icono='waves', ancla='telas', foto=com['telas']['items'][-1]['foto']),
+            dict(clave='personalizacion', titulo='Personalización', icono='palette', ancla='personalizacion', foto=com['personalizacion']['foto']),
+            dict(clave='proceso', titulo='Cómo trabajamos', icono='list-ordered', ancla='como-trabajamos', foto=com['quienes_somos']['foto']),
+            dict(clave='royalty', titulo='Royalty para el club', icono='wallet', ancla='royalty', foto=com['royalty']['foto']),
+            dict(clave='minimo', titulo='Pedido mínimo', icono='hash', ancla='pedido-minimo', foto=None),
+            dict(clave='contacto', titulo='Cotiza', icono='message-circle', ancla='contacto', foto=None),
+        ]
+        indice = [e for e in indice if e['ancla']]
+        for i, e in enumerate(indice, 1):
+            e['sec'] = str(i)
+        S = {e['clave']: e['sec'] for e in indice}
+        for i, x in enumerate(prendas, 1):
+            x['cod'] = f'{S["prendas"]}.{i}'
+        for i, k in enumerate(packs, 1):
+            k['cod'] = f'{S["packs"]}.{i}'
+        for i, x in enumerate(ps_prendas, 1):
+            x['cod'] = f'{S["ps"]}.{i}'
 
         P = []
 
@@ -182,54 +212,37 @@ class Catalogo:
 
         add('portada', None, 'portada', 'Portada')
         add('quienes', 'Quiénes somos', 'quienes-somos', 'Quiénes somos')
-        add('indice', disc, 'indice', 'Índice')
+        add('indice', disc, 'indice', 'Índice', claro=True)  # como el índice del manual
         # portadilla de la disciplina: lista de prendas y packs con su página
-        items = [dict(num=x['num'], nombre=x['nombre'], ancla=f'prenda-{x["id"]}') for x in prendas]
-        items += [dict(num='+', nombre=k.get('nombre') or 'Pack por confirmar', ancla=f'pack-{k["id"]}') for k in packs]
-        add('apertura', disc, 'prendas', f'Prendas de {disc.lower()}', color='naranjo', titulo_etiqueta=disc,
-            items=items, alto_color=self._alto_apertura(len(items)), foto=D['apertura']['foto'])
+        items = [dict(cod=x['cod'], nombre=x['nombre'], ancla=f'prenda-{x["id"]}') for x in prendas]
+        items += [dict(cod=k['cod'], nombre=k.get('nombre') or 'Pack por confirmar', ancla=f'pack-{k["id"]}') for k in packs]
+        add('apertura', disc, 'prendas', f'Prendas de {disc.lower()}', sec=S['prendas'], titulo_grande=disc, lineas_titulo=1,
+            subtitulo='Prendas y packs' if packs else 'Prendas', items=items, foto=D['apertura']['foto'])
         for x in prendas:
             pack_de = next((k['id'] for k in packs if x['id'] in (k.get('incluye') or [])), None)
             add('ficha', disc, f'prenda-{x["id"]}', x['nombre'], prenda=x, pack_de=pack_de, padre='prendas',
-                pestana=disc, color='naranjo', cab_titulo=disc, cab_bajada=x['grupo'])
+                subtitulo=f'{disc} · {x["grupo"]} · Se pide por separado')
         for k in packs:
             add('pack', f'{disc} · Packs', f'pack-{k["id"]}', k.get('nombre') or 'Pack por confirmar', pack=k, padre='packs',
-                pestana=disc, color='naranjo')
-        ps_items = [dict(num=x['num'], nombre=x['nombre'], ancla=f'ps-{x["id"]}') for x in ps_prendas]
-        add('apertura', self.ps['titulo'], 'presentacion-salida', self.ps['titulo'], color='negro',
-            titulo_etiqueta=self.ps['titulo'], items=ps_items, alto_color=self._alto_apertura(len(ps_items), lineas=2),
-            foto=self.ps['foto_apertura'])
-        t = self.ps['titulo'].split(' ', 1)
+                subtitulo=f'{disc} · Pack')
+        ps_items = [dict(cod=x['cod'], nombre=x['nombre'], ancla=f'ps-{x["id"]}') for x in ps_prendas]
+        add('apertura', self.ps['titulo'], 'presentacion-salida', self.ps['titulo'], sec=S['ps'], titulo_grande=self.ps['titulo'],
+            lineas_titulo=2, subtitulo=self.ps['bajada'].rstrip('.'), items=ps_items, foto=self.ps['foto_apertura'])
         for x in ps_prendas:
             add('ficha', self.ps['titulo'], f'ps-{x["id"]}', x['nombre'], prenda=x, pack_de=None, padre='ps',
-                pestana=t[0], color='negro', cab_titulo=t[0], cab_bajada=t[1] if len(t) > 1 else None)
-        add('lineas', 'Líneas', 'lineas', 'Líneas plata, oro y diamante')
-        add('telas', 'Telas', 'telas', 'Telas')
-        add('personalizacion', 'Personalización', 'personalizacion', 'Personalización')
-        add('proceso', 'Cómo trabajamos', 'como-trabajamos', 'Cómo trabajamos')
-        add('royalty', 'Royalty', 'royalty', 'Royalty para el club')
-        add('minimo', 'Pedido mínimo', 'pedido-minimo', 'Pedido mínimo')
-        add('contacto', 'Contacto', 'contacto', 'Contacto')
+                subtitulo=f'{self.ps["titulo"]} · Se pide por separado')
+        # páginas blancas (aportan el 30% de blanco de la regla 60-30-10 del manual); el resto va en negro
+        add('lineas', 'Líneas', 'lineas', 'Líneas plata, oro y diamante', sec=S['lineas'], claro=True)
+        add('telas', 'Telas', 'telas', 'Telas', sec=S['telas'], claro=True)
+        add('personalizacion', 'Personalización', 'personalizacion', 'Personalización', sec=S['personalizacion'])
+        add('proceso', 'Cómo trabajamos', 'como-trabajamos', 'Cómo trabajamos', sec=S['proceso'], claro=True)
+        add('royalty', 'Royalty', 'royalty', 'Royalty para el club', sec=S['royalty'])
+        add('minimo', 'Pedido mínimo', 'pedido-minimo', 'Pedido mínimo', sec=S['minimo'])
+        add('contacto', 'Contacto', 'contacto', 'Contacto', sec=S['contacto'])
         for i, p in enumerate(P, 1):
             p['n'], p['total'] = i, len(P)
 
         self.anclas = {p['ancla']: p['n'] for p in P}
-        primer_pack = f'pack-{packs[0]["id"]}' if packs else 'prendas'
-        com = self.comun
-        indice = [
-            dict(titulo=f'Prendas de {disc.lower()}', icono='shirt', ancla='prendas', foto=D['apertura']['foto']),
-            dict(titulo='Packs', icono='package', ancla=primer_pack, foto=packs[0]['foto'] if packs else None),
-            dict(titulo='Presentación y salida', icono='users', ancla='presentacion-salida', foto=self.ps['foto_apertura']),
-            dict(titulo='Líneas plata, oro y diamante', icono='layers', ancla='lineas', foto=com['lineas']['items'][1]['foto']),
-            dict(titulo='Telas', icono='waves', ancla='telas', foto=com['telas']['items'][-1]['foto']),
-            dict(titulo='Personalización', icono='palette', ancla='personalizacion', foto=com['personalizacion']['foto']),
-            dict(titulo='Cómo trabajamos', icono='list-ordered', ancla='como-trabajamos', foto=com['quienes_somos']['foto']),
-            dict(titulo='Royalty para el club', icono='wallet', ancla='royalty', foto=com['royalty']['foto']),
-            dict(titulo='Pedido mínimo', icono='hash', ancla='pedido-minimo', foto=None),
-            dict(titulo='Cotiza', icono='message-circle', ancla='contacto', foto=None),
-        ]
-        for i, e in enumerate(indice):
-            e['color'] = 'naranjo' if i % 2 == 0 else 'negro'
         C = self.comun['contacto']
         canales = [
             dict(nombre='Instagram', icono='at-sign', valor=f'@{C["instagram"]}' if C.get('instagram') else None,
@@ -237,8 +250,7 @@ class Catalogo:
             dict(nombre='Correo', icono='mail', valor=C.get('correo'), url=f'mailto:{C["correo"]}' if C.get('correo') else None),
             dict(nombre='Web', icono='globe', valor=C.get('web'), url=f'https://{C["web"]}' if C.get('web') else None),
         ]
-        t = self.ps['titulo'].split(' ', 1)
-        ps = dict(self.ps, prendas_vis=ps_prendas, titulo_l1=t[0], titulo_l2=t[1] if len(t) > 1 else '')
+        ps = dict(self.ps, prendas_vis=ps_prendas)
         self.d = dict(comun=self.comun, disc=D, ps=ps, indice=indice, canales=canales,
                       canales_pendientes=[c['nombre'].lower() for c in canales if not c['valor']],
                       opciones=dict(lineas=[l['nombre'] for l in self.comun['lineas']['items']],
@@ -250,7 +262,7 @@ class Catalogo:
     def html(self):
         env = Environment(loader=FileSystemLoader(PLANT), autoescape=True, trim_blocks=True, lstrip_blocks=True)
         env.globals.update(icono=self.icono, foto=self.foto, pc=self.pc, pc_registro=self.pc_registro, logo=self.logo,
-                           isotipo=self.isotipo, wa=self.wa, qr=self.qr, pag=lambda a: self.anclas[a])
+                           isotipo=self.isotipo, url_marca=self.url_marca, wa=self.wa, qr=self.qr, pag=lambda a: self.anclas[a])
         mod = env.get_template('paginas.html').module
         partes = []
         paginas = self.paginas()
@@ -264,10 +276,10 @@ class Catalogo:
                     self.reg.dato('¿Se incluye en el catálogo? (si no, poner "incluir: false")')
             partes.append(str(getattr(mod, p['tipo'])(p, self.d)))
         global_ = []
-        if not self._archivo('marca', 'imagotipo_blanco', ['svg', 'png']):
-            global_.append('Imagotipo horizontal e isotipo en vectorial (por ahora el encabezado usa el nombre en texto)')
+        if not self._archivo('marca', 'logo_horizontal_blanco', ['svg', 'png']):
+            global_.append('Logo horizontal e isotipo en vectorial (correr herramientas/extraer_marca.py con el manual)')
         if not list((ASSETS / 'fuentes').glob('[Gg]othic*')):
-            global_.append('Archivos de Gothic CG Nº1 (por ahora los títulos usan Barlow Condensed como reemplazo)')
+            global_.append('Archivos de Gothic CG Nº1 (por ahora los títulos usan League Gothic, versión libre del mismo diseño)')
         self.reg.globales = global_
         css = (PLANT / 'catalogo.css').resolve().as_uri()
         return (f'<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Catálogo {escape(self.disc["disciplina"])} — Playmaker</title>'
@@ -276,15 +288,12 @@ class Catalogo:
 
     def _fuentes(self):
         F = ASSETS / 'fuentes'
+        # Poppins Regular, Medium y Bold (Manual 2.4.2: párrafos)
         reglas = [f"@font-face{{font-family:'Poppins';font-weight:{w};src:url('{(F / f'poppins-latin-{w}-normal.woff2').as_uri()}')}}"
-                  for w in (300, 400, 500, 600, 700)]
+                  for w in (400, 500, 700)]
         gothic = sorted(F.glob('[Gg]othic*'))
-        if gothic:
-            reglas.append(f"@font-face{{font-family:'Titular';font-weight:100 900;src:url('{gothic[0].as_uri()}')}}")
-        else:  # reemplazo provisorio: Barlow Condensed (con cursivas reales)
-            for estilo, pesos in (('normal', (300, 400, 500, 700, 800)), ('italic', (600, 700, 800))):
-                reglas += [f"@font-face{{font-family:'Titular';font-weight:{w};font-style:{estilo};"
-                           f"src:url('{(F / f'barlow-condensed-latin-{w}-{estilo}.woff2').as_uri()}')}}" for w in pesos]
+        titular = gothic[0] if gothic else F / 'league-gothic-latin-400-normal.woff2'
+        reglas.append(f"@font-face{{font-family:'Titular';font-weight:400;src:url('{titular.as_uri()}')}}")
         return ''.join(reglas)
 
     # ------------------------------------------------------------------ PDF

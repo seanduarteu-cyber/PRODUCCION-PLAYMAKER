@@ -8,15 +8,13 @@ Formato vertical 9:16 (una página = una pantalla de celular), con índice y bot
 | `salida/Playmaker_Catalogo_Futbol.pdf` | Borrador para revisar (fotos y datos marcados como POR CONFIRMAR) |
 | `salida/Pendientes_Futbol.md` | Lista de todo lo que falta, con su página |
 
-## Estilo
+## Estilo (según el Manual de Marca)
 
-Estilo de catálogo comercial de equipamiento deportivo, con los colores, letras y logo de Playmaker:
-- **Portada** negra con ondas suaves, el nombre de la disciplina en grande (cursiva y negrita) y el slogan.
-- **Índice** en barras de color (naranjo y negro alternados), con número de página, nombre y miniatura. Cada barra lleva a su sección.
-- **Portadillas de sección** (disciplina en naranjo; "Presentación y salida" en negro): isotipo gigante de fondo, el título en una caja blanca, la lista de prendas con su página y una foto de acción abajo.
-- **Páginas de producto** blancas: filete grueso sobre el título ("FÚTBOL / COMPETENCIA"), una foto grande y otra de detalle, el nombre y el N° sobre la foto, viñetas cortas, insignias de líneas y telas, el sello "Se pide por separado" y la pestaña de la sección en el borde derecho.
-- **Títulos** en mayúscula, cursiva y negrita. **Textos** en Poppins.
-- **Botón de cotizar:** una barra negra con una flecha en un cuadro naranjo.
+- **Colores (2.3):** negro dominante, blanco y naranjo #ED6C23 solo como acento (regla 60-30-10). Casi todas las páginas son negras; el índice, líneas, telas y "cómo trabajamos" son blancas. Sin contar los espacios de foto, queda cerca de 65% negro, 23% blanco y 2% naranjo.
+- **Títulos (2.4.2):** Gothic CG Nº1, siempre en MAYÚSCULAS. El número de sección va en naranjo y el subtítulo también, como en el manual ("2.2 EL LOGO" / "VERSIÓN HORIZONTAL"). Las secciones se numeran 1, 2, 3… y cada prenda o pack lleva su sub-número (1.1, 1.2…).
+- **Textos:** Poppins Regular, con Medium y Bold para destacar.
+- **Logo (2.2.2, 2.4.3):** logo horizontal abajo a la izquierda en todas las páginas, alineado con el margen de los títulos y acompañado de WWW.PLAYMAKER.CL (en Gobold Bold Italic). Va blanco sobre negro y negro sobre blanco, sin cajas, sombras ni degradados. El isotipo aparece como marca de agua en la portada y en las portadillas.
+- **Botón de cotizar:** barra blanca (negra en páginas blancas) con la flecha en un cuadro naranjo. El de WhatsApp va entero en naranjo.
 
 Todo el estilo está en `plantillas/catalogo.css`.
 
@@ -35,8 +33,9 @@ Un dato en `null` sale en el PDF como **POR CONFIRMAR**. Para sacar una prenda o
 ## Fotos, logos y tipografía
 
 - **Fotos:** se guardan en `assets/fotos/` con el código como nombre de archivo (ej. `FUT-CAMISETA-1.jpg`), en vertical y de al menos 1080 px de ancho. Cada foto reemplaza su espacio marcado de forma automática y se comprime para que el PDF siga liviano. Los códigos están en `salida/Pendientes_*.md`.
-- **Logos:** van en `assets/marca/` como `imagotipo_blanco.svg`, `imagotipo_negro.svg`, `isotipo_blanco.svg` e `isotipo_negro.svg`. Mientras no estén, el encabezado muestra el nombre en texto.
-- **Gothic CG Nº1:** se copia a `assets/fuentes/` con un nombre que empiece con "gothic". Mientras no esté, los títulos usan Barlow Condensed (libre, con cursivas reales) como reemplazo. Antes de usarla hay que confirmar que su licencia permite incrustarla en un PDF.
+- **Logos:** están en `assets/marca/` en vectores (SVG), sacados del Manual de Marca con `herramientas/extraer_marca.py`: logo horizontal, isotipo, logotipo, imagotipo vertical y la URL, en blanco y en negro. Si el manual cambia, se vuelve a correr la herramienta con el PDF nuevo.
+- **Gothic CG Nº1:** se copia a `assets/fuentes/` con un nombre que empiece con "gothic" y se usa sola. Mientras no esté, los títulos usan League Gothic, que es la versión libre (licencia OFL) del mismo diseño (Alternate Gothic Nº1). Antes de usar Gothic CG Nº1 hay que confirmar que su licencia permite incrustarla en un PDF.
+- **Gobold Bold Italic** no se usa como fuente: el manual la reserva para el logo y la URL, que van como dibujo.
 
 ## Generar los PDF
 

@@ -1,13 +1,12 @@
 # Catálogo Fútbol — pendientes
 
-Generado por `construir.py` · versión 2027-01 · Borrador · 26 páginas · 0.3 MB · archivo `Playmaker_Catalogo_Futbol.pdf`
+Generado por `construir.py` · versión 2027-01 · Borrador · 26 páginas · 0.2 MB · archivo `Playmaker_Catalogo_Futbol.pdf`
 
 Al completar un dato en `datos/*.yaml` o agregar una foto en `assets/fotos/`, vuelve a generar y esta lista se actualiza sola.
 
 ## Marca
 
-- [ ] Imagotipo horizontal e isotipo en vectorial (por ahora el encabezado usa el nombre en texto)
-- [ ] Archivos de Gothic CG Nº1 (por ahora los títulos usan Barlow Condensed como reemplazo)
+- [ ] Archivos de Gothic CG Nº1 (por ahora los títulos usan League Gothic, versión libre del mismo diseño)
 
 ## Datos por confirmar (39)
 
@@ -50,15 +49,16 @@ Al completar un dato en `datos/*.yaml` o agregar una foto en `assets/fotos/`, vu
 | P24 · Royalty para el club | Royalty: cómo se calcula, cuándo aplica y cómo se paga |
 | P25 · Pedido mínimo | Cómo se cuenta: ¿se suman tallas? ¿por diseño? ¿en packs? |
 | P26 · Contacto | Número de WhatsApp del agente |
-| P26 · Contacto | Contacto: instagram, correo, web |
+| P26 · Contacto | Contacto: instagram, correo |
 | P26 · Contacto | Link del catálogo general |
 
-## Fotos pendientes (35)
+## Fotos pendientes (36)
 
 Guardar cada foto en `assets/fotos/` con el código como nombre (ej. `FUT-CAMISETA-1.jpg`), vertical, de al menos 1080 px de ancho.
 
 | Código | Qué debe mostrar | Dónde aparece |
 |---|---|---|
+| `FUT-PORTADA` | Jugador/a en acción con uniforme Playmaker, fondo oscuro | P01 |
 | `C-TALLER` | Taller o equipo Playmaker trabajando | P02, P03 |
 | `FUT-APERTURA` | Foto de acción en cancha: jugadores/as con uniforme Playmaker, horizontal | P03, P04 |
 | `FUT-PACK-DUO` | Camiseta + short juntos, vista cenital o en jugador/a | P03, P11 |

@@ -26,8 +26,8 @@ const { chromium } = require('playwright');
       const pie = pg.querySelector(':scope > .pie:not(.sobre)');
       const limite = pie ? pie.getBoundingClientRect().top : pgr.bottom;
       let max = 0;
-      pg.querySelectorAll(':scope > *:not(.pie):not(.marca-agua):not(.ondas):not(.pestana):not(.sello) *').forEach(e => {
-        if (e.closest('.iso-gigante')) return;
+      pg.querySelectorAll(':scope > *:not(.pie):not(.iso-agua) *').forEach(e => {
+        if (e.closest('.iso-agua')) return;
         const r = e.getBoundingClientRect();
         if (r.height > 0) max = Math.max(max, r.bottom);
       });
@@ -41,15 +41,15 @@ const { chromium } = require('playwright');
       // espacios de foto demasiado bajos
       pg.querySelectorAll('.foto').forEach(f => {
         const h = f.getBoundingClientRect().height;
-        if (h < 110) out.push(`${n}: un espacio de foto quedó de ${Math.round(h)}px de alto`);
+        if (h < 80) out.push(`${n}: un espacio de foto quedó de ${Math.round(h)}px de alto`);
       });
       // textos que se salen por el ancho
-      pg.querySelectorAll('.barra .nom, .lista a, .insignias, .canal, .cta .t, .cab h2, .dos, .perso').forEach(c => {
+      pg.querySelectorAll('.fila-ind, .lista a, .insignias, .canal, .cta .t, .cab h2, .dos, .perso').forEach(c => {
         if (c.scrollWidth > c.clientWidth + 1) out.push(`${n}: una fila se sale por el ancho (${c.className})`);
       });
       pg.querySelectorAll('*').forEach(e => {
         const r = e.getBoundingClientRect();
-        if (r.width > 0 && r.right > pgr.right + 1 && !e.closest('.marca-agua, .iso-gigante, .ondas'))
+        if (r.width > 0 && r.right > pgr.right + 1 && !e.closest('.iso-agua'))
           out.push(`${n}: un elemento se sale por la derecha (${e.className.baseVal ?? e.className})`);
       });
     });

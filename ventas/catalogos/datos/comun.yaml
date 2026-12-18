@@ -7,16 +7,17 @@ anio_catalogo: null               # ej. 2027
 
 marca:
   nombre: Playmaker
-  slogan: "Un club, una familia."
-  # Logos: poner los archivos en assets/marca/ con estos nombres y se usan solos:
-  #   imagotipo_blanco.svg  (para fondos negros)   imagotipo_negro.svg (para fondos blancos)
-  #   isotipo_blanco.svg / isotipo_negro.svg       (marca de agua)
+  slogan: "Un club, una familia."          # Manual de marca 3.2: slogan principal
+  hashtag: "#EQUIPOPLAYMAKER"                # Manual de marca 4.1
+  # Logos: assets/marca/ (sacados en vectores del Manual de marca, ver herramientas/extraer_marca.py):
+  #   logo_horizontal_*.svg (isotipo + PLAYMAKER), isotipo_*.svg, logotipo_*.svg, url_*.svg (WWW.PLAYMAKER.CL)
+  #   *_blanco para fondos negros, *_negro para fondos blancos (Manual 2.2.4: siempre el de mayor contraste)
 
 contacto:
   whatsapp: null         # ej. "56912345678" (solo números, con 56)
   instagram: null        # ej. "playmaker.cl" (sin @)
   correo: null
-  web: null              # ej. "playmaker.cl"
+  web: "www.playmaker.cl"   # Manual de marca 2.4.2
 
 links:
   # Links fijos de OneDrive (o links cortos propios) de cada catálogo. Se usan en los botones.

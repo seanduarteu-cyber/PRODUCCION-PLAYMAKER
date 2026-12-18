@@ -1,50 +1,47 @@
-{#- Plantillas de página. Cada macro dibuja un tipo de página; construir.py decide el orden y la numeración.
-    Funciones disponibles: icono(), foto(), pc(), pc_registro(), logo(), isotipo(), wa(), pag(), qr().  -#}
+{#- Plantillas de página según el Manual de Marca. Cada macro dibuja un tipo de página; construir.py decide el orden,
+    la numeración de secciones (p.sec) y si la página es negra (por defecto) o blanca (p.claro).
+    Funciones disponibles: icono(), foto(), pc(), pc_registro(), logo(), isotipo(), url_marca(), wa(), pag(), qr().  -#}
 
-{% macro pie(p, oscuro=false, sobre=false) -%}
-<footer class="pie{{ ' sobre' if sobre }}">
-  <div class="logo-box">{{ logo('blanco' if (oscuro or sobre) else 'negro') }}</div>
+{% macro pie(p) -%}{% set f = 'negro' if p.claro else 'blanco' %}
+<footer class="pie">
+  <div class="marca-pie">{{ logo(f) }}{{ url_marca(f) }}</div>
   <a class="a-indice" href="#indice">{{ icono('menu') }}Índice</a>
   <div class="folio">{{ '%02d' % p.n }}</div>
 </footer>
 {%- endmacro %}
 
-{% macro cab(titulo, bajada=none) -%}
-<div class="cab"><div class="filete"></div><h2>{{ titulo }}{% if bajada %} <small>/ {{ bajada }}</small>{% endif %}</h2></div>
+{# Título como en el manual: número de sección en naranjo + título; subtítulo en naranjo #}
+{% macro cab(titulo, sec=none, sub=none, fit=true) -%}
+<div class="cab"><h2 class="tit"{% if fit %} data-fit="1"{% endif %}>{% if sec %}<span class="n">{{ sec }}</span>{% endif %}{{ titulo }}</h2>
+  {%- if sub %}<div class="tit sub">{{ sub }}</div>{% endif %}</div>
 {%- endmacro %}
 
 {% macro cta(texto, url, clase='') -%}
 <a class="cta {{ clase }}" href="{{ url }}"><span class="t">{{ texto }}</span><span class="f">{{ icono('arrow-right') }}</span></a>
 {%- endmacro %}
 
-{# Página blanca con título, pestaña opcional y pie #}
-{% macro marco(p, titulo, bajada=none, oscuro=false) -%}
-<section class="page{{ ' oscuro' if oscuro }} pg-{{ p.tipo }}" id="{{ p.ancla }}">
-  <div class="marca-agua">{{ isotipo('blanco' if oscuro else 'negro') }}</div>
-  {% if p.pestana %}<div class="pestana {{ p.color }}"><span>{{ p.pestana }}</span></div>{% endif %}
-  {{ cab(titulo, bajada) }}
+{# Página con título y pie #}
+{% macro marco(p, titulo, sub=none) -%}
+<section class="page{{ ' claro' if p.claro }} pg-{{ p.tipo }}" id="{{ p.ancla }}">
+  {{ cab(titulo, p.sec, sub) }}
   {{ caller() }}
-  {{ pie(p, oscuro) }}
+  {{ pie(p) }}
 </section>
 {%- endmacro %}
 
-{# ============================== PORTADA (D1) ============================== #}
+{# ============================== PORTADA ============================== #}
 {% macro portada(p, d) -%}
 <section class="page pg-portada" id="{{ p.ancla }}">
-  <svg class="ondas" viewBox="0 0 1080 1920" preserveAspectRatio="none">
-    <path d="M0 520 C 300 420, 620 700, 1080 560 L1080 1920 L0 1920 Z" fill="#0E0E0E"/>
-    <path d="M0 930 C 360 820, 700 1120, 1080 980 L1080 1920 L0 1920 Z" fill="#151515"/>
-    <path d="M0 1330 C 380 1230, 720 1500, 1080 1380 L1080 1920 L0 1920 Z" fill="#1C1C1C"/>
-    <path d="M-20 1010 C 360 900, 700 1200, 1100 1060" fill="none" stroke="#ED6C23" stroke-width="6"/>
-  </svg>
+  <div class="iso-agua" style="right:-230px; top:330px; width:900px">{{ isotipo('blanco') }}</div>
   <div class="arriba">
     {{ logo('blanco') }}
-    <h1 class="disciplina" data-fit="1">{{ d.disc.disciplina }}</h1>
+    <h1 class="tit disciplina" data-fit="1">{{ d.disc.disciplina }}</h1>
     <div class="sub"><span class="cat">Catálogo{% if d.comun.anio_catalogo %} {{ d.comun.anio_catalogo }}{% endif %}</span><span class="linea"></span></div>
-    {% if not d.comun.anio_catalogo %}<div style="margin-top:24px">{{ pc('Año del catálogo') }}</div>{% endif %}
+    {% if not d.comun.anio_catalogo %}<div style="margin-top:20px">{{ pc('Año del catálogo') }}</div>{% endif %}
   </div>
+  <div class="flex foto-portada">{{ foto(d.disc.portada.foto, alto='100%') }}</div>
   <div class="abajo">
-    <div class="slogan">{{ d.comun.marca.slogan }}</div>
+    <div class="tit slogan">{{ d.comun.marca.slogan }}</div>
     {{ cta('Ver índice', '#indice', 'naranjo') }}
   </div>
 </section>
@@ -52,27 +49,26 @@
 
 {# ============================== QUIÉNES SOMOS (C1) ============================== #}
 {% macro quienes(p, d) -%}{% set q = d.comun.quienes_somos %}
-{% call marco(p, 'Quiénes somos') %}
-  <div class="zona" style="margin-top:44px">
-    <div class="it n" style="font-size:60px">{{ d.comun.marca.slogan }}</div>
-    <p class="lead" style="margin-top:26px">{{ q.texto }}</p>
-  </div>
-  <div class="flex" style="display:grid; grid-template-columns: 360px 1fr; gap:40px; margin-top:50px; padding-left:var(--m)">
+{% call marco(p, 'Quiénes somos', d.comun.marca.slogan) %}
+  <div class="zona" style="margin-top:44px"><p class="lead">{{ q.texto }}</p></div>
+  <div class="flex" style="display:grid; grid-template-columns: 380px 1fr; gap:40px; margin-top:50px; padding-left:var(--m)">
     <div style="display:flex; flex-direction:column; justify-content:center">
-      {% for x in q.pilares %}<div class="pilar">{{ icono(x.icono) }}<b>{{ x.titulo }}</b></div>{% endfor %}
+      {% for x in q.pilares %}<div class="pilar">{{ icono(x.icono) }}<span class="tit">{{ x.titulo }}</span></div>{% endfor %}
     </div>
     {{ foto(q.foto, alto='100%') }}
   </div>
-  <div class="zona pcs" style="margin-top:30px; flex-direction:row; flex-wrap:wrap; gap:6px 30px">{% for x in q.pendientes %}{{ pc(x) }}{% endfor %}</div>
+  <div class="zona pcs" style="margin-top:30px; flex-direction:row; flex-wrap:wrap; gap:4px 30px">{% for x in q.pendientes %}{{ pc(x) }}{% endfor %}</div>
 {% endcall %}
 {%- endmacro %}
 
-{# ============================== ÍNDICE (D2) ============================== #}
+{# ============================== ÍNDICE ============================== #}
 {% macro indice(p, d) -%}
 {% call marco(p, 'Índice', d.disc.disciplina) %}
-  <div class="barras">
+  <div class="zona filas-ind">
     {% for e in d.indice %}
-    <a class="barra {{ e.color }}" href="#{{ e.ancla }}"><span class="num">{{ '%02d' % pag(e.ancla) }}</span><span class="nom">{{ e.titulo }}</span>{% if e.foto %}{{ foto(e.foto, 'mini oscura', alto='120px') }}{% else %}<span class="ico-barra">{{ icono(e.icono) }}</span>{% endif %}</a>
+    <a class="fila-ind" href="#{{ e.ancla }}"><span class="tit num">{{ e.sec }}</span><span class="tit nom">{{ e.titulo }}</span>
+      {% if e.foto %}{{ foto(e.foto, 'mini', alto='92px') }}{% else %}<span class="ico-ind">{{ icono(e.icono) }}</span>{% endif %}
+      <span class="pg">{{ '%02d' % pag(e.ancla) }}</span></a>
     {% endfor %}
   </div>
   <div class="flex"></div>
@@ -82,35 +78,27 @@
 {# ============================== PORTADILLA DE SECCIÓN (disciplina y PS) ============================== #}
 {% macro apertura(p, d) -%}
 <section class="page pg-apertura" id="{{ p.ancla }}">
-  <div class="color {{ p.color }}" style="height:{{ p.alto_color }}px">
-    <div class="iso-gigante" style="right:-260px; top:-120px; width:1100px; height:1100px">{{ isotipo('blanco' if p.color == 'negro' else 'negro') }}</div>
-    <div class="zona" style="padding-top:70px">{{ logo('blanco' if p.color == 'negro' else 'negro') }}</div>
-    <div style="margin-top:120px"><div class="etiqueta"><div class="it" data-fit="2">{{ p.titulo_etiqueta }}</div></div></div>
-    <div class="lista" style="margin-top:56px">
-      {% for x in p['items'] %}<a href="#{{ x.ancla }}"><span class="nn">{{ x.num }}</span><span class="tt">{{ x.nombre }}</span><span class="pp">{{ '%02d' % pag(x.ancla) }}</span></a>{% endfor %}
-    </div>
+  <div class="iso-agua" style="right:-260px; top:-60px; width:1000px">{{ isotipo('blanco') }}</div>
+  <div class="cab"><h1 class="tit grande" data-fit="{{ p.lineas_titulo }}"><span class="n">{{ p.sec }}</span>{{ p.titulo_grande }}</h1>
+    <div class="tit sub">{{ p.subtitulo }}</div></div>
+  <div class="zona lista">
+    {% for x in p['items'] %}<a href="#{{ x.ancla }}"><span class="cod">{{ x.cod }}</span><span class="tt">{{ x.nombre }}</span><span class="pp">{{ '%02d' % pag(x.ancla) }}</span></a>{% endfor %}
   </div>
-  <div class="flex">{{ foto(p.foto, alto='100%') }}</div>
-  {{ pie(p, sobre=true) }}
+  <div class="flex foto-sec">{{ foto(p.foto, alto='100%') }}</div>
+  {{ pie(p) }}
 </section>
 {%- endmacro %}
 
 {# ============================== FICHA DE PRODUCTO (D4 y PS) ============================== #}
 {% macro ficha(p, d) -%}{% set x = p.prenda %}
 <section class="page pg-ficha" id="{{ p.ancla }}">
-  <div class="marca-agua">{{ isotipo('negro') }}</div>
-  <div class="pestana {{ p.color }}"><span>{{ p.pestana }}</span></div>
-  <div class="sello" style="right:96px; top:44px">Se pide<br>por<br>separado</div>
-  {{ cab(p.cab_titulo, p.cab_bajada) }}
+  {{ cab(x.nombre, x.cod, p.subtitulo) }}
   <div class="fotos">
-    <div class="grande">{{ foto(x.fotos[0], alto='100%') }}
-      <div class="etq-foto">{{ x.nombre }}<br>N° {{ x.num }}</div>
-      {% if not x.confirmada %}{{ pc('Prenda por confirmar', sello=true, registrar=false) }}{% endif %}
-    </div>
+    <div class="grande-f">{{ foto(x.fotos[0], alto='100%') }}
+      {% if not x.confirmada %}{{ pc('Prenda por confirmar', sello=true, registrar=false) }}{% endif %}</div>
     <div class="col">{% for f in x.fotos[1:3] %}{{ foto(f, 'mini', alto='100%') }}{% endfor %}</div>
   </div>
   <div class="info">
-    <h3 class="it nombre" data-fit="1">{{ x.nombre }}</h3>
     <div class="dos">
       <ul class="vinetas">
         <li>{% if x.descripcion %}{{ x.descripcion }}{% else %}{{ pc('Descripción', registrar=false) }}{% endif %}</li>
@@ -119,8 +107,8 @@
         <li><b>Tallas:</b> {{ x.tallas or pc(registrar=false) }}</li>
       </ul>
       <div>
-        <a class="marca-linea" href="#lineas" style="display:block"><span class="it">Líneas :</span><span class="insignias">{% for l in (x.lineas or d.opciones.lineas) %}<span class="insignia">{{ l }}</span>{% endfor %}</span></a>
-        <a class="marca-linea" href="#telas" style="display:block"><span class="it">Telas :</span><span class="insignias">{% for t in (x.telas or d.opciones.telas) %}<span class="insignia">{{ t }}</span>{% endfor %}</span></a>
+        <a class="opciones" href="#lineas"><span class="tit">Líneas</span><span class="insignias">{% for l in (x.lineas or d.opciones.lineas) %}<span class="insignia">{{ l }}</span>{% endfor %}</span></a>
+        <a class="opciones" href="#telas"><span class="tit">Telas</span><span class="insignias">{% for t in (x.telas or d.opciones.telas) %}<span class="insignia">{{ t }}</span>{% endfor %}</span></a>
       </div>
     </div>
     {% if x.pendientes_ficha or x.alerta %}<div class="pcs">{% if x.pendientes_ficha %}{{ pc(x.pendientes_ficha) }}{% endif %}{% if x.alerta %}{{ pc(x.alerta) }}{% endif %}</div>{% endif %}
@@ -134,23 +122,19 @@
 {# ============================== PACK (D5) ============================== #}
 {% macro pack(p, d) -%}{% set k = p.pack %}
 <section class="page pg-pack" id="{{ p.ancla }}">
-  <div class="marca-agua">{{ isotipo('negro') }}</div>
-  <div class="pestana {{ p.color }}"><span>{{ p.pestana }}</span></div>
-  <div class="sello naranjo" style="right:96px; top:44px">Pack</div>
-  {{ cab(d.disc.disciplina, 'Packs') }}
+  {{ cab(k.nombre or 'Pack', k.cod, p.subtitulo) }}
   <div class="fotos">
-    <div class="grande">{{ foto(k.foto, alto='100%') }}
+    <div class="grande-f">{{ foto(k.foto, alto='100%') }}
       {% if not k.confirmado %}{{ pc('Pack por confirmar', sello=true, registrar=false) }}{% endif %}</div>
     <div class="incluye-col">
-      <span class="it tt">Incluye :</span>
+      <span class="tit">Incluye</span>
       {% if k.incluye %}{% for it in k.incluye_prendas %}{% if not loop.first %}<div class="mas">+</div>{% endif %}
       <a href="#prenda-{{ it.id }}">{{ foto(it.fotos[0], 'mini', alto='100%') }}<span>1 × {{ it.nombre }}</span></a>{% endfor %}
       {% else %}{{ pc('Prendas que incluye') }}{% endif %}
     </div>
   </div>
   <div class="info">
-    <h3 class="it nombre" data-fit="1">{{ k.nombre or 'Pack' }}</h3>
-    <ul class="vinetas" style="margin-top:22px">
+    <ul class="vinetas">
       {% if not k.nombre %}<li>{{ pc('Nombre del pack') }}</li>{% endif %}
       {% if k.incluye %}<li><b>Incluye:</b> {{ k.incluye_prendas|map(attribute='nombre')|join(' + ')|lower }}</li>{% endif %}
       <li>Cada prenda también se pide por separado.</li>
@@ -171,7 +155,7 @@
       {% for l in L['items'] %}
       <div>
         {{ foto(l.foto, 'mini', alto='520px') }}
-        <div class="it col-tit">{{ l.nombre }}</div>
+        <div class="tit col-tit">{{ l.nombre }}</div>
         <div class="dato"><b>Pensada para</b><span>{{ l.pensada_para or pc(registrar=false) }}</span></div>
         {% for c in L.criterios %}<div class="dato"><b>{{ c }}</b><span>{{ l.valores[loop.index0] or pc(registrar=false) }}</span></div>{% endfor %}
       </div>
@@ -180,13 +164,11 @@
     {{ pc_registro('Líneas: "pensada para" y diferencias reales en ' ~ L.criterios|join(', ')|lower ~ ' (o cambiar los criterios)') }}
   </div>
   <div class="flex"></div>
-  <div class="zona" style="padding-bottom:40px">
-    <div>
-      <div class="it subt">¿Cómo elegir?</div>
-      {% for q in L.como_elegir %}
-      <div class="preg-fila">{% if q.pregunta %}<span style="flex:1">{{ q.pregunta }}</span>{{ icono('arrow-right') }}<b>{{ q.linea }}</b>{% else %}<span style="flex:1">{{ pc('Pregunta guía', registrar=loop.first) }}</span>{{ icono('arrow-right') }}{{ pc('Línea', registrar=false) }}{% endif %}</div>
-      {% endfor %}
-    </div>
+  <div class="zona" style="padding-bottom:30px">
+    <div class="tit subt">¿Cómo elegir?</div>
+    {% for q in L.como_elegir %}
+    <div class="preg-fila">{% if q.pregunta %}<span style="flex:1">{{ q.pregunta }}</span>{{ icono('arrow-right') }}<b>{{ q.linea }}</b>{% else %}<span style="flex:1">{{ pc('Pregunta guía', registrar=loop.first) }}</span>{{ icono('arrow-right') }}{{ pc('Línea', registrar=false) }}{% endif %}</div>
+    {% endfor %}
   </div>
 {% endcall %}
 {%- endmacro %}
@@ -199,7 +181,7 @@
       {% for t in T['items'] %}
       <div style="display:flex; flex-direction:column; min-height:0">
         <div class="flex">{{ foto(t.foto, alto='100%') }}</div>
-        <div><div class="it col-tit">{{ t.nombre }}</div></div>
+        <div class="tit col-tit">{{ t.nombre }}</div>
         {% for k, v in t.datos.items() %}<div class="dato"><b>{{ k }}</b><span>{{ v or pc(registrar=false) }}</span></div>{% endfor %}
         <div class="dato"><b>Disponible en</b><span>{{ t.disponible_en or pc(registrar=false) }}</span></div>
       </div>
@@ -213,22 +195,22 @@
 
 {# ============================== PERSONALIZACIÓN (C4) ============================== #}
 {% macro personalizacion(p, d) -%}{% set P = d.comun.personalizacion %}
-{% call marco(p, P.titulo) %}
-  <div class="flex" style="position:relative; margin-top:50px">
+{% call marco(p, P.titulo, P['items']|map(attribute='nombre')|join(' · ')) %}
+  <div class="flex" style="position:relative; margin:50px var(--m) 0">
     {{ foto(P.foto, alto='100%') }}
     {% for pos in [('20%','28%'),('10%','62%'),('66%','22%'),('74%','60%')] %}<div class="marcador" style="left:{{ pos[0] }}; top:{{ pos[1] }}">{{ loop.index }}</div>{% endfor %}
   </div>
-  <div class="zona" style="margin-top:36px">
+  <div class="zona" style="margin-top:40px">
     <div class="perso">
       {% for it in P['items'] %}
-      <div><div class="it col-tit" style="margin-top:0"><span class="n">{{ loop.index }}</span>{{ it.nombre }}</div>
+      <div><div class="tit col-tit"><span class="n">{{ loop.index }}</span>{{ it.nombre }}</div>
         <div>{% if it.texto %}<span style="font-size:27px; line-height:1.45">{{ it.texto }}</span>{% else %}{{ pc(registrar=false) }}{% endif %}</div></div>
       {% endfor %}
     </div>
     {{ pc_registro('Personalización: una frase por punto (escudo, colores, nombre, número): técnica, formato del escudo, tipografías de número') }}
     <div style="margin-top:40px">{{ cta('Diseñemos tu uniforme', wa('Hola, quiero diseñar el uniforme de mi club — Catálogo ' ~ d.disc.disciplina)) }}</div>
   </div>
-  <div style="height:20px"></div>
+  <div style="height:16px"></div>
 {% endcall %}
 {%- endmacro %}
 
@@ -253,8 +235,8 @@
 {# ============================== ROYALTY (C6) ============================== #}
 {% macro royalty(p, d) -%}{% set R = d.comun.royalty %}
 {% call marco(p, 'Royalty') %}
-  <div class="zona" style="margin-top:44px"><div class="it" style="font-size:86px" data-fit="3">Tu club puede recibir un <span class="n">royalty</span> por las ventas</div></div>
-  <div class="flex" style="margin:44px 0 0 var(--m)">{{ foto(R.foto, alto='100%') }}</div>
+  <div class="zona" style="margin-top:44px"><div class="tit frase" data-fit="3">Tu club puede recibir un <span class="n">royalty</span> por las ventas</div></div>
+  <div class="flex" style="margin:44px var(--m) 0">{{ foto(R.foto, alto='100%') }}</div>
   <div class="zona" style="margin-top:-60px">
     <div class="caja">
       {% for q in R.preguntas %}<div class="fila-caja"><b>{{ q.pregunta }}</b>{% if q.respuesta %}<span>{{ q.respuesta }}</span>{% else %}{{ pc(registrar=false) }}{% endif %}</div>{% endfor %}
@@ -262,7 +244,7 @@
     {{ pc_registro('Royalty: cómo se calcula, cuándo aplica y cómo se paga') }}
     <div style="margin-top:36px">{{ cta('Quiero saber más', wa('Hola, quiero saber más del royalty para clubes — Catálogo ' ~ d.disc.disciplina)) }}</div>
   </div>
-  <div style="height:20px"></div>
+  <div style="height:16px"></div>
 {% endcall %}
 {%- endmacro %}
 
@@ -271,22 +253,22 @@
 {% call marco(p, 'Pedido mínimo') %}
   <div class="zona flex" style="display:flex; flex-direction:column; justify-content:center">
     <div class="cifra">{{ M.cantidad }}</div>
-    <div class="it n" style="font-size:120px; margin-top:30px" data-fit="2">{{ M.unidad }}</div>
+    <div class="tit n" style="font-size:130px; margin-top:20px" data-fit="2">{{ M.unidad }}</div>
     <div style="margin-top:40px">{% if M.aclaracion %}<p class="lead">{{ M.aclaracion }}</p>{% else %}{{ pc('Cómo se cuenta: ¿se suman tallas? ¿por diseño? ¿en packs?') }}{% endif %}</div>
   </div>
   <div class="zona">{{ cta('Cotizar', wa('Hola, vi el catálogo de ' ~ d.disc.disciplina ~ ' y quiero cotizar')) }}</div>
-  <div style="height:20px"></div>
+  <div style="height:16px"></div>
 {% endcall %}
 {%- endmacro %}
 
 {# ============================== CONTACTO (C8) ============================== #}
 {% macro contacto(p, d) -%}{% set C = d.comun.contacto %}
-{% call marco(p, 'Contacto') %}
+{% call marco(p, 'Cotiza') %}
   <div class="zona" style="margin-top:44px">
-    <div class="it" style="font-size:86px" data-fit="3">Cotiza la indumentaria de <span class="n">tu club</span></div>
+    <div class="tit frase" data-fit="3">Cotiza la indumentaria de <span class="n">tu club</span></div>
     <div style="margin-top:44px">{{ cta('Escríbenos por WhatsApp', wa('Hola, vi el catálogo de ' ~ d.disc.disciplina ~ ' y quiero cotizar'), 'naranjo') }}</div>
-    {% if not C.whatsapp %}<div style="margin-top:16px">{{ pc('Número de WhatsApp del agente') }}</div>{% endif %}
-    <div style="margin-top:36px; border-top:1.5px solid rgba(0,0,0,.14)">
+    {% if not C.whatsapp %}<div style="margin-top:14px">{{ pc('Número de WhatsApp del agente') }}</div>{% endif %}
+    <div style="margin-top:34px">
       {% for c in d.canales %}
       {% if c.url %}<a class="canal" href="{{ c.url }}">{% else %}<div class="canal">{% endif %}
         {{ icono(c.icono) }}<span class="lbl">{{ c.nombre }}</span><span class="val">{{ c.valor or pc(registrar=false) }}</span>
@@ -294,18 +276,18 @@
       {% endfor %}
     </div>
     {% if d.canales_pendientes %}{{ pc_registro('Contacto: ' ~ d.canales_pendientes|join(', ')) }}{% endif %}
-    <div style="display:flex; gap:40px; align-items:center; margin-top:50px">
+    <div style="display:flex; gap:40px; align-items:center; margin-top:46px">
       {{ qr() }}
-      <div style="flex:1; display:flex; flex-direction:column; gap:22px">
-        <div class="it" style="font-size:44px">¿Tu institución tiene más ramas?</div>
+      <div style="flex:1; display:flex; flex-direction:column; gap:20px">
+        <div class="tit" style="font-size:54px">¿Tu institución tiene más ramas?</div>
         {% if d.comun.links.catalogo_general %}{{ cta('Catálogo general', d.comun.links.catalogo_general, 'borde') }}
         {% else %}<div class="cta borde"><span class="t">Catálogo general</span><span class="f">{{ icono('arrow-right') }}</span></div>{{ pc('Link del catálogo general') }}{% endif %}
       </div>
     </div>
   </div>
   <div class="flex"></div>
-  <div class="zona" style="display:flex; justify-content:space-between; align-items:flex-end; padding-bottom:10px">
-    <div class="it" style="font-size:50px">{{ d.comun.marca.slogan }}</div>
+  <div class="zona" style="display:flex; justify-content:space-between; align-items:flex-end; padding-bottom:6px">
+    <div><div class="tit" style="font-size:64px">{{ d.comun.marca.slogan }}</div>{% if d.comun.marca.hashtag %}<div class="hashtag" style="margin-top:10px">{{ d.comun.marca.hashtag }}</div>{% endif %}</div>
     <div class="version">Versión {{ d.comun.version }}</div>
   </div>
 {% endcall %}
