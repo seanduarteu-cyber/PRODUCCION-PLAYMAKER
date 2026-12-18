@@ -7,7 +7,7 @@ Uso (desde cualquier carpeta):
 
 Toma el montaje final (img/con_logos/camiseta_hincha.jpg), recorta los detalles y el logo de la banda,
 escribe propuesta.html y la imprime a Propuesta_Comercial_Camiseta_22_2027.pdf.
-Precios: lista de precios Fútbol de Playmaker (camiseta sola, IVA incluido, desde 10 unidades).
+Precios: camiseta nivel Oro en dos versiones, dados por Playmaker para esta propuesta (IVA incluido, desde 10 unidades).
 """
 
 import subprocess
@@ -22,16 +22,18 @@ MONTAJE = DIR / "img" / "con_logos" / "camiseta_hincha.jpg"
 IMG = DIR / "img" / "propuesta"
 HTML = DIR / "propuesta.html"
 PDF = DIR / "Propuesta_Comercial_Camiseta_22_2027.pdf"
-FECHA = "Santiago, 17 de diciembre de 2026"
+FECHA = "Santiago, 18 de diciembre de 2026"
 
-# niveles de tela de la lista de precios Fútbol (camiseta sola, IVA incluido, por unidad)
-NIVELES = [
-    ("Bronce", "Tela tipo ciré", "Camiseta full sublimada en una sola tela.", 16900),
-    ("Plata", "Tela tipo ciré", "Espalda en tela microperforada para mejor respirabilidad.", 18900),
-    ("Oro", "Telas con trama, a elección", "Tela suave y confortable. Espalda en tela microperforada.", 20900),
-    ("Diamante", "Telas con trama, a elección",
-     "Tela suave y confortable. Espalda microperforada. Antibacteriana, protección UV 50+ y antimanchas de sudor.",
-     22900),
+# la propuesta es solo en nivel Oro: tela y dos versiones (IVA incluido, por unidad)
+TELA_ORO = ["Tela PRO con trama, suave y confortable",
+            "Espalda en tela microperforada para mejor respirabilidad",
+            "Tecnología Special Dry de secado rápido",
+            "Sublimación total del diseño"]
+VERSIONES = [  # (título, detalle, valor)
+    ("Camiseta Oro", "Sin escudo pro ni logo autentificador: el escudo de la banda va sublimado en la tela, junto con "
+     "el resto del diseño.", 21900),
+    ("Camiseta Oro con escudo pro y logo autentificador", "Suma el escudo pro de la banda y el logo autentificador, "
+     "la terminación de una camiseta oficial.", 24900),
 ]
 
 DETALLES = [  # (archivo, caja en el montaje, título, texto)
@@ -134,20 +136,23 @@ h2 { font-size: 7.4pt; font-weight: 600; letter-spacing: 2.4px; color: var(--neg
 .detalles b { display: block; font-size: 6.6pt; letter-spacing: 2px; color: var(--negro); font-weight: 600; margin-top: 8px; }
 .detalles p { font-size: 8.1pt; line-height: 1.5; color: var(--suave); margin-top: 3px; }
 /* valores */
-.niveles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
-.niveles > div { border: 0.6pt solid var(--linea); border-radius: 4px; padding: 0 0 12px; display: flex; flex-direction: column; overflow: hidden; }
-.niveles .tope { height: 5px; }
-.niveles small { font-size: 6pt; letter-spacing: 2px; color: var(--gris); font-weight: 600; margin: 12px 12px 0; }
-.niveles h3 { font-family: "Playfair"; font-weight: 700; font-size: 16pt; color: var(--negro); margin: 2px 12px 0; }
-.niveles .tela { font-size: 7.6pt; font-weight: 600; color: var(--negro); margin: 8px 12px 0; line-height: 1.35; }
-.niveles p { font-size: 7.2pt; line-height: 1.45; color: var(--suave); margin: 5px 12px 0; flex: 1; }
-.niveles .precio { margin: 12px 12px 0; padding-top: 10px; border-top: 0.6pt solid var(--linea); }
-.niveles .precio strong { font-family: "Playfair"; font-weight: 700; font-size: 17pt; color: var(--negro); }
-.niveles .precio span { display: block; font-size: 6.4pt; color: var(--gris); margin-top: 1px; }
-.bronce .tope { background: linear-gradient(90deg, #7A4A22, #C98A4B 50%, #8C5A2B); }
-.plata .tope { background: linear-gradient(90deg, #8E949A, #E3E6E9 50%, #A3A8AD); }
-.oro .tope { background: linear-gradient(90deg, #A8841C, #F0D677 50%, #B8922A); }
-.diamante .tope { background: linear-gradient(90deg, #5FA3C7, #E4F5FC 50%, #7DB9D8); }
+.tela-oro { margin-top: 14px; border: 0.6pt solid var(--linea); border-radius: 4px; overflow: hidden; padding-bottom: 10px; }
+.tope { height: 5px; background: linear-gradient(90deg, #A8841C, #F0D677 50%, #B8922A); }
+.tela-oro b { display: block; font-size: 6.6pt; letter-spacing: 2px; color: var(--negro); font-weight: 600; margin: 10px 14px 0; }
+.tela-oro ul { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; margin: 6px 14px 0; }
+.tela-oro li { font-size: 8pt; color: var(--suave); padding: 4px 0 4px 13px; position: relative; line-height: 1.4; }
+.tela-oro li::before { content: ""; position: absolute; left: 0; top: 9px; width: 6px; height: 6px; border-radius: 50%; background: #C9A43A; }
+.versiones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.versiones > div { border: 0.6pt solid var(--linea); border-radius: 4px; display: flex; flex-direction: column; overflow: hidden; padding-bottom: 14px; }
+.versiones .pro { background: var(--negro); border-color: var(--negro); color: #fff; }
+.versiones small { font-size: 6pt; letter-spacing: 2px; color: var(--gris); font-weight: 600; margin: 12px 14px 0; }
+.versiones h3 { font-family: "Playfair"; font-weight: 700; font-size: 14pt; color: var(--negro); margin: 3px 14px 0; line-height: 1.2; }
+.versiones p { font-size: 8pt; line-height: 1.5; color: var(--suave); margin: 7px 14px 0; flex: 1; }
+.versiones .precio { margin: 12px 14px 0; padding-top: 10px; border-top: 0.6pt solid var(--linea); }
+.versiones .precio strong { font-family: "Playfair"; font-weight: 700; font-size: 22pt; color: var(--negro); }
+.versiones .precio span { display: block; font-size: 6.6pt; color: var(--gris); margin-top: 1px; }
+.versiones .pro small { color: #D9B85A; } .versiones .pro h3, .versiones .pro .precio strong { color: #fff; }
+.versiones .pro p, .versiones .pro .precio span { color: #CFCFCF; } .versiones .pro .precio { border-top-color: rgba(255,255,255,.2); }
 .chip { display: inline-block; font-size: 6.2pt; letter-spacing: 1.4px; font-weight: 600; color: #fff; background: var(--negro); padding: 4px 8px; border-radius: 2px; margin-top: 12px; }
 table.tabla { width: 100%; border-collapse: collapse; margin-top: 10px; }
 table.tabla th { background: var(--negro); color: #fff; font-size: 6pt; letter-spacing: 1.1px; font-weight: 600; text-align: left; padding: 6px 8px; }
@@ -223,7 +228,7 @@ def pie(n, oscura=False):
 
 
 def paginas():
-    desde = pesos(min(p for *_x, p in NIVELES))
+    desde = pesos(min(v for *_x, v in VERSIONES))
     firma = f"""<div class="firma"><small>PRESENTADA POR</small><b>Sean Duarte</b>
       <span>Gerente General, Playmaker SpA</span><span>+56 9 3928 3323, sduarte@playmaker.cl, playmaker.cl</span>
       <span>{FECHA}</span></div>"""
@@ -250,7 +255,7 @@ def paginas():
   {cab("SECCIÓN 01")}
   <h1>Sobre esta propuesta</h1>
   <p class="intro">Camiseta 22 nos encargó la camiseta oficial de su hinchada. En este documento Playmaker presenta el diseño,
-  su ficha técnica, los niveles de tela con sus valores y dos formas de llevar la camiseta a los fans: la compra directa de
+  su ficha técnica, la camiseta nivel Oro en sus dos versiones con sus valores, y dos formas de llevar la camiseta a los fans: la compra directa de
   la banda o una preventa oficial en playmaker.cl.</p>
   <p class="intro">El diseño toma los colores de la banda y a su propia gente: las franjas del pecho y las mangas están
   ilustradas con la hinchada. Todo va sublimado, de modo que la gráfica es parte de la tela y no una aplicación encima.</p>
@@ -275,7 +280,7 @@ def paginas():
   <h2>CONTENIDO</h2>
   <div class="indice">
     <div><span>Ficha de la camiseta</span><b>03</b></div><div><span>Detalles del diseño</span><b>04</b></div>
-    <div><span>Niveles de tela, valores y condiciones</span><b>05</b></div>
+    <div><span>Camiseta nivel Oro: versiones, valores y condiciones</span><b>05</b></div>
     <div><span>Modalidades de venta: compra directa y preventa</span><b>06</b></div>
     <div><span>Próximos pasos</span><b>07</b></div>
   </div>
@@ -302,8 +307,8 @@ def paginas():
         izquierdo e isotipo Playmaker al pecho derecho.</p></div>
       <div><b>ESPALDA</b><p>Se define con la banda. Proponemos el número 22 con la tipografía del logo: al ser el mismo
         diseño para todas las camisetas, va incluido en la sublimación.</p></div>
-      <div><b>TELA</b><p>Poliéster sublimado con tecnología Special Dry de secado rápido, en el nivel de tela que elija
-        la banda (página 5).</p></div>
+      <div><b>TELA</b><p>Nivel Oro: tela PRO con trama, suave y confortable, con espalda microperforada y
+        tecnología Special Dry de secado rápido. Dos versiones (página 5).</p></div>
     </div>
   </div>
   {pie(3)}
@@ -318,26 +323,26 @@ def paginas():
   <div class="detalles">{det}</div>
   {pie(4)}
 </section>""")
-    # 5. valores y condiciones
-    clases = ["bronce", "plata", "oro", "diamante"]
-    niv = "".join(f"""<div class="{c}"><div class="tope"></div><small>NIVEL {i + 1}</small><h3>{n}</h3>
-      <div class="tela">{t}</div><p>{d}</p>
-      <div class="precio"><strong>{pesos(v)}</strong><span>por camiseta, IVA incluido</span></div></div>"""
-                  for i, ((n, t, d, v), c) in enumerate(zip(NIVELES, clases)))
+    # 5. camiseta nivel Oro: versiones y condiciones
+    tela = "".join(f"<li>{t}</li>" for t in TELA_ORO)
+    ver = "".join(f"""<div class="{'pro' if k else ''}"><div class="tope"></div><small>VERSIÓN {k + 1}</small><h3>{t}</h3>
+      <p>{d}</p><div class="precio"><strong>{pesos(v)}</strong><span>por camiseta, IVA incluido</span></div></div>"""
+                  for k, (t, d, v) in enumerate(VERSIONES))
     p.append(f"""<section class="page">
   {cab("SECCIÓN 02")}
-  <h1>Niveles de tela y valores</h1>
-  <p class="intro">El diseño es el mismo en los cuatro niveles: lo que cambia es la tela. Todos llevan tecnología Special Dry
-  de secado rápido.</p>
-  <div class="niveles">{niv}</div>
-  <span class="chip">SPECIAL DRY, SECADO RÁPIDO EN TODOS LOS NIVELES</span>
+  <h1>Camiseta nivel Oro</h1>
+  <p class="intro">La camiseta oficial de la hinchada se ofrece en nivel Oro, nuestra tela PRO con trama. El diseño y la tela
+  son los mismos en las dos versiones: la segunda suma el escudo pro y el logo autentificador.</p>
+  <div class="tela-oro"><div class="tope"></div><b>TELA NIVEL ORO</b><ul>{tela}</ul></div>
+  <div class="versiones">{ver}</div>
   <p class="leyenda">Valores por unidad, en pesos chilenos, IVA incluido. Pedido mínimo de 10 unidades.</p>
   <h2>REFERENCIA POR CANTIDAD</h2>
-  <table class="tabla">
-    <tr><th>CAMISETAS</th>{"".join(f'<th class="n">{n.upper()}</th>' for n, *_r in NIVELES)}</tr>
-    {"".join(f'<tr><td class="b">{q} unidades</td>' + "".join(f'<td class="n">{pesos(q * v)}</td>' for *_r, v in NIVELES) + '</tr>' for q in (10, 50, 100, 300))}
+  <table class="tabla" style="table-layout: fixed">
+    <colgroup><col style="width: 30%"><col style="width: 35%"><col style="width: 35%"></colgroup>
+    <tr><th>CAMISETAS</th><th class="n">VERSIÓN 1, CAMISETA ORO</th><th class="n">VERSIÓN 2, CON ESCUDO PRO Y LOGO</th></tr>
+    {"".join(f'<tr><td class="b">{q} unidades</td>' + "".join(f'<td class="n">{pesos(q * v)}</td>' for *_r, v in VERSIONES) + '</tr>' for q in (10, 50, 100, 300))}
   </table>
-  <p class="leyenda">Total del pedido con IVA incluido, al valor por unidad de cada nivel.</p>
+  <p class="leyenda">Total del pedido con IVA incluido, al valor por unidad de cada versión.</p>
   <h2>CONDICIONES</h2>
   <table class="tabla">
     <tr><th>CONCEPTO</th><th>CONDICIÓN</th></tr>
@@ -357,7 +362,7 @@ def paginas():
   tiempo, abrir una preventa para que los fans compren directo.</p>
   <div class="modalidades">
     <div class="a"><small>MODALIDAD A</small><h3>Compra directa de la banda</h3>
-      <p>La banda compra las camisetas al valor de su nivel de tela y las vende en sus conciertos, redes y puntos de venta.</p>
+      <p>La banda compra las camisetas al valor de la versión elegida y las vende en sus conciertos, redes y puntos de venta.</p>
       <ul><li>Desde 10 unidades por pedido.</li><li>La banda define cantidades, tallas y precio de venta.</li>
         <li>Producción en 10 a 15 días hábiles.</li><li>Ideal para tener stock en conciertos y giras.</li></ul></div>
     <div class="b"><small>MODALIDAD B</small><h3>Preventa oficial en playmaker.cl</h3>
@@ -383,7 +388,7 @@ def paginas():
   <h1>De la propuesta a la hinchada</h1>
   <div class="pasos-cierre">
     <div><em>01</em><div><b>Aprobación del diseño</b><p>La banda revisa el montaje y define la espalda y los ajustes de colores y aplicaciones.</p></div></div>
-    <div><em>02</em><div><b>Nivel de tela y modalidad</b><p>Se elige la tela (Bronce, Plata, Oro o Diamante) y la venta: compra directa, preventa o ambas.</p></div></div>
+    <div><em>02</em><div><b>Versión y modalidad</b><p>Se elige la versión de la camiseta Oro (con o sin escudo pro y logo autentificador) y la venta: compra directa, preventa o ambas.</p></div></div>
     <div><em>03</em><div><b>Orden de compra o apertura de la preventa</b><p>Con la curva de tallas del primer pedido, o con la fecha de apertura y cierre de la preventa.</p></div></div>
     <div><em>04</em><div><b>Producción y entrega</b><p>Fabricación en planta propia en Santiago, en 10 a 15 días hábiles.</p></div></div>
   </div>
