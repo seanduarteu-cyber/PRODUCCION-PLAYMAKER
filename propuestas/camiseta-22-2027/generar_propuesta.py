@@ -279,7 +279,7 @@ def paginas():
   <h2>CONTENIDO</h2>
   <div class="indice">
     <div><span>Ficha de la camiseta</span><b>03</b></div><div><span>Detalles del diseño</span><b>04</b></div>
-    <div><span>Camiseta nivel Oro: versiones, valores y condiciones</span><b>05</b></div>
+    <div><span>Camiseta nivel Oro: versiones y valores</span><b>05</b></div>
     <div><span>Modalidades de venta: compra directa y preventa</span><b>06</b></div>
     <div><span>Próximos pasos</span><b>07</b></div>
   </div>
@@ -335,22 +335,6 @@ def paginas():
   <div class="tela-oro"><div class="tope"></div><b>TELA NIVEL ORO</b><ul>{tela}</ul></div>
   <div class="versiones">{ver}</div>
   <p class="leyenda">Valores por unidad, en pesos chilenos, IVA incluido. Pedido mínimo de 10 unidades.</p>
-  <h2>REFERENCIA POR CANTIDAD</h2>
-  <table class="tabla" style="table-layout: fixed">
-    <colgroup><col style="width: 30%"><col style="width: 35%"><col style="width: 35%"></colgroup>
-    <tr><th>CAMISETAS</th><th class="n">VERSIÓN 1, CAMISETA ORO</th><th class="n">VERSIÓN 2, CON ESCUDO PRO Y LOGO</th></tr>
-    {"".join(f'<tr><td class="b">{q} unidades</td>' + "".join(f'<td class="n">{pesos(q * v)}</td>' for *_r, v in VERSIONES) + '</tr>' for q in (10, 50, 100, 300))}
-  </table>
-  <p class="leyenda">Total del pedido con IVA incluido, al valor por unidad de cada versión.</p>
-  <h2>CONDICIONES</h2>
-  <table class="tabla">
-    <tr><th>CONCEPTO</th><th>CONDICIÓN</th></tr>
-    <tr><td class="b">Pedido mínimo</td><td>10 unidades por pedido, con la curva de tallas que la banda necesite.</td></tr>
-    <tr><td class="b">Diseño</td><td>Incluido. Se ajustan colores, espalda y aplicaciones hasta la aprobación de la banda.</td></tr>
-    <tr><td class="b">Pago</td><td>Cada pedido tiene su orden de compra y su pago, antes de iniciar la producción.</td></tr>
-    <tr><td class="b">Plazo de producción</td><td>10 a 15 días hábiles desde la orden de compra y el pago, con el diseño aprobado.</td></tr>
-    <tr><td class="b">Validez</td><td>30 días desde la fecha de esta propuesta.</td></tr>
-  </table>
   {pie(5)}
 </section>""")
     # 6. modalidades de venta
