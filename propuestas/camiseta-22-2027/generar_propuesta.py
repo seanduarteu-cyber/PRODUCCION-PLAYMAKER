@@ -51,12 +51,10 @@ DETALLES = [  # (archivo, caja en el montaje, título, texto)
 pesos = lambda n: "$" + f"{n:,}".replace(",", ".")
 
 
-def preparar_imagenes():
-    IMG.mkdir(parents=True, exist_ok=True)
-    img = Image.open(MONTAJE).convert("RGB")
-    a = np.asarray(img)
-    # camiseta sin fondo (para la portada negra): blanco de estudio conectado con el borde de la imagen
-    # (incluye la sombra gris suave bajo el ruedo: clara y sin color)
+def sin_fondo(img):
+    """Camiseta sin fondo (para fondos negros): blanco de estudio conectado con el borde de la imagen
+    (incluye la sombra gris suave bajo el ruedo: clara y sin color). Devuelve RGBA recortada a la camiseta."""
+    a = np.asarray(img.convert("RGB"))
     ai = a.astype(int)
     claro = ((ai.min(axis=2) > 180) & (ai.max(axis=2) - ai.min(axis=2) < 24)).astype(np.uint8)
     _, et = cv2.connectedComponents(claro, connectivity=4)
@@ -65,7 +63,14 @@ def preparar_imagenes():
     alfa = cv2.GaussianBlur((~fondo).astype(np.float32), (0, 0), 0.8)
     rgba = np.dstack([a, (np.clip(alfa, 0, 1) * 255).astype(np.uint8)])
     ys, xs = np.nonzero(~fondo)
-    Image.fromarray(rgba, "RGBA").crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)).save(IMG / "camiseta_sin_fondo.png")
+    return Image.fromarray(rgba, "RGBA").crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
+
+
+def preparar_imagenes():
+    IMG.mkdir(parents=True, exist_ok=True)
+    img = Image.open(MONTAJE).convert("RGB")
+    a = np.asarray(img)
+    sin_fondo(img).save(IMG / "camiseta_sin_fondo.png")
     img.save(IMG / "camiseta.jpg", quality=92)
     for archivo, caja, _t, _x in DETALLES:
         img.crop(caja).save(IMG / archivo, quality=92)
