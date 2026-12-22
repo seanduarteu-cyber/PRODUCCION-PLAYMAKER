@@ -1,6 +1,6 @@
 """Pieza de lanzamiento de la camiseta oficial de la hinchada de Camiseta 22, frente y espalda, para redes y WhatsApp.
 
-Uso (desde cualquier carpeta, después de generar el montaje del frente con reemplazar_logos.py):
+Uso (desde cualquier carpeta):
     python3 propuestas/camiseta-22-2027/generar_redes.py
 
 Formatos (JPG, en redes/):
@@ -21,7 +21,7 @@ DIR = Path(__file__).parent
 sys.path.insert(0, str(DIR))
 from generar_propuesta import sin_fondo  # noqa: E402
 
-FRENTE = DIR / "img" / "con_logos" / "camiseta_hincha.jpg"  # montaje con los logos Playmaker
+FRENTE = DIR / "img" / "camiseta_frente_lanzamiento.png"  # render final del frente, ya con los logos Playmaker
 ESPALDA = DIR / "img" / "camiseta_espalda.png"
 IMG = DIR / "img" / "redes"
 SALIDA = DIR / "redes"
