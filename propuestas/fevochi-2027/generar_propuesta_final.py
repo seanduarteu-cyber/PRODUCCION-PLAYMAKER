@@ -6,6 +6,7 @@ Uso:
 
 Parte de la planilla de valorización corregida (privado/Valorizacion_Ropa_Selecciones_FEVOCHI_2027.xlsm, que no va al
 repositorio; si no está, usa la del repositorio) y aplica lo acordado para la propuesta final:
+  - Canje único para las dos temporadas del convenio.
   - Selecciones adultas: canje del 100% de 11 prendas por deportista (3 camisetas o tops, 2 shorts, calzas o bikinis,
     2 poleras de presentación, 3 poleras de entrenamiento y 1 buzo).
   - Directorio (5) y equipo administrativo (8): canje de 2 poleras de presentación y 1 polerón institucional.
@@ -94,7 +95,7 @@ def tabla_detalle(bloques, persona, rotulos=True):
     filas = []
     for cat, _personas, canje, items in bloques:
         if rotulos:
-            filas.append(f'<tr class="sec"><td colspan="7">{(cat + (" (canje)" if canje else "")).upper()}</td></tr>')
+            filas.append(f'<tr class="sec"><td colspan="7">{(cat + (" (canje único)" if canje else "")).upper()}</td></tr>')
         for i in items:
             filas.append(
                 f'<tr><td>{i["prenda"]}</td><td>{i["colores"]}</td><td class="n">{num(i["por"])}</td>'
@@ -136,7 +137,9 @@ def main():
     s_ad, s_dir, s_men, s_ct = sumas(adultos), sumas(directorio), sumas(menores), sumas(cuerpos)
     todo = sumas(adultos + directorio + menores + cuerpos)
     canje, compra = todo["canje"], todo["compra"]
-    beneficio = canje + todo["ahorro"]
+    ahorro_conv, compra_conv = 2 * todo["ahorro"], 2 * compra
+    beneficio = canje + ahorro_conv  # canje único para el convenio más el descuento de dos temporadas de compras
+    u_canje, u_compra = s_ad["unidades"] + s_dir["unidades"], s_men["unidades"] + s_ct["unidades"]
     neto = round(compra / 1.19)
     paginas = []
 
@@ -148,7 +151,7 @@ def main():
   <h1>Selecciones Nacionales<br>de Vóleibol</h1>
   <p class="sub">Respuesta a la contrapropuesta de la Federación de Vóleibol de Chile del 23 de diciembre de 2026 y a su carta complementaria</p>
   <div class="regla"></div>
-  <div class="ligas"><div><b>{num(todo["unidades"])}</b><span>prendas por temporada</span></div><div><b>{num(s_ad["unidades"] + s_dir["unidades"])}</b><span>prendas en canje</span></div><div><b>{pesos(beneficio)}</b><span>beneficio por temporada</span></div></div>
+  <div class="ligas"><div><b>{num(u_canje)}</b><span>prendas en canje único</span></div><div><b>{num(u_compra)}</b><span>prendas de compra por temporada</span></div><div><b>{pesos(beneficio)}</b><span>beneficio del convenio</span></div></div>
   <div class="firma"><small>PRESENTADA POR</small><b>Sean Duarte</b><span>Gerente General, Playmaker SpA</span><span>sduarte@playmaker.cl, +56 9 3928 3323</span><span>{FECHA}</span></div>
   {pie(1)}
 </section>""")
@@ -157,10 +160,10 @@ def main():
     resp = [
         ("Selecciones adultas", "Canje del 100%: 3 camisetas, 2 shorts o calzas, 2 poleras de presentación, 3 poleras "
          "de entrenamiento y 1 buzo por deportista.",
-         f"<b>Aceptado.</b> Canje del 100% de esas 11 prendas para las 4 selecciones adultas: {num(s_ad['personas'])} "
-         f"deportistas y {num(s_ad['unidades'])} prendas."),
+         f"<b>Aceptado,</b> en un canje único para las dos temporadas: esas 11 prendas para las 4 selecciones adultas, "
+         f"{num(s_ad['personas'])} deportistas y {num(s_ad['unidades'])} prendas."),
         ("Directorio y equipo administrativo", "2 poleras de presentación y 1 polerón institucional por persona, para "
-         f"{num(s_dir['personas'])} personas.", f"<b>Aceptado,</b> en canje: {num(s_dir['unidades'])} prendas."),
+         f"{num(s_dir['personas'])} personas.", f"<b>Aceptado,</b> dentro del canje único: {num(s_dir['unidades'])} prendas."),
         ("Selecciones menores y juveniles", "Compra directa a valores preferenciales (carta complementaria).",
          "<b>Precio federación:</b> 15% de descuento sobre el precio general, y 20% en poleras de entrenamiento."),
         ("Cuerpos técnicos", "Canje del 100%: 3 poleras de entrenamiento, 3 de presentación, 3 shorts y 1 buzo por "
@@ -173,18 +176,18 @@ def main():
          "<b>Precio federación:</b> 15% de descuento, y 20% en poleras de entrenamiento."),
         ("Actividades de la federación", "Participación en eventos solidarios, ayuda a deportistas y otras actividades.",
          f"<b>Hasta {pesos(TOPE_ACTIVIDADES)} al año</b> en prendas, valorizadas a precio general."),
-        ("Vigencia", "Dos años, de enero de 2027 al 1 de enero de 2029.", "<b>Aceptado:</b> temporadas 2027 y 2028."),
+        ("Vigencia", "Dos años, de enero de 2027 al 1 de enero de 2029.", "<b>Aceptado:</b> temporadas 2027 y 2028, con un canje único para todo el convenio."),
     ]
     filas = "".join(f'<tr><td>{a}</td><td>{b}</td><td class="ok">{c}</td></tr>' for a, b, c in resp)
     paginas.append(f"""<section class="page">
   {cab("RESPUESTA A LA CONTRAPROPUESTA")}
   <h1>Propuesta final</h1>
-  <p class="intro">Agradecemos la contrapropuesta del 23 de diciembre y la carta en que la federación confirma la compra directa de la indumentaria de sus selecciones menores y juveniles. Recogemos sus solicitudes en esta propuesta final: aceptamos el canje de las selecciones adultas en los términos pedidos y sumamos al directorio y al equipo administrativo. Los valores son por temporada.</p>
+  <p class="intro">Agradecemos la contrapropuesta del 23 de diciembre y la carta en que la federación confirma la compra directa de la indumentaria de sus selecciones menores y juveniles. Recogemos sus solicitudes en esta propuesta final: aceptamos el canje de las selecciones adultas en los términos pedidos y sumamos al directorio y al equipo administrativo. El canje es único para las dos temporadas del convenio; las compras se indican por temporada.</p>
   <div class="cifras">
-    <div><small>VALOR DEL CANJE</small><b>{pesos(canje)}</b><span>selecciones adultas, directorio y administración, a precio general</span></div>
-    <div><small>SERIES MENORES</small><b>{pesos(s_men["compra"])}</b><span>compra a precio federación, IVA incluido</span></div>
-    <div><small>CUERPOS TÉCNICOS</small><b>{pesos(s_ct["compra"])}</b><span>compra con {pct(DESC_CT)} de descuento, IVA incluido</span></div>
-    <div><small>BENEFICIO TOTAL</small><b>{pesos(beneficio)}</b><span>canje más descuento sobre las compras</span></div>
+    <div><small>VALOR DEL CANJE</small><b>{pesos(canje)}</b><span>único para el convenio 2027-2028, a precio general</span></div>
+    <div><small>SERIES MENORES</small><b>{pesos(s_men["compra"])}</b><span>compra por temporada a precio federación</span></div>
+    <div><small>CUERPOS TÉCNICOS</small><b>{pesos(s_ct["compra"])}</b><span>compra por temporada con {pct(DESC_CT)} de descuento</span></div>
+    <div><small>BENEFICIO TOTAL</small><b>{pesos(beneficio)}</b><span>en el convenio: canje más descuento de dos temporadas de compras</span></div>
   </div>
   <h2>PUNTO POR PUNTO</h2>
   <table class="tabla resp"><tr><th>TEMA</th><th>SOLICITUD DE LA FEDERACIÓN</th><th>PROPUESTA FINAL DE PLAYMAKER</th></tr>{filas}</table>
@@ -200,27 +203,28 @@ def main():
     nom = {"SELECCIÓN MASCULINA PISO": "Masculina de piso", "SELECCIÓN FEMENINA PISO": "Femenina de piso",
            "SELECCIÓN MASCULINA VÓLEIBOL PLAYA": "Masculina de playa", "SELECCIÓN FEMENINA VÓLEIBOL PLAYA": "Femenina de playa"}
     sec = lambda t: f'<tr class="sec"><td colspan="5">{t}</td></tr>'
-    filas = [sec("CANJE")]
+    filas = [sec("CANJE ÚNICO PARA EL CONVENIO 2027-2028")]
     filas += [fila(f"Selección {nom[t].lower()}, adultos", sumas([b for b in bs if b[2]])) for t, bs in selecciones]
     filas += [fila(f"{n}", sumas([b])) for n, b in zip([d[0] for d in DIRECTORIO], directorio)]
     filas.append(fila("Total canje", sumas(adultos + directorio), True))
-    filas.append(sec("COMPRA A PRECIO FEDERACIÓN: SERIES MENORES Y JUVENILES"))
+    filas.append(sec("COMPRA POR TEMPORADA A PRECIO FEDERACIÓN: SERIES MENORES Y JUVENILES"))
     def cats(bs):
         nombres = [b[0] if b[0].startswith("U") else b[0].lower() for b in bs if not b[2]]
         return ", ".join(nombres[:-1]) + " y " + nombres[-1] if len(nombres) > 1 else nombres[0]
     filas += [fila(f"Selección {nom[t].lower()}, {cats(bs)}", sumas([b for b in bs if not b[2]])) for t, bs in selecciones]
     filas.append(fila("Total series menores y juveniles", s_men, True))
-    filas.append(sec(f"COMPRA CON {pct(DESC_CT)} DE DESCUENTO: CUERPOS TÉCNICOS"))
+    filas.append(sec(f"COMPRA POR TEMPORADA CON {pct(DESC_CT)} DE DESCUENTO: CUERPOS TÉCNICOS"))
     filas += [fila(f"Cuerpo técnico {b[0].lower()}", sumas([b])) for b in cuerpos]
     filas.append(fila("Total cuerpos técnicos", s_ct, True))
-    filas.append(f'<tr class="total"><td>TOTAL POR TEMPORADA</td><td class="n">{num(todo["personas"])}</td>'
-                 f'<td class="n">{num(todo["unidades"])}</td><td class="n">{pesos(canje)}</td><td class="n">{pesos(compra)}</td></tr>')
+    filas.append(fila("Total compras por temporada", sumas(menores + cuerpos), True))
+    filas.append(f'<tr class="total"><td>TOTAL DEL CONVENIO 2027-2028</td><td class="n"></td>'
+                 f'<td class="n">{num(u_canje + 2 * u_compra)}</td><td class="n">{pesos(canje)}</td><td class="n">{pesos(compra_conv)}</td></tr>')
     paginas.append(f"""<section class="page">
   {cab("VALORIZACIÓN DEL CONVENIO")}
-  <h1>Valorización por temporada</h1>
-  <p class="intro">Las selecciones adultas, el directorio y el equipo administrativo reciben su indumentaria en canje, valorizada a precio general. Las series menores y juveniles compran a precio federación, y los cuerpos técnicos con {pct(DESC_CT)} de descuento sobre el precio general. Las cantidades corresponden a la proyección de la federación.</p>
+  <h1>Valorización del convenio</h1>
+  <p class="intro">Las selecciones adultas, el directorio y el equipo administrativo reciben su indumentaria en canje, valorizada a precio general. Las series menores y juveniles compran a precio federación, y los cuerpos técnicos con {pct(DESC_CT)} de descuento sobre el precio general. El canje es único para las dos temporadas; las compras se repiten en cada temporada. Las cantidades corresponden a la proyección de la federación.</p>
   <table class="tabla val res"><tr><th>GRUPO</th><th class="n">PERSONAS</th><th class="n">PRENDAS</th><th class="n">VALOR CANJE</th><th class="n">VALOR COMPRA</th></tr>{"".join(filas)}</table>
-  <p class="leyenda">Valores en pesos chilenos con IVA incluido. Las compras suman {pesos(neto)} neto más {pesos(compra - neto)} de IVA. Beneficio total para la federación por temporada: {pesos(beneficio)}, que suma el valor del canje ({pesos(canje)}) y el descuento sobre las compras ({pesos(todo["ahorro"])}).</p>
+  <p class="leyenda">Valores en pesos chilenos con IVA incluido. Las compras de cada temporada suman {pesos(neto)} neto más {pesos(compra - neto)} de IVA. El total del convenio considera el canje único y dos temporadas de compras. Beneficio total para la federación en el convenio: {pesos(beneficio)}, que suma el canje ({pesos(canje)}) y el descuento sobre las compras de las dos temporadas ({pesos(ahorro_conv)}).</p>
   {pie(3)}
 </section>""")
 
@@ -228,12 +232,8 @@ def main():
     uso = {}
     for b in adultos + directorio + menores + cuerpos:
         for i in b[3]:
-            u = uso.setdefault(i["prenda"], {"unidades": 0, "canje": 0, "compra": 0, "general": i["general"]})
-            u["unidades"] += i["unidades"]
-            if i["canje"]:
-                u["canje"] += i["unidades"] * i["general"]
-            else:
-                u["compra"] += i["unidades"] * i["precio"]
+            u = uso.setdefault(i["prenda"], {"canje": 0, "compra": 0})
+            u["canje" if i["canje"] else "compra"] += i["unidades"]
     filas = []
     for p in precios + [{"prenda": POLERON[0], "publico": POLERON[1], "descuento": None, "federacion": None}]:
         u = uso.get(p["prenda"])
@@ -243,17 +243,16 @@ def main():
         en_ct = any(i["prenda"] == p["prenda"] for b in cuerpos for i in b[3])
         fed = f'{pesos(p["federacion"])} <span class="suave">({pct(p["descuento"])})</span>' if p["federacion"] else "Solo canje"
         filas.append(f'<tr><td>{p["prenda"]}</td><td class="n">{pesos(p["publico"])}</td><td class="n b">{fed}</td>'
-                     f'<td class="n">{pesos(ct_precio) if en_ct else ""}</td><td class="n">{num(u["unidades"])}</td>'
-                     f'<td class="canje">{pesos(u["canje"]) if u["canje"] else ""}</td><td class="n b">{pesos(u["compra"]) if u["compra"] else ""}</td></tr>')
-    filas.append(f'<tr class="total"><td colspan="4">TOTAL</td><td class="n">{num(todo["unidades"])}</td>'
-                 f'<td class="n">{pesos(canje)}</td><td class="n">{pesos(compra)}</td></tr>')
+                     f'<td class="n">{pesos(ct_precio) if en_ct else ""}</td>'
+                     f'<td class="canje">{num(u["canje"]) if u["canje"] else ""}</td><td class="n b">{num(u["compra"]) if u["compra"] else ""}</td></tr>')
+    filas.append(f'<tr class="total"><td colspan="4">TOTAL</td><td class="n">{num(u_canje)}</td><td class="n">{num(u_compra)}</td></tr>')
     paginas.append(f"""<section class="page">
   {cab("PRECIOS POR PRENDA")}
   <h1>Precios por prenda</h1>
   <p class="intro">El precio general valoriza el canje. El precio federación es el que pagan las series menores y juveniles y los árbitros federados. Los cuerpos técnicos compran con {pct(DESC_CT)} de descuento sobre el precio general.</p>
-  <table class="tabla val precios"><tr><th>PRENDA</th><th class="n">PRECIO GENERAL</th><th class="n">PRECIO FEDERACIÓN</th><th class="n">CUERPOS TÉCNICOS</th><th class="n">UNIDADES</th><th class="n">VALOR CANJE</th><th class="n">VALOR COMPRA</th></tr>{"".join(filas)}</table>
+  <table class="tabla val precios"><tr><th>PRENDA</th><th class="n">PRECIO GENERAL</th><th class="n">PRECIO FEDERACIÓN</th><th class="n">CUERPOS TÉCNICOS</th><th class="n">UNIDADES EN CANJE ÚNICO</th><th class="n">UNIDADES DE COMPRA POR TEMPORADA</th></tr>{"".join(filas)}</table>
   <p class="leyenda">Precios unitarios en pesos chilenos con IVA incluido. Mismo precio para todas las tallas.</p>
-  <div class="nota-caja"><b>CONDICIONES DE LA PROPUESTA</b>El convenio es por dos temporadas, 2027 y 2028, y los valores indicados corresponden a cada temporada. Las cantidades, colores y diseños se confirman con la federación antes de producir, y el valor final se ajusta a las cantidades confirmadas. En las prendas de canje que pasan de 3 a 2 unidades, los colores se definen con la federación.</div>
+  <div class="nota-caja"><b>CONDICIONES DE LA PROPUESTA</b>El convenio es por dos temporadas, 2027 y 2028. El canje es único para todo el convenio, y las compras de las series menores y juveniles y de los cuerpos técnicos se indican por temporada. Las cantidades, colores y diseños se confirman con la federación antes de producir, y el valor final se ajusta a las cantidades confirmadas. En las prendas de canje que pasan de 3 a 2 unidades, los colores se definen con la federación.</div>
   {pie(4)}
 </section>""")
 
@@ -265,19 +264,19 @@ def main():
   {cab("DETALLE POR SELECCIÓN")}
   <h1>Selección {nom[titulo].lower().replace("de playa", "de vóleibol playa")}</h1>
   {tabla_detalle(bloques, persona)}
-  <p class="leyenda">En las categorías en canje el precio unitario es el precio general; en las demás, el precio federación. Valores con IVA incluido.</p>
+  <p class="leyenda">Canje único para el convenio, valorizado a precio general. Las demás categorías compran por temporada a precio federación. Valores con IVA incluido.</p>
   {pie(n)}
 </section>""")
         n += 1
     cuerpo = "".join(f'<h2>CUERPO TÉCNICO {b[0].upper()} ({num(b[1])} PERSONAS)</h2>' + tabla_detalle([b], "persona", False)
                      for b in cuerpos)
-    dire = "".join(f'<h2>{b[0].upper()} ({num(b[1])} PERSONAS), EN CANJE</h2>' + tabla_detalle([b], "persona", False)
+    dire = "".join(f'<h2>{b[0].upper()} ({num(b[1])} PERSONAS), EN CANJE ÚNICO</h2>' + tabla_detalle([b], "persona", False)
                    for b in directorio)
     paginas.append(f"""<section class="page detalle">
   {cab("DETALLE POR GRUPO")}
   <h1>Cuerpos técnicos, directorio y administración</h1>
   {cuerpo}{dire}
-  <p class="leyenda">Cuerpos técnicos: precio con {pct(DESC_CT)} de descuento sobre el precio general. Directorio y equipo administrativo: canje valorizado a precio general. Valores con IVA incluido.</p>
+  <p class="leyenda">Cuerpos técnicos: compra por temporada con {pct(DESC_CT)} de descuento sobre el precio general. Directorio y equipo administrativo: canje único para el convenio, valorizado a precio general. Valores con IVA incluido.</p>
   {pie(n)}
 </section>""")
     n += 1
@@ -298,9 +297,12 @@ def main():
   <h2>ACTIVIDADES DE LA FEDERACIÓN</h2>
   {li([f"Hasta {pesos(TOPE_ACTIVIDADES)} al año en prendas, valorizadas a precio general, para eventos solidarios, apoyo a deportistas y otras actividades de la federación.",
        "Cada actividad se acuerda por escrito con anticipación."])}
+  <h2>CANJE ÚNICO</h2>
+  {li([f"Un solo canje para todo el convenio, temporadas 2027 y 2028: {num(u_canje)} prendas para las selecciones adultas, el directorio y el equipo administrativo, valorizadas en {pesos(canje)} a precio general.",
+       "Las entregas se coordinan con la federación según su calendario de competencias."])}
   <h2>SELECCIONES MENORES Y JUVENILES</h2>
   {li(["Compra directa a Playmaker, a precio federación, de la indumentaria indicada en esta propuesta para cada temporada.",
-       "Si las cantidades compradas en una temporada son menores a las indicadas, el canje de esa temporada se ajusta en la misma proporción."])}
+       "El canje considera las compras de las series menores y juveniles indicadas para las dos temporadas. Si las compras son menores, las entregas de canje pendientes se ajustan en la misma proporción."])}
   <h2>CONTRAPARTIDAS DE LA FEDERACIÓN</h2>
   {li(["Playmaker como proveedor oficial y exclusivo de indumentaria de las selecciones nacionales de piso y playa durante el convenio.",
        "Logo de Playmaker en los uniformes de juego, entrenamiento y presentación de las selecciones.",
@@ -316,7 +318,7 @@ def main():
   <div class="kicker">PRÓXIMOS PASOS</div>
   <h1>De la propuesta a la cancha</h1>
   <div class="pasos-cierre">
-    <div><em>01</em><div><b>Aceptación de la propuesta</b><p>La federación confirma esta propuesta final y las cantidades de cada temporada.</p></div></div>
+    <div><em>01</em><div><b>Aceptación de la propuesta</b><p>La federación confirma esta propuesta final, las cantidades del canje y las compras de cada temporada.</p></div></div>
     <div><em>02</em><div><b>Firma del convenio</b><p>Las condiciones de esta propuesta se formalizan en un convenio firmado por ambas partes.</p></div></div>
     <div><em>03</em><div><b>Diseños y tallas</b><p>Playmaker presenta los diseños y colores para su aprobación, y la federación entrega la curva de tallas por categoría.</p></div></div>
     <div><em>04</em><div><b>Producción y entrega</b><p>Confección en planta propia en Santiago y entrega por selección, según el calendario de competencias.</p></div></div>
@@ -340,7 +342,7 @@ def main():
     print(f"OK  {PDF.name}  ({n} páginas)")
     for k, s in (("adultos", s_ad), ("directorio", s_dir), ("menores", s_men), ("cuerpos", s_ct), ("total", todo)):
         print(f"  {k:10} personas {s['personas']:4} prendas {s['unidades']:5} canje {s['canje']:>11,} compra {s['compra']:>11,} ahorro {s['ahorro']:>11,}")
-    print(f"  beneficio {beneficio:,}  neto compras {neto:,}")
+    print(f"  beneficio convenio {beneficio:,}  neto compras por temporada {neto:,}  compras convenio {compra_conv:,}")
 
 
 if __name__ == "__main__":
