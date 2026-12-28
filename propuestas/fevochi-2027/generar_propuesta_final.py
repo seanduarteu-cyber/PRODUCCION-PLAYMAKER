@@ -167,8 +167,8 @@ def main():
          "persona.", f"<b>Compra con {pct(DESC_CT)} de descuento</b> sobre el precio general, un descuento mayor que el "
          "precio federación."),
         ("Comisión sobre ventas", "8% sobre las ventas en asociaciones, clubes afiliados y tiendas en eventos de la "
-         "federación.", f"<b>{pct(COMISION)} sobre la venta neta</b> de las ventas que gestione la federación "
-         f"(página {6 + len(selecciones)})."),
+         "federación.", f"<b>{pct(COMISION)} sobre la venta neta</b> de las ventas nuevas que gestione la federación "
+         f"desde la firma del convenio. No incluye las compras de las series menores y juveniles (página {6 + len(selecciones)})."),
         ("Árbitros federados", "50% de descuento en su indumentaria oficial.",
          "<b>Precio federación:</b> 15% de descuento, y 20% en poleras de entrenamiento."),
         ("Actividades de la federación", "Participación en eventos solidarios, ayuda a deportistas y otras actividades.",
@@ -288,9 +288,9 @@ def main():
   {cab("CONDICIONES COMERCIALES")}
   <h1>Condiciones del convenio</h1>
   <h2>COMISIÓN POR VENTAS GESTIONADAS POR LA FEDERACIÓN</h2>
-  {li([f"<b>{pct(COMISION)} sobre la venta neta</b>, sin IVA, de las ventas facturadas y pagadas que gestione la federación.",
+  {li([f"<b>{pct(COMISION)} sobre la venta neta</b>, sin IVA, solo de las ventas nuevas que gestione la federación desde la firma del convenio, una vez facturadas y pagadas.",
        "Cuentan como gestionadas: las ventas a asociaciones y clubes afiliados que la federación presente formalmente a Playmaker, por carta o correo, y que queden en un registro de referidos firmado por ambas partes; las ventas en stands de eventos oficiales de la federación cuando el espacio se entregue sin costo; y las ventas online hechas con un código o enlace propio de la federación.",
-       "No cuentan: los clientes que ya eran de Playmaker antes del convenio, los clubes y asociaciones que lleguen por gestión propia de Playmaker, las compras de la propia federación (series menores, cuerpos técnicos y árbitros) ni las prendas de canje.",
+       "No cuentan: las compras de las selecciones menores y juveniles; las demás compras de la propia federación (cuerpos técnicos y árbitros); las prendas de canje; los clientes que ya eran de Playmaker antes del convenio; ni los clubes y asociaciones que lleguen por gestión propia de Playmaker.",
        "Liquidación trimestral, con un informe de ventas por referido. La federación puede cobrarla en dinero, contra factura, o en indumentaria valorizada a precio general."])}
   <h2>ÁRBITROS FEDERADOS</h2>
   {li(["Precio federación en su indumentaria oficial: 15% de descuento sobre el precio general, y 20% en poleras de entrenamiento.",
