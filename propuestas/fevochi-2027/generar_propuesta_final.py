@@ -15,13 +15,17 @@ repositorio; si no está, usa la del repositorio) y aplica lo acordado para la p
     entrenamiento y los 3 shorts se compran en cada temporada a precio federación.
   - Comisión de 5% sobre ventas gestionadas por la federación, árbitros a precio federación y hasta $1.000.000 al año
     en prendas para actividades de la federación.
-Crea propuesta_final_fevochi.html y final/Playmaker_FEVOCHI_Propuesta_Final_2027-2028.pdf. Solo precios: sin costos.
+Crea propuesta_final_fevochi.html y, en final/, Playmaker_FEVOCHI_Propuesta_Final_2027-2028.pdf y .xlsx (con fórmulas;
+se recalcula con LibreOffice para guardar los valores). Solo precios: sin costos.
 """
 
+import math
+import re
 import subprocess
 from pathlib import Path
 
 import openpyxl
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 
 import generar_pdf as g
 
@@ -31,6 +35,7 @@ if not PLANILLA.exists():
     PLANILLA = DIR / "Valorizacion_Ropa_Selecciones_FEVOCHI_2027.xlsm"
 HTML = DIR / "propuesta_final_fevochi.html"
 PDF = DIR / "final" / "Playmaker_FEVOCHI_Propuesta_Final_2027-2028.pdf"
+XLSX = DIR / "final" / "Playmaker_FEVOCHI_Propuesta_Final_2027-2028.xlsx"
 FECHA = "Santiago, 28 de diciembre de 2026"
 
 POLERON = ("Polerón institucional", 25900)  # precio general con IVA del polerón canguro Playmaker
@@ -132,6 +137,220 @@ table.det th { letter-spacing: 0.6px; }
 table.precios { table-layout: fixed; } table.precios th:first-child { width: 25%; }
 table.tabla.precios th, table.tabla.precios th.n { white-space: normal; line-height: 1.3; vertical-align: bottom; letter-spacing: 0.8px; }
 """
+
+
+NAVY, ORO, MARFIL, LINEA, AZUL = "141E3C", "B1A542", "F7F3E7", "DCD8CB", "0000FF"
+CJ, CP = "Canje único", "Compra por temporada"
+F_PESOS, F_NUM, F_PCT = '"$"#,##0;-"$"#,##0;"-"', '#,##0;-#,##0;"-"', "0%"
+RECALC = Path("/root/.claude/skills/synced/bc307280-4611-44d6-aa94-f2bad7ad32ae_766667a6-21fa-41c9-a3ab-adb5c42c724e/xlsx/scripts/recalc.py")
+
+
+def excel(precios, selecciones, cuerpos, directorio, nom, resp, condiciones):
+    """Versión en Excel de la propuesta final: mismos datos, con fórmulas."""
+    sin_html = lambda t: re.sub(r"<[^>]+>", "", t)
+    fuente = lambda **k: Font(name="Arial", size=k.pop("size", 10), **k)
+    borde = Border(bottom=Side(style="thin", color=LINEA))
+    wb = openpyxl.Workbook()
+    res, det, pre, cond = wb.active, wb.create_sheet("Detalle"), wb.create_sheet("Precios"), wb.create_sheet("Condiciones")
+    res.title = "Resumen"
+
+    def titulo(ws, texto, sub):
+        ws["A1"], ws["A2"], ws["A3"] = texto, sub, "Valores en pesos chilenos con IVA incluido. El canje es único para las dos temporadas del convenio; las compras se repiten en cada temporada."
+        ws["A1"].font = fuente(size=14, bold=True, color=NAVY)
+        ws["A2"].font, ws["A3"].font = fuente(color=ORO, bold=True), fuente(size=9, italic=True, color="6E7280")
+
+    def cabecera(ws, fila, textos):
+        for c, t in enumerate(textos, 1):
+            x = ws.cell(fila, c, t)
+            x.font, x.fill = fuente(size=9, bold=True, color="FFFFFF"), PatternFill("solid", fgColor=NAVY)
+            x.alignment = Alignment(wrap_text=True, vertical="center", horizontal="left" if c == 1 else "center")
+        ws.row_dimensions[fila].height = 30
+
+    def celda(ws, fila, col, valor, fmt=None, entrada=False, negrita=False):
+        x = ws.cell(fila, col, valor)
+        x.font, x.border = fuente(bold=negrita, color=AZUL if entrada else None), borde
+        if fmt:
+            x.number_format = fmt
+        return x
+
+    def resaltar(ws, fila, ncol, relleno=MARFIL, color=None):
+        for c in range(1, ncol + 1):
+            x = ws.cell(fila, c)
+            x.fill, x.font = PatternFill("solid", fgColor=relleno), fuente(bold=True, color=color)
+
+    # Precios
+    usadas = {i["prenda"] for bs in [b for _t, x in selecciones for b in x] + cuerpos + directorio for i in bs[3]}
+    lista = [p for p in precios if p["prenda"] in usadas] + [{"prenda": POLERON[0], "publico": POLERON[1], "descuento": None}]
+    titulo(pre, "Precios por prenda", "Precio general y precio federación")
+    cabecera(pre, 5, ["Prenda", "Precio general", "Descuento federación", "Precio federación", "Unidades en canje único",
+                      "Unidades de compra por temporada"])
+    p0, p1 = 6, 5 + len(lista)
+    n_det = sum(len(b[3]) for _t, x in selecciones for b in x) + sum(len(b[3]) for b in cuerpos + directorio)
+    d0, d1 = 6, 5 + n_det
+    for k, p in enumerate(lista):
+        r = p0 + k
+        celda(pre, r, 1, p["prenda"])
+        celda(pre, r, 2, p["publico"], F_PESOS, entrada=True)
+        celda(pre, r, 3, p["descuento"], F_PCT, entrada=True)
+        celda(pre, r, 4, f'=IF(C{r}="","Solo canje",ROUND(B{r}*(1-C{r}),0))', F_PESOS, negrita=True)
+        pre.cell(r, 4).alignment = Alignment(horizontal="right")
+        for col, cj in ((5, CJ), (6, CP)):
+            celda(pre, r, col, f'=SUMIFS(Detalle!$H${d0}:$H${d1},Detalle!$C${d0}:$C${d1},$A{r},Detalle!$E${d0}:$E${d1},"{cj}")', F_NUM)
+    t = p1 + 1
+    celda(pre, t, 1, "Total")
+    for col in (5, 6):
+        celda(pre, t, col, f"=SUM({chr(64 + col)}{p0}:{chr(64 + col)}{p1})", F_NUM)
+    resaltar(pre, t, 6, NAVY, "FFFFFF")
+    pre.cell(t + 2, 1, "Mismo precio para todas las tallas. El polerón institucional solo se entrega en canje (directorio y equipo administrativo).").font = fuente(size=9, italic=True, color="6E7280")
+    for col, w in zip("ABCDEF", (36, 15, 14, 15, 15, 17)):
+        pre.column_dimensions[col].width = w
+    pre.freeze_panes = "B6"
+
+    # Detalle
+    titulo(det, "Detalle por grupo y prenda", "Selecciones, cuerpos técnicos, directorio y administración")
+    cabecera(det, 5, ["Grupo", "Categoría", "Prenda", "Colores", "Condición", "Personas", "Por persona", "Unidades",
+                      "Precio general", "Precio federación", "Precio unitario", "Valor canje",
+                      "Valor compra por temporada", "Descuento por temporada"])
+    bloques = []  # (grupo, categoría, primera fila, condiciones presentes)
+    for t_sel, bs in selecciones:
+        for cat, per, _cj, items in bs:
+            c = cat if cat.startswith("U") else {"ADULTO": "Adultos"}.get(cat, cat.capitalize())
+            bloques.append((f"Selección {nom[t_sel].lower()}", c, per, items))
+    bloques += [(f"Cuerpo técnico {b[0].lower()}", "Cuerpo técnico", b[1], b[3]) for b in cuerpos]
+    bloques += [(b[0], "Directorio y administración", b[1], b[3]) for b in directorio]
+    r, primeras = d0, []
+    rp = f"Precios!$A${p0}:$A${p1}"
+    for grupo, cat, per, items in bloques:
+        primeras.append((grupo, cat, r, {CJ if i["canje"] else CP for i in items}))
+        for i in items:
+            celda(det, r, 1, grupo); celda(det, r, 2, cat); celda(det, r, 3, i["prenda"]); celda(det, r, 4, i["colores"])
+            celda(det, r, 5, CJ if i["canje"] else CP)
+            celda(det, r, 6, per, F_NUM, entrada=True); celda(det, r, 7, i["por"], F_NUM, entrada=True)
+            celda(det, r, 8, f"=F{r}*G{r}", F_NUM)
+            celda(det, r, 9, f"=INDEX(Precios!$B${p0}:$B${p1},MATCH(C{r},{rp},0))", F_PESOS)
+            celda(det, r, 10, f"=INDEX(Precios!$D${p0}:$D${p1},MATCH(C{r},{rp},0))", F_PESOS)
+            det.cell(r, 10).alignment = Alignment(horizontal="right")
+            celda(det, r, 11, f'=IF(E{r}="{CJ}",I{r},J{r})', F_PESOS)
+            celda(det, r, 12, f'=IF(E{r}="{CJ}",H{r}*K{r},0)', F_PESOS)
+            celda(det, r, 13, f'=IF(E{r}="{CJ}",0,H{r}*K{r})', F_PESOS, negrita=True)
+            celda(det, r, 14, f'=IF(E{r}="{CJ}",0,H{r}*(I{r}-J{r}))', F_PESOS)
+            r += 1
+    assert r - 1 == d1
+    t_det = d1 + 1
+    celda(det, t_det, 1, "Total")
+    for col, fmt in ((8, F_NUM), (12, F_PESOS), (13, F_PESOS), (14, F_PESOS)):
+        L = chr(64 + col)
+        celda(det, t_det, col, f"=SUM({L}{d0}:{L}{d1})", fmt)
+    resaltar(det, t_det, 14, NAVY, "FFFFFF")
+    det.cell(t_det + 2, 1, "Celdas en azul: datos de entrada (personas y prendas por persona; los precios están en la hoja Precios). El resto se calcula con fórmulas.").font = fuente(size=9, italic=True, color="6E7280")
+    for col, w in zip("ABCDEFGHIJKLMN", (30, 16, 32, 18, 19, 9, 9, 10, 12, 12, 12, 13, 14, 13)):
+        det.column_dimensions[col].width = w
+    det.freeze_panes = "D6"
+    det.auto_filter.ref = f"A5:N{d1}"
+
+    # Resumen
+    titulo(res, "Propuesta final FEVOCHI 2027-2028", f"Selecciones Nacionales de Vóleibol. Playmaker SpA, {FECHA}")
+    rd = lambda col: f"Detalle!${col}${d0}:${col}${d1}"
+    cifras = [
+        ("Valor del canje único (precio general)", f"=Detalle!L{t_det}", F_PESOS),
+        ("Prendas en canje único", f'=SUMIFS({rd("H")},{rd("E")},"{CJ}")', F_NUM),
+        ("Compras por temporada (precio federación)", f"=Detalle!M{t_det}", F_PESOS),
+        ("Prendas de compra por temporada", f'=SUMIFS({rd("H")},{rd("E")},"{CP}")', F_NUM),
+        ("Compras por temporada, neto sin IVA", "=ROUND(B9/1.19,0)", F_PESOS),
+        ("IVA de las compras por temporada", "=B9-B11", F_PESOS),
+        ("Temporadas del convenio", 2, F_NUM),
+        ("Compras en el convenio", "=B9*B13", F_PESOS),
+        ("Descuento sobre las compras en el convenio", f"=Detalle!N{t_det}*B13", F_PESOS),
+        ("Beneficio para la federación en el convenio", "=B7+B15", F_PESOS),
+    ]
+    res.cell(6, 1, "CIFRAS DEL CONVENIO").font = fuente(size=9, bold=True, color=ORO)
+    for k, (et, v, fmt) in enumerate(cifras):
+        celda(res, 7 + k, 1, et)
+        celda(res, 7 + k, 2, v, fmt, entrada=isinstance(v, int), negrita=(k in (0, 9)))
+    resaltar(res, 16, 2)
+    res["B16"].number_format = F_PESOS
+    h = 18
+    cabecera(res, h, ["Grupo", "Detalle", "Condición", "Personas", "Prendas", "Valor canje", "Valor compra por temporada"])
+    secciones = [
+        ("CANJE ÚNICO PARA EL CONVENIO 2027-2028", CJ),
+        ("COMPRA POR TEMPORADA A PRECIO FEDERACIÓN", CP),
+    ]
+    detalle_txt = {CJ: {"Cuerpo técnico": "Poleras de presentación", "Directorio y administración": "2 poleras de presentación y 1 polerón"},
+                   CP: {"Cuerpo técnico": "Buzo, entrenamiento y shorts"}}
+    r, subtotales = h + 1, {}
+    for nombre, cj in secciones:
+        res.cell(r, 1, nombre).font = fuente(size=9, bold=True, color=ORO)
+        r += 1
+        ini = r
+        grupos = []
+        for grupo, cat, fila, conds in primeras:
+            if cj in conds:
+                if grupos and grupos[-1][0] == grupo:
+                    grupos[-1][2].append((cat, fila))
+                else:
+                    grupos.append((grupo, cat, [(cat, fila)]))
+        for grupo, cat, filas in grupos:
+            cats = [c for c, _f in filas]
+            txt = detalle_txt[cj].get(cat) or (", ".join(cats[:-1]) + " y " + cats[-1] if len(cats) > 1 else cats[0])
+            txt = txt if txt.startswith("U") else txt[0] + txt[1:].lower()
+            celda(res, r, 1, grupo); celda(res, r, 2, txt); celda(res, r, 3, cj)
+            celda(res, r, 4, "=" + "+".join(f"Detalle!F{f}" for _c, f in filas), F_NUM)
+            for col, src in ((5, "H"), (6, "L"), (7, "M")):
+                celda(res, r, col, f'=SUMIFS({rd(src)},{rd("A")},$A{r},{rd("E")},$C{r})', F_NUM if col == 5 else F_PESOS)
+            r += 1
+        celda(res, r, 1, "Total canje único" if cj == CJ else "Total compras por temporada")
+        for col in (4, 5, 6, 7):
+            L = chr(64 + col)
+            celda(res, r, col, f"=SUM({L}{ini}:{L}{r - 1})", F_NUM if col < 6 else F_PESOS)
+        resaltar(res, r, 7)
+        subtotales[cj] = r
+        r += 2
+    sc, sp = subtotales[CJ], subtotales[CP]
+    celda(res, r, 1, "Total del convenio 2027-2028 (canje único y dos temporadas de compras)")
+    celda(res, r, 5, f"=E{sc}+E{sp}*B13", F_NUM); celda(res, r, 6, f"=F{sc}", F_PESOS); celda(res, r, 7, f"=G{sp}*B13", F_PESOS)
+    resaltar(res, r, 7, NAVY, "FFFFFF")
+    res.cell(r + 2, 1, "Las cantidades corresponden a la proyección de la federación y se confirman antes de producir. Celda en azul: dato de entrada.").font = fuente(size=9, italic=True, color="6E7280")
+    for col, w in zip("ABCDEFG", (46, 38, 20, 10, 10, 15, 17)):
+        res.column_dimensions[col].width = w
+
+    # Condiciones
+    titulo(cond, "Respuesta a la contrapropuesta y condiciones", "Contrapropuesta de la federación del 23 de diciembre de 2026 y carta complementaria")
+    cabecera(cond, 5, ["Tema", "Solicitud de la federación", "Propuesta final de Playmaker"])
+    anchos = (30, 55, 65)
+    alto = lambda txt, w: 13 * max(1, math.ceil(len(txt) / (w * 1.05)))
+    r = 6
+    for a, b, c in resp:
+        a, b, c = sin_html(a), sin_html(b), sin_html(c)
+        for col, v in enumerate((a, b, c), 1):
+            x = celda(cond, r, col, v, negrita=(col == 1))
+            x.alignment = Alignment(wrap_text=True, vertical="top")
+        cond.row_dimensions[r].height = max(alto(b, anchos[1]), alto(c, anchos[2])) + 4
+        r += 1
+    r += 1
+    cond.cell(r, 1, "CONDICIONES DEL CONVENIO").font = fuente(size=11, bold=True, color=NAVY)
+    r += 1
+    for tit, xs in condiciones:
+        cond.cell(r, 1, tit.capitalize()).font = fuente(bold=True, color=ORO)
+        for x in xs:
+            cond.merge_cells(start_row=r, start_column=2, end_row=r, end_column=3)
+            celda(cond, r, 2, sin_html(x)).alignment = Alignment(wrap_text=True, vertical="top")
+            cond.cell(r, 1).alignment = Alignment(vertical="top", wrap_text=True)
+            cond.row_dimensions[r].height = alto(sin_html(x), anchos[1] + anchos[2]) + 4
+            r += 1
+        r += 1
+    for col, w in zip("ABC", anchos):
+        cond.column_dimensions[col].width = w
+
+    for ws in wb.worksheets:
+        ws.sheet_view.showGridLines = False
+        ws.page_setup.orientation = "landscape"
+        ws.page_setup.fitToWidth, ws.page_setup.fitToHeight = 1, 0
+        ws.sheet_properties.pageSetUpPr.fitToPage = True
+    wb.properties.title, wb.properties.creator = "Propuesta final FEVOCHI 2027-2028", "Playmaker SpA"
+    wb.save(XLSX)
+    if RECALC.exists():
+        out = subprocess.run(["python3", str(RECALC), str(XLSX), "90"], capture_output=True, text=True)
+        print("  recálculo:", out.stdout.strip().replace("\n", " ")[:300])
 
 
 def main():
@@ -290,33 +509,37 @@ def main():
     n += 1
 
     # condiciones comerciales
+    condiciones = [
+        ("COMISIÓN POR VENTAS GESTIONADAS POR LA FEDERACIÓN", [
+            f"<b>{pct(COMISION)} sobre la venta neta</b>, sin IVA, solo de las ventas nuevas que gestione la federación desde la firma del convenio, una vez facturadas y pagadas.",
+            "Cuentan como gestionadas: las ventas a asociaciones y clubes afiliados que la federación presente formalmente a Playmaker, por carta o correo, y que queden en un registro de referidos firmado por ambas partes; las ventas en stands de eventos oficiales de la federación cuando el espacio se entregue sin costo; y las ventas online hechas con un código o enlace propio de la federación.",
+            "No cuentan: las compras de las selecciones menores y juveniles, de los cuerpos técnicos y de los árbitros federados; las prendas de canje; los clientes que ya eran de Playmaker antes del convenio; ni los clubes y asociaciones que lleguen por gestión propia de Playmaker.",
+            "Liquidación trimestral, con un informe de ventas por referido. La federación puede cobrarla en dinero, contra factura, o en indumentaria valorizada a precio general."]),
+        ("ÁRBITROS FEDERADOS", [
+            "Precio federación en su indumentaria oficial: 15% de descuento sobre el precio general, y 20% en poleras de entrenamiento.",
+            "Compra directa a Playmaker o a través de la federación, con acreditación de árbitro vigente."]),
+        ("ACTIVIDADES DE LA FEDERACIÓN", [
+            f"Hasta {pesos(TOPE_ACTIVIDADES)} al año en prendas, valorizadas a precio general, para eventos solidarios, apoyo a deportistas y otras actividades de la federación.",
+            "Cada actividad se acuerda por escrito con anticipación."]),
+        ("CANJE ÚNICO", [
+            f"Un solo canje para todo el convenio, temporadas 2027 y 2028: {num(u_canje)} prendas para las selecciones adultas, el directorio, el equipo administrativo y las poleras de presentación de los cuerpos técnicos, valorizadas en {pesos(canje)} a precio general.",
+            "Las entregas se coordinan con la federación según su calendario de competencias."]),
+        ("COMPRAS A PRECIO FEDERACIÓN", [
+            "Compra directa a Playmaker, a precio federación, de la indumentaria indicada en esta propuesta para cada temporada: la de las series menores y juveniles, y el buzo, las poleras de entrenamiento y los shorts de los cuerpos técnicos.",
+            "El canje considera las compras de las series menores y juveniles indicadas para las dos temporadas. Si las compras son menores, las entregas de canje pendientes se ajustan en la misma proporción."]),
+        ("CONTRAPARTIDAS DE LA FEDERACIÓN", [
+            "Playmaker como proveedor oficial y exclusivo de indumentaria de las selecciones nacionales de piso y playa durante el convenio.",
+            "Logo de Playmaker en los uniformes de juego, entrenamiento y presentación de las selecciones.",
+            "Presencia de marca en las competencias que organice la federación, con espacio para stand sin costo.",
+            "Activaciones y publicaciones en las redes sociales de la federación, y uso de la imagen de las selecciones en la comunicación de Playmaker.",
+            "Presentación formal de Playmaker a las asociaciones y clubes afiliados."]),
+    ]
     li = lambda xs: "<ul class=\"puntos\">" + "".join(f"<li>{x}</li>" for x in xs) + "</ul>"
+    cuerpo_cond = "".join(f"<h2>{t}</h2>{li(xs)}" for t, xs in condiciones)
     paginas.append(f"""<section class="page cond">
   {cab("CONDICIONES COMERCIALES")}
   <h1>Condiciones del convenio</h1>
-  <h2>COMISIÓN POR VENTAS GESTIONADAS POR LA FEDERACIÓN</h2>
-  {li([f"<b>{pct(COMISION)} sobre la venta neta</b>, sin IVA, solo de las ventas nuevas que gestione la federación desde la firma del convenio, una vez facturadas y pagadas.",
-       "Cuentan como gestionadas: las ventas a asociaciones y clubes afiliados que la federación presente formalmente a Playmaker, por carta o correo, y que queden en un registro de referidos firmado por ambas partes; las ventas en stands de eventos oficiales de la federación cuando el espacio se entregue sin costo; y las ventas online hechas con un código o enlace propio de la federación.",
-       "No cuentan: las compras de las selecciones menores y juveniles, de los cuerpos técnicos y de los árbitros federados; las prendas de canje; los clientes que ya eran de Playmaker antes del convenio; ni los clubes y asociaciones que lleguen por gestión propia de Playmaker.",
-       "Liquidación trimestral, con un informe de ventas por referido. La federación puede cobrarla en dinero, contra factura, o en indumentaria valorizada a precio general."])}
-  <h2>ÁRBITROS FEDERADOS</h2>
-  {li(["Precio federación en su indumentaria oficial: 15% de descuento sobre el precio general, y 20% en poleras de entrenamiento.",
-       "Compra directa a Playmaker o a través de la federación, con acreditación de árbitro vigente."])}
-  <h2>ACTIVIDADES DE LA FEDERACIÓN</h2>
-  {li([f"Hasta {pesos(TOPE_ACTIVIDADES)} al año en prendas, valorizadas a precio general, para eventos solidarios, apoyo a deportistas y otras actividades de la federación.",
-       "Cada actividad se acuerda por escrito con anticipación."])}
-  <h2>CANJE ÚNICO</h2>
-  {li([f"Un solo canje para todo el convenio, temporadas 2027 y 2028: {num(u_canje)} prendas para las selecciones adultas, el directorio, el equipo administrativo y las poleras de presentación de los cuerpos técnicos, valorizadas en {pesos(canje)} a precio general.",
-       "Las entregas se coordinan con la federación según su calendario de competencias."])}
-  <h2>COMPRAS A PRECIO FEDERACIÓN</h2>
-  {li(["Compra directa a Playmaker, a precio federación, de la indumentaria indicada en esta propuesta para cada temporada: la de las series menores y juveniles, y el buzo, las poleras de entrenamiento y los shorts de los cuerpos técnicos.",
-       "El canje considera las compras de las series menores y juveniles indicadas para las dos temporadas. Si las compras son menores, las entregas de canje pendientes se ajustan en la misma proporción."])}
-  <h2>CONTRAPARTIDAS DE LA FEDERACIÓN</h2>
-  {li(["Playmaker como proveedor oficial y exclusivo de indumentaria de las selecciones nacionales de piso y playa durante el convenio.",
-       "Logo de Playmaker en los uniformes de juego, entrenamiento y presentación de las selecciones.",
-       "Presencia de marca en las competencias que organice la federación, con espacio para stand sin costo.",
-       "Activaciones y publicaciones en las redes sociales de la federación, y uso de la imagen de las selecciones en la comunicación de Playmaker.",
-       "Presentación formal de Playmaker a las asociaciones y clubes afiliados."])}
+  {cuerpo_cond}
   {pie(n)}
 </section>""")
     n += 1
@@ -348,6 +571,8 @@ def main():
     PDF.parent.mkdir(exist_ok=True)
     subprocess.run(["bash", str(DIR.parent / "html_a_pdf.sh"), str(HTML), str(PDF)], check=True, stdout=subprocess.DEVNULL)
     print(f"OK  {PDF.name}  ({n} páginas)")
+    excel(precios, selecciones, cuerpos, directorio, nom, resp, condiciones)
+    print(f"OK  {XLSX.name}")
     for k, s in (("adultos", s_ad), ("directorio", s_dir), ("menores", s_men), ("ct canje", s_ctc), ("ct compra", s_ctv), ("total", todo)):
         print(f"  {k:10} personas {s['personas']:4} prendas {s['unidades']:5} canje {s['canje']:>11,} compra {s['compra']:>11,} ahorro {s['ahorro']:>11,}")
     print(f"  beneficio convenio {beneficio:,}  neto compras por temporada {neto:,}  compras convenio {compra_conv:,}")
