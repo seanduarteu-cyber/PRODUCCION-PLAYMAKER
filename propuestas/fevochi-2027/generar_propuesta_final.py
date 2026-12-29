@@ -36,7 +36,7 @@ if not PLANILLA.exists():
 HTML = DIR / "propuesta_final_fevochi.html"
 PDF = DIR / "final" / "Playmaker_FEVOCHI_Propuesta_Final_2027-2028.pdf"
 XLSX = DIR / "final" / "Playmaker_FEVOCHI_Propuesta_Final_2027-2028.xlsx"
-FECHA = "Santiago, 28 de diciembre de 2026"
+FECHA = "Santiago, 29 de diciembre de 2026"
 
 POLERON = ("Polerón institucional", 25900)  # precio general con IVA del polerón canguro Playmaker
 ADULTOS_POR = {"Short de juego piso": 2, "Calza de juego piso": 2, "Short de juego playa": 2,
