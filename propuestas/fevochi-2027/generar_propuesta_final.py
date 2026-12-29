@@ -13,7 +13,7 @@ repositorio; si no está, usa la del repositorio) y aplica lo acordado para la p
   - Series menores y juveniles: compra a precio federación (15%, y 20% en poleras de entrenamiento).
   - Cuerpos técnicos (20 de piso y 8 de playa): canje de las 3 poleras de presentación; el buzo, las 3 poleras de
     entrenamiento y los 3 shorts se compran en cada temporada a precio federación.
-  - Comisión de 5% sobre ventas gestionadas por la federación, árbitros a precio federación y hasta $1.000.000 al año
+  - 5% para la federación de las ventas nuevas que impulse, árbitros con 25% de descuento y hasta $1.000.000 al año
     en prendas para actividades de la federación.
 Crea propuesta_final_fevochi.html y, en final/, Playmaker_FEVOCHI_Propuesta_Final_2027-2028.pdf y .xlsx (con fórmulas;
 se recalcula con LibreOffice para guardar los valores). Solo precios: sin costos.
@@ -43,6 +43,7 @@ ADULTOS_POR = {"Short de juego piso": 2, "Calza de juego piso": 2, "Short de jue
                "Bikini de juego playa": 2, "Polera de presentación": 2}
 DIRECTORIO = [("Directorio", 5), ("Equipo administrativo", 8)]
 COMISION, TOPE_ACTIVIDADES = 0.05, 1000000
+DESC_ARB = 0.25  # descuento de los árbitros federados sobre el precio general
 CT_CANJE = "Polera de presentación"  # única prenda de los cuerpos técnicos que va en canje; el resto, a precio federación
 
 pesos, num, pct, pie, cab = g.pesos, g.num, g.pct, g.pie, g.cab
@@ -183,7 +184,7 @@ def excel(precios, selecciones, cuerpos, directorio, nom, resp, condiciones):
     lista = [p for p in precios if p["prenda"] in usadas] + [{"prenda": POLERON[0], "publico": POLERON[1], "descuento": None}]
     titulo(pre, "Precios por prenda", "Precio general y precio federación")
     cabecera(pre, 5, ["Prenda", "Precio general", "Descuento federación", "Precio federación", "Unidades en canje único",
-                      "Unidades de compra por temporada"])
+                      "Unidades de compra por temporada", "Precio árbitros federados"])
     p0, p1 = 6, 5 + len(lista)
     n_det = sum(len(b[3]) for _t, x in selecciones for b in x) + sum(len(b[3]) for b in cuerpos + directorio)
     d0, d1 = 6, 5 + n_det
@@ -200,9 +201,15 @@ def excel(precios, selecciones, cuerpos, directorio, nom, resp, condiciones):
     celda(pre, t, 1, "Total")
     for col in (5, 6):
         celda(pre, t, col, f"=SUM({chr(64 + col)}{p0}:{chr(64 + col)}{p1})", F_NUM)
-    resaltar(pre, t, 6, NAVY, "FFFFFF")
+    resaltar(pre, t, 7, NAVY, "FFFFFF")
     pre.cell(t + 2, 1, "Mismo precio para todas las tallas. El polerón institucional solo se entrega en canje (directorio y equipo administrativo).").font = fuente(size=9, italic=True, color="6E7280")
-    for col, w in zip("ABCDEF", (36, 15, 14, 15, 15, 17)):
+    arb = p1 + 4
+    celda(pre, arb, 1, "Descuento de los árbitros federados sobre el precio general")
+    celda(pre, arb, 3, DESC_ARB, F_PCT, entrada=True)
+    for k in range(len(lista)):
+        r = p0 + k
+        celda(pre, r, 7, f'=IF(C{r}="","",ROUND(B{r}*(1-$C${arb}),0))', F_PESOS)
+    for col, w in zip("ABCDEFG", (36, 15, 14, 15, 15, 17, 15)):
         pre.column_dimensions[col].width = w
     pre.freeze_panes = "B6"
 
@@ -399,10 +406,11 @@ def main():
          f"({num(s_ctc['unidades'])} prendas). El buzo, las poleras de entrenamiento y los shorts se compran en cada "
          "temporada a <b>precio federación</b>."),
         ("Comisión sobre ventas", "8% sobre las ventas en asociaciones, clubes afiliados y tiendas en eventos de la "
-         "federación.", f"<b>{pct(COMISION)} sobre la venta neta</b> de las ventas nuevas que gestione la federación "
-         f"desde la firma del convenio. No incluye las compras de las series menores y juveniles (página {6 + len(selecciones)})."),
+         "federación.", f"<b>{pct(COMISION)} de la venta neta</b> de cada venta nueva que nazca de la gestión de la "
+         "federación: asociaciones y clubes que nos presente, stands en sus eventos y ventas online con su código "
+         f"(página {6 + len(selecciones)})."),
         ("Árbitros federados", "50% de descuento en su indumentaria oficial.",
-         "<b>Precio federación:</b> 15% de descuento, y 20% en poleras de entrenamiento."),
+         f"<b>{pct(DESC_ARB)} de descuento</b> sobre el precio general en toda su indumentaria."),
         ("Actividades de la federación", "Participación en eventos solidarios, ayuda a deportistas y otras actividades.",
          f"<b>Hasta {pesos(TOPE_ACTIVIDADES)} al año</b> en prendas, valorizadas a precio general."),
         ("Vigencia", "Dos años, de enero de 2027 al 1 de enero de 2029.", "<b>Aceptado:</b> temporadas 2027 y 2028, con un canje único para todo el convenio."),
@@ -470,14 +478,15 @@ def main():
         if not u:
             continue
         fed = f'{pesos(p["federacion"])} <span class="suave">({pct(p["descuento"])})</span>' if p["federacion"] else "Solo canje"
-        filas.append(f'<tr><td>{p["prenda"]}</td><td class="n">{pesos(p["publico"])}</td><td class="n b">{fed}</td>'
+        arb = pesos(round(p["publico"] * (1 - DESC_ARB))) if p["federacion"] else ""
+        filas.append(f'<tr><td>{p["prenda"]}</td><td class="n">{pesos(p["publico"])}</td><td class="n b">{fed}</td><td class="n">{arb}</td>'
                      f'<td class="canje">{num(u["canje"]) if u["canje"] else ""}</td><td class="n b">{num(u["compra"]) if u["compra"] else ""}</td></tr>')
-    filas.append(f'<tr class="total"><td colspan="3">TOTAL</td><td class="n">{num(u_canje)}</td><td class="n">{num(u_compra)}</td></tr>')
+    filas.append(f'<tr class="total"><td colspan="4">TOTAL</td><td class="n">{num(u_canje)}</td><td class="n">{num(u_compra)}</td></tr>')
     paginas.append(f"""<section class="page">
   {cab("PRECIOS POR PRENDA")}
   <h1>Precios por prenda</h1>
-  <p class="intro">El precio general valoriza el canje. El precio federación es el que pagan las series menores y juveniles, los cuerpos técnicos y los árbitros federados.</p>
-  <table class="tabla val precios"><tr><th>PRENDA</th><th class="n">PRECIO GENERAL</th><th class="n">PRECIO FEDERACIÓN</th><th class="n">UNIDADES EN CANJE ÚNICO</th><th class="n">UNIDADES DE COMPRA POR TEMPORADA</th></tr>{"".join(filas)}</table>
+  <p class="intro">El precio general valoriza el canje. El precio federación es el que pagan las series menores y juveniles y los cuerpos técnicos. Los árbitros federados compran con {pct(DESC_ARB)} de descuento sobre el precio general.</p>
+  <table class="tabla val precios"><tr><th>PRENDA</th><th class="n">PRECIO GENERAL</th><th class="n">PRECIO FEDERACIÓN</th><th class="n">PRECIO ÁRBITROS</th><th class="n">UNIDADES EN CANJE ÚNICO</th><th class="n">UNIDADES DE COMPRA POR TEMPORADA</th></tr>{"".join(filas)}</table>
   <p class="leyenda">Precios unitarios en pesos chilenos con IVA incluido. Mismo precio para todas las tallas.</p>
   <div class="nota-caja"><b>CONDICIONES DE LA PROPUESTA</b>El convenio es por dos temporadas, 2027 y 2028. El canje es único para todo el convenio, y las compras de las series menores y juveniles y de los cuerpos técnicos se indican por temporada. Las cantidades, colores y diseños se confirman con la federación antes de producir, y el valor final se ajusta a las cantidades confirmadas. En las prendas de canje que pasan de 3 a 2 unidades, los colores se definen con la federación.</div>
   {pie(4)}
@@ -510,14 +519,15 @@ def main():
 
     # condiciones comerciales
     condiciones = [
-        ("COMISIÓN POR VENTAS GESTIONADAS POR LA FEDERACIÓN", [
-            f"<b>{pct(COMISION)} sobre la venta neta</b>, sin IVA, solo de las ventas nuevas que gestione la federación desde la firma del convenio, una vez facturadas y pagadas.",
-            "Cuentan como gestionadas: las ventas a asociaciones y clubes afiliados que la federación presente formalmente a Playmaker, por carta o correo, y que queden en un registro de referidos firmado por ambas partes; las ventas en stands de eventos oficiales de la federación cuando el espacio se entregue sin costo; y las ventas online hechas con un código o enlace propio de la federación.",
-            "No cuentan: las compras de las selecciones menores y juveniles, de los cuerpos técnicos y de los árbitros federados; las prendas de canje; los clientes que ya eran de Playmaker antes del convenio; ni los clubes y asociaciones que lleguen por gestión propia de Playmaker.",
-            "Liquidación trimestral, con un informe de ventas por referido. La federación puede cobrarla en dinero, contra factura, o en indumentaria valorizada a precio general."]),
+        ("PARTICIPACIÓN EN LAS VENTAS QUE IMPULSE LA FEDERACIÓN", [
+            f"Queremos crecer junto a la federación. Por eso, cada venta nueva que nazca de su gestión le reporta un <b>{pct(COMISION)} de la venta neta</b>, sin IVA, desde la firma del convenio.",
+            "Son ventas impulsadas por la federación las que se generan en las asociaciones y clubes afiliados que nos presente, en los stands de sus eventos y en la tienda online con su código o enlace propio.",
+            "Para que ninguna venta quede fuera, llevaremos juntos un registro simple de las asociaciones y clubes que la federación nos presente.",
+            "Cada trimestre enviaremos un informe con las ventas pagadas del período y el monto que corresponde a la federación, que puede recibir en dinero, contra factura, o en indumentaria valorizada a precio general.",
+            "Este beneficio considera las ventas nuevas: no incluye las compras propias de la federación (series menores y juveniles, cuerpos técnicos y árbitros), las prendas del canje ni a los clientes con los que Playmaker ya trabaja."]),
         ("ÁRBITROS FEDERADOS", [
-            "Precio federación en su indumentaria oficial: 15% de descuento sobre el precio general, y 20% en poleras de entrenamiento.",
-            "Compra directa a Playmaker o a través de la federación, con acreditación de árbitro vigente."]),
+            f"{pct(DESC_ARB)} de descuento sobre el precio general en toda su indumentaria.",
+            "Compra directa a Playmaker o a través de la federación, con la acreditación de árbitro vigente."]),
         ("ACTIVIDADES DE LA FEDERACIÓN", [
             f"Hasta {pesos(TOPE_ACTIVIDADES)} al año en prendas, valorizadas a precio general, para eventos solidarios, apoyo a deportistas y otras actividades de la federación.",
             "Cada actividad se acuerda por escrito con anticipación."]),
