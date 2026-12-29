@@ -1,4 +1,4 @@
-"""Propuesta final a la FEVOCHI 2027-2028: respuesta a su contrapropuesta del 23 de diciembre de 2026 y a su carta
+"""Propuesta final a la FEVOCHI, convenio 2027-2029 (temporadas 2027-2028 y 2028-2029): respuesta a su contrapropuesta del 23 de diciembre de 2026 y a su carta
 complementaria (compra directa de las series menores y juveniles).
 
 Uso:
@@ -15,7 +15,7 @@ repositorio; si no está, usa la del repositorio) y aplica lo acordado para la p
     entrenamiento y los 3 shorts se compran en cada temporada a precio federación.
   - 5% para la federación de las ventas nuevas que impulse, árbitros con 25% de descuento y hasta $1.000.000 al año
     en prendas para actividades de la federación.
-Crea propuesta_final_fevochi.html y, en final/, Playmaker_FEVOCHI_Propuesta_Final_2027-2028.pdf y .xlsx (con fórmulas;
+Crea propuesta_final_fevochi.html y, en final/, Playmaker_FEVOCHI_Propuesta_Final_2027-2029.pdf y .xlsx (con fórmulas;
 se recalcula con LibreOffice para guardar los valores). Solo precios: sin costos.
 """
 
@@ -34,8 +34,8 @@ PLANILLA = DIR / "privado" / "Valorizacion_Ropa_Selecciones_FEVOCHI_2027.xlsm"
 if not PLANILLA.exists():
     PLANILLA = DIR / "Valorizacion_Ropa_Selecciones_FEVOCHI_2027.xlsm"
 HTML = DIR / "propuesta_final_fevochi.html"
-PDF = DIR / "final" / "Playmaker_FEVOCHI_Propuesta_Final_2027-2028.pdf"
-XLSX = DIR / "final" / "Playmaker_FEVOCHI_Propuesta_Final_2027-2028.xlsx"
+PDF = DIR / "final" / "Playmaker_FEVOCHI_Propuesta_Final_2027-2029.pdf"
+XLSX = DIR / "final" / "Playmaker_FEVOCHI_Propuesta_Final_2027-2029.xlsx"
 FECHA = "Santiago, 29 de diciembre de 2026"
 
 POLERON = ("Polerón institucional", 25900)  # precio general con IVA del polerón canguro Playmaker
@@ -156,7 +156,7 @@ def excel(precios, selecciones, cuerpos, directorio, nom, resp, condiciones):
     res.title = "Resumen"
 
     def titulo(ws, texto, sub):
-        ws["A1"], ws["A2"], ws["A3"] = texto, sub, "Valores en pesos chilenos con IVA incluido. El canje es único para las dos temporadas del convenio; las compras se repiten en cada temporada."
+        ws["A1"], ws["A2"], ws["A3"] = texto, sub, "Valores en pesos chilenos con IVA incluido. El canje es único para las temporadas 2027-2028 y 2028-2029 y proporcional a las compras; las compras se repiten en cada temporada."
         ws["A1"].font = fuente(size=14, bold=True, color=NAVY)
         ws["A2"].font, ws["A3"].font = fuente(color=ORO, bold=True), fuente(size=9, italic=True, color="6E7280")
 
@@ -256,7 +256,7 @@ def excel(precios, selecciones, cuerpos, directorio, nom, resp, condiciones):
     det.auto_filter.ref = f"A5:N{d1}"
 
     # Resumen
-    titulo(res, "Propuesta final FEVOCHI 2027-2028", f"Selecciones Nacionales de Vóleibol. Playmaker SpA, {FECHA}")
+    titulo(res, "Propuesta final FEVOCHI, convenio 2027-2029", f"Selecciones Nacionales de Vóleibol. Playmaker SpA, {FECHA}")
     rd = lambda col: f"Detalle!${col}${d0}:${col}${d1}"
     cifras = [
         ("Valor del canje único (precio general)", f"=Detalle!L{t_det}", F_PESOS),
@@ -276,10 +276,28 @@ def excel(precios, selecciones, cuerpos, directorio, nom, resp, condiciones):
         celda(res, 7 + k, 2, v, fmt, entrada=isinstance(v, int), negrita=(k in (0, 9)))
     resaltar(res, 16, 2)
     res["B16"].number_format = F_PESOS
+    # canje proporcional a las compras: relación y ejemplo
+    res.cell(6, 9, "CANJE PROPORCIONAL A LAS COMPRAS").font = fuente(size=9, bold=True, color=ORO)
+    celda(res, 7, 9, "Canje por cada $1.000.000 en compras")
+    celda(res, 7, 11, "=ROUND(B7/B14*1000000,-2)", F_PESOS, negrita=True)
+    cabecera_ej = ["Compras realizadas (% de lo proyectado)", "Compras en el convenio", "Canje que recibe la federación"]
+    for c, t in enumerate(cabecera_ej, 9):
+        x = res.cell(9, c, t)
+        x.font, x.fill = fuente(size=9, bold=True, color="FFFFFF"), PatternFill("solid", fgColor=NAVY)
+        x.alignment = Alignment(wrap_text=True, vertical="center", horizontal="left" if c == 9 else "center")
+    res.row_dimensions[9].height = 30
+    for k, pc in enumerate((1, 0.9, 0.75)):
+        r = 10 + k
+        celda(res, r, 9, pc, F_PCT, entrada=True)
+        celda(res, r, 10, f"=ROUND($B$14*I{r},0)", F_PESOS)
+        celda(res, r, 11, f"=ROUND($B$7*I{r},0)", F_PESOS, negrita=True)
+    res.cell(14, 9, "Celdas en azul: cambia el porcentaje para ver otro caso.").font = fuente(size=9, italic=True, color="6E7280")
+    for col, w in zip("HIJK", (3, 34, 18, 20)):
+        res.column_dimensions[col].width = w
     h = 18
     cabecera(res, h, ["Grupo", "Detalle", "Condición", "Personas", "Prendas", "Valor canje", "Valor compra por temporada"])
     secciones = [
-        ("CANJE ÚNICO PARA EL CONVENIO 2027-2028", CJ),
+        ("CANJE ÚNICO, TEMPORADAS 2027-2028 Y 2028-2029", CJ),
         ("COMPRA POR TEMPORADA A PRECIO FEDERACIÓN", CP),
     ]
     detalle_txt = {CJ: {"Cuerpo técnico": "Poleras de presentación", "Directorio y administración": "2 poleras de presentación y 1 polerón"},
@@ -313,7 +331,7 @@ def excel(precios, selecciones, cuerpos, directorio, nom, resp, condiciones):
         subtotales[cj] = r
         r += 2
     sc, sp = subtotales[CJ], subtotales[CP]
-    celda(res, r, 1, "Total del convenio 2027-2028 (canje único y dos temporadas de compras)")
+    celda(res, r, 1, "Total del convenio 2027-2029 (canje único y dos temporadas de compras)")
     celda(res, r, 5, f"=E{sc}+E{sp}*B13", F_NUM); celda(res, r, 6, f"=F{sc}", F_PESOS); celda(res, r, 7, f"=G{sp}*B13", F_PESOS)
     resaltar(res, r, 7, NAVY, "FFFFFF")
     res.cell(r + 2, 1, "Las cantidades corresponden a la proyección de la federación y se confirman antes de producir. Celda en azul: dato de entrada.").font = fuente(size=9, italic=True, color="6E7280")
@@ -353,7 +371,7 @@ def excel(precios, selecciones, cuerpos, directorio, nom, resp, condiciones):
         ws.page_setup.orientation = "landscape"
         ws.page_setup.fitToWidth, ws.page_setup.fitToHeight = 1, 0
         ws.sheet_properties.pageSetUpPr.fitToPage = True
-    wb.properties.title, wb.properties.creator = "Propuesta final FEVOCHI 2027-2028", "Playmaker SpA"
+    wb.properties.title, wb.properties.creator = "Propuesta final FEVOCHI 2027-2029", "Playmaker SpA"
     wb.save(XLSX)
     if RECALC.exists():
         out = subprocess.run(["python3", str(RECALC), str(XLSX), "90"], capture_output=True, text=True)
@@ -377,12 +395,13 @@ def main():
     s_ctc, s_ctv = sumas(ct_canje), sumas(ct_compra)
     neto = round(compra / 1.19)
     paginas = []
+    li_ = lambda xs: "<ul class=\"puntos\">" + "".join(f"<li>{x}</li>" for x in xs) + "</ul>"
 
     # 1. portada
     paginas.append(f"""<section class="page portada">
   <div class="logos"><img class="pm" src="../_recursos/playmaker_logo_horizontal_blanco.png" alt="Playmaker"><i></i>
     <img class="fev" src="logo_fevochi.png" alt="Federación de Vóleibol de Chile"></div>
-  <div class="kicker">PROPUESTA FINAL 2027-2028</div>
+  <div class="kicker">PROPUESTA FINAL, CONVENIO 2027-2029</div>
   <h1>Selecciones Nacionales<br>de Vóleibol</h1>
   <p class="sub">Respuesta a la contrapropuesta de la Federación de Vóleibol de Chile del 23 de diciembre de 2026 y a su carta complementaria</p>
   <div class="regla"></div>
@@ -408,20 +427,20 @@ def main():
         ("Comisión sobre ventas", "8% sobre las ventas en asociaciones, clubes afiliados y tiendas en eventos de la "
          "federación.", f"<b>{pct(COMISION)} de la venta neta</b> de cada venta nueva que nazca de la gestión de la "
          "federación: asociaciones y clubes que nos presente, stands en sus eventos y ventas online con su código "
-         f"(página {6 + len(selecciones)})."),
+         f"(página {7 + len(selecciones)})."),
         ("Árbitros federados", "50% de descuento en su indumentaria oficial.",
          f"<b>{pct(DESC_ARB)} de descuento</b> sobre el precio general en toda su indumentaria."),
         ("Actividades de la federación", "Participación en eventos solidarios, ayuda a deportistas y otras actividades.",
          f"<b>Hasta {pesos(TOPE_ACTIVIDADES)} al año</b> en prendas, valorizadas a precio general."),
-        ("Vigencia", "Dos años, de enero de 2027 al 1 de enero de 2029.", "<b>Aceptado:</b> temporadas 2027 y 2028, con un canje único para todo el convenio."),
+        ("Vigencia", "Dos años, de enero de 2027 al 1 de enero de 2029.", "<b>Aceptado:</b> temporadas 2027-2028 y 2028-2029, con un canje único y proporcional a las compras."),
     ]
     filas = "".join(f'<tr><td>{a}</td><td>{b}</td><td class="ok">{c}</td></tr>' for a, b, c in resp)
     paginas.append(f"""<section class="page">
   {cab("RESPUESTA A LA CONTRAPROPUESTA")}
   <h1>Propuesta final</h1>
-  <p class="intro">Agradecemos la contrapropuesta del 23 de diciembre y la carta en que la federación confirma la compra directa de la indumentaria de sus selecciones menores y juveniles. Recogemos sus solicitudes en esta propuesta final: aceptamos en canje, en los términos pedidos, la indumentaria de las selecciones adultas, el directorio y el equipo administrativo, y sumamos las poleras de presentación de los cuerpos técnicos. El canje es único para las dos temporadas del convenio; las compras se indican por temporada.</p>
+  <p class="intro">Para Playmaker, vestir a la Selección Chilena de Vóleibol es un hito y un orgullo, y queremos hacerlo con una alianza de largo plazo, buena para ambas partes. Agradecemos la contrapropuesta del 23 de diciembre y la carta en que la federación confirma la compra directa de la indumentaria de sus selecciones menores y juveniles. Recogemos sus solicitudes en esta propuesta final: aceptamos en canje, en los términos pedidos, la indumentaria de las selecciones adultas, el directorio y el equipo administrativo, y sumamos las poleras de presentación de los cuerpos técnicos. El canje es único para las temporadas 2027-2028 y 2028-2029 y proporcional a las compras de la federación (página 4); las compras se indican por temporada.</p>
   <div class="cifras">
-    <div><small>VALOR DEL CANJE</small><b>{pesos(canje)}</b><span>único para el convenio 2027-2028, a precio general</span></div>
+    <div><small>VALOR DEL CANJE</small><b>{pesos(canje)}</b><span>único para las temporadas 2027-2028 y 2028-2029, a precio general</span></div>
     <div><small>PRENDAS EN CANJE</small><b>{num(u_canje)}</b><span>adultos, directorio, administración y presentación de cuerpos técnicos</span></div>
     <div><small>COMPRAS POR TEMPORADA</small><b>{pesos(compra)}</b><span>series menores y cuerpos técnicos, a precio federación</span></div>
     <div><small>BENEFICIO TOTAL</small><b>{pesos(beneficio)}</b><span>en el convenio: canje más descuento de dos temporadas de compras</span></div>
@@ -440,7 +459,7 @@ def main():
     nom = {"SELECCIÓN MASCULINA PISO": "Masculina de piso", "SELECCIÓN FEMENINA PISO": "Femenina de piso",
            "SELECCIÓN MASCULINA VÓLEIBOL PLAYA": "Masculina de playa", "SELECCIÓN FEMENINA VÓLEIBOL PLAYA": "Femenina de playa"}
     sec = lambda t: f'<tr class="sec"><td colspan="5">{t}</td></tr>'
-    filas = [sec("CANJE ÚNICO PARA EL CONVENIO 2027-2028")]
+    filas = [sec("CANJE ÚNICO, TEMPORADAS 2027-2028 Y 2028-2029")]
     filas += [fila(f"Selección {nom[t].lower()}, adultos", sumas([b for b in bs if b[2]])) for t, bs in selecciones]
     filas += [fila(f"Cuerpo técnico {b[0].lower()}, poleras de presentación", sumas([b])) for b in ct_canje]
     filas += [fila(f"{n}", sumas([b])) for n, b in zip([d[0] for d in DIRECTORIO], directorio)]
@@ -455,7 +474,7 @@ def main():
     filas += [fila(f"Cuerpo técnico {b[0].lower()}, buzo, entrenamiento y shorts", sumas([b])) for b in ct_compra]
     filas.append(fila("Total cuerpos técnicos", s_ctv, True))
     filas.append(fila("Total compras por temporada", sumas(menores + ct_compra), True))
-    filas.append(f'<tr class="total"><td>TOTAL DEL CONVENIO 2027-2028</td><td class="n"></td>'
+    filas.append(f'<tr class="total"><td>TOTAL DEL CONVENIO 2027-2029</td><td class="n"></td>'
                  f'<td class="n">{num(u_canje + 2 * u_compra)}</td><td class="n">{pesos(canje)}</td><td class="n">{pesos(compra_conv)}</td></tr>')
     paginas.append(f"""<section class="page">
   {cab("VALORIZACIÓN DEL CONVENIO")}
@@ -464,6 +483,31 @@ def main():
   <table class="tabla val res"><tr><th>GRUPO</th><th class="n">PERSONAS</th><th class="n">PRENDAS</th><th class="n">VALOR CANJE</th><th class="n">VALOR COMPRA</th></tr>{"".join(filas)}</table>
   <p class="leyenda">Valores en pesos chilenos con IVA incluido. Las compras de cada temporada suman {pesos(neto)} neto más {pesos(compra - neto)} de IVA. El total del convenio considera el canje único y dos temporadas de compras. Beneficio total para la federación en el convenio: {pesos(beneficio)}, que suma el canje ({pesos(canje)}) y el descuento sobre las compras de las dos temporadas ({pesos(ahorro_conv)}).</p>
   {pie(3)}
+</section>""")
+
+    # 4. canje proporcional a las compras
+    relacion = round(canje / compra_conv * 1000000, -2)
+    ejemplos = "".join(
+        f'<tr><td>{pct(x)} de lo proyectado</td><td class="n">{pesos(round(compra_conv * x))}</td>'
+        f'<td class="canje">{pesos(round(canje * x))}</td><td>{pct(x)} del canje</td></tr>' for x in (1, 0.9, 0.75))
+    paginas.append(f"""<section class="page">
+  {cab("CANJE Y COMPRAS")}
+  <h1>Un canje que acompaña a las compras</h1>
+  <p class="intro">Vestir a la Selección Chilena es un hito para Playmaker, y queremos que esta alianza sea sostenible para ambas partes durante las temporadas 2027-2028 y 2028-2029. Por eso, el canje y las compras de la federación se planificaron juntos: el canje de {pesos(canje)} es posible gracias a las compras proyectadas de las series menores y juveniles y de los cuerpos técnicos, que suman {pesos(compra_conv)} en las dos temporadas. Así, el canje es proporcional a esas compras.</p>
+  <div class="cifras">
+    <div><small>CANJE ÚNICO</small><b>{pesos(canje)}</b><span>temporadas 2027-2028 y 2028-2029, a precio general</span></div>
+    <div><small>COMPRAS PROYECTADAS</small><b>{pesos(compra_conv)}</b><span>dos temporadas, a precio federación</span></div>
+    <div><small>RELACIÓN</small><b>{pesos(relacion)}</b><span>en canje por cada $1.000.000 en compras</span></div>
+    <div><small>PRENDAS EN CANJE</small><b>{num(u_canje)}</b><span>para selecciones adultas, directorio, administración y cuerpos técnicos</span></div>
+  </div>
+  <h2>UN EJEMPLO SIMPLE</h2>
+  <p class="intro">Si en las dos temporadas la federación compra el 100% de lo proyectado, recibe el 100% del canje. Si compra el 90%, recibe el 90% del canje: {pesos(round(canje * 0.9))} en lugar de {pesos(canje)}. Siempre en la misma proporción.</p>
+  <table class="tabla val"><tr><th>COMPRAS DE LA FEDERACIÓN</th><th class="n">MONTO DE COMPRAS EN LAS DOS TEMPORADAS</th><th class="n">CANJE QUE RECIBE</th><th>PROPORCIÓN</th></tr>{ejemplos}</table>
+  <h2>CÓMO SE APLICA</h2>
+  {li_(["El canje se entrega por partes, según el calendario de competencias que acordemos con la federación, para que cada selección tenga su indumentaria a tiempo.",
+        "Antes de la última entrega del canje revisamos juntos las compras realizadas. Si alcanzan lo proyectado, el canje se entrega completo; si son menores, esa última entrega se ajusta en la misma proporción.",
+        "Las cantidades proyectadas se confirman con la federación antes de producir, para que el canje y las compras partan de una base acordada por ambas partes."])}
+  {pie(4)}
 </section>""")
 
     # 4. precios por prenda
@@ -488,12 +532,12 @@ def main():
   <p class="intro">El precio general valoriza el canje. El precio federación es el que pagan las series menores y juveniles y los cuerpos técnicos. Los árbitros federados compran con {pct(DESC_ARB)} de descuento sobre el precio general.</p>
   <table class="tabla val precios"><tr><th>PRENDA</th><th class="n">PRECIO GENERAL</th><th class="n">PRECIO FEDERACIÓN</th><th class="n">PRECIO ÁRBITROS</th><th class="n">UNIDADES EN CANJE ÚNICO</th><th class="n">UNIDADES DE COMPRA POR TEMPORADA</th></tr>{"".join(filas)}</table>
   <p class="leyenda">Precios unitarios en pesos chilenos con IVA incluido. Mismo precio para todas las tallas.</p>
-  <div class="nota-caja"><b>CONDICIONES DE LA PROPUESTA</b>El convenio es por dos temporadas, 2027 y 2028. El canje es único para todo el convenio, y las compras de las series menores y juveniles y de los cuerpos técnicos se indican por temporada. Las cantidades, colores y diseños se confirman con la federación antes de producir, y el valor final se ajusta a las cantidades confirmadas. En las prendas de canje que pasan de 3 a 2 unidades, los colores se definen con la federación.</div>
-  {pie(4)}
+  <div class="nota-caja"><b>CONDICIONES DE LA PROPUESTA</b>El convenio es por dos temporadas, 2027-2028 y 2028-2029. El canje es único para todo el convenio y proporcional a las compras, y las compras de las series menores y juveniles y de los cuerpos técnicos se indican por temporada. Las cantidades, colores y diseños se confirman con la federación antes de producir, y el valor final se ajusta a las cantidades confirmadas. En las prendas de canje que pasan de 3 a 2 unidades, los colores se definen con la federación.</div>
+  {pie(5)}
 </section>""")
 
-    # 5 a 8: detalle por selección; 8: cuerpos técnicos y directorio
-    n = 5
+    # 6 a 9: detalle por selección; 8: cuerpos técnicos y directorio
+    n = 6
     for titulo, bloques in selecciones:
         persona = "jugador" if "MASCULINA" in titulo else "jugadora"
         paginas.append(f"""<section class="page detalle">
@@ -532,11 +576,11 @@ def main():
             f"Hasta {pesos(TOPE_ACTIVIDADES)} al año en prendas, valorizadas a precio general, para eventos solidarios, apoyo a deportistas y otras actividades de la federación.",
             "Cada actividad se acuerda por escrito con anticipación."]),
         ("CANJE ÚNICO", [
-            f"Un solo canje para todo el convenio, temporadas 2027 y 2028: {num(u_canje)} prendas para las selecciones adultas, el directorio, el equipo administrativo y las poleras de presentación de los cuerpos técnicos, valorizadas en {pesos(canje)} a precio general.",
-            "Las entregas se coordinan con la federación según su calendario de competencias."]),
+            f"Un solo canje para las temporadas 2027-2028 y 2028-2029: {num(u_canje)} prendas para las selecciones adultas, el directorio, el equipo administrativo y las poleras de presentación de los cuerpos técnicos, valorizadas en {pesos(canje)} a precio general.",
+            "Las entregas se coordinan con la federación según su calendario de competencias.",
+            "El canje es proporcional a las compras de la federación indicadas en esta propuesta, como se explica con un ejemplo en la página 4."]),
         ("COMPRAS A PRECIO FEDERACIÓN", [
-            "Compra directa a Playmaker, a precio federación, de la indumentaria indicada en esta propuesta para cada temporada: la de las series menores y juveniles, y el buzo, las poleras de entrenamiento y los shorts de los cuerpos técnicos.",
-            "El canje considera las compras de las series menores y juveniles indicadas para las dos temporadas. Si las compras son menores, las entregas de canje pendientes se ajustan en la misma proporción."]),
+            "Compra directa a Playmaker, a precio federación, de la indumentaria indicada en esta propuesta para cada temporada: la de las series menores y juveniles, y el buzo, las poleras de entrenamiento y los shorts de los cuerpos técnicos."]),
         ("CONTRAPARTIDAS DE LA FEDERACIÓN", [
             "Playmaker como proveedor oficial y exclusivo de indumentaria de las selecciones nacionales de piso y playa durante el convenio.",
             "Logo de Playmaker en los uniformes de juego, entrenamiento y presentación de las selecciones.",
@@ -558,6 +602,7 @@ def main():
     paginas.append(f"""<section class="page portada cierre">
   <div class="kicker">PRÓXIMOS PASOS</div>
   <h1>De la propuesta a la cancha</h1>
+  <p class="sub">Vestir a la Selección Chilena es un hito para Playmaker. Queremos que Chile entre a cada cancha con una identidad propia, diseñada y fabricada en Chile.</p>
   <div class="pasos-cierre">
     <div><em>01</em><div><b>Aceptación de la propuesta</b><p>La federación confirma esta propuesta final, las cantidades del canje y las compras de cada temporada.</p></div></div>
     <div><em>02</em><div><b>Firma del convenio</b><p>Las condiciones de esta propuesta se formalizan en un convenio firmado por ambas partes.</p></div></div>
@@ -572,7 +617,7 @@ def main():
     css = (DIR / "estilo_valorizacion.css").read_text(encoding="utf-8")
     HTML.write_text(f"""<!doctype html>
 <!-- Generado por generar_propuesta_final.py: no editar a mano. -->
-<html lang="es"><head><meta charset="utf-8"><title>Propuesta final FEVOCHI 2027-2028 | Playmaker</title>
+<html lang="es"><head><meta charset="utf-8"><title>Propuesta final FEVOCHI 2027-2029 | Playmaker</title>
 <style>
 {css}{CSS_EXTRA}</style></head><body>
 {chr(10).join(paginas)}
