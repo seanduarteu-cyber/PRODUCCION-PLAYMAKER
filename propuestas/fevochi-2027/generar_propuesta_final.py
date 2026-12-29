@@ -137,6 +137,12 @@ table.det col.p { width: 31%; } table.det col.x { width: 10%; }
 table.det th { letter-spacing: 0.6px; }
 table.precios { table-layout: fixed; } table.precios th:first-child { width: 25%; }
 table.tabla.precios th, table.tabla.precios th.n { white-space: normal; line-height: 1.3; vertical-align: bottom; letter-spacing: 0.8px; }
+table.tabla.ben td { padding: 4px 8px; font-size: 8pt; } table.tabla.ben tr.sec td { padding-top: 7px; padding-bottom: 3px; }
+.ben-pag h2 { margin-top: 12px; } .ben-pag ul.puntos li { font-size: 8pt; margin-bottom: 3px; } .ben-pag .cifras { margin-top: 10px; }
+table.tabla.ben th, table.tabla.ben th.n { white-space: normal; line-height: 1.3; vertical-align: bottom; letter-spacing: 0.8px; }
+table.ben { table-layout: fixed; } table.ben th:first-child { width: 38%; }
+table.tabla.faq td { font-size: 8pt; padding: 5px 9px; } table.faq td.b { width: 34%; }
+.pilares span { line-height: 1.45; }
 """
 
 
@@ -337,6 +343,79 @@ def excel(precios, selecciones, cuerpos, directorio, nom, resp, condiciones):
     res.cell(r + 2, 1, "Las cantidades corresponden a la proyección de la federación y se confirman antes de producir. Celda en azul: dato de entrada.").font = fuente(size=9, italic=True, color="6E7280")
     for col, w in zip("ABCDEFG", (46, 38, 20, 10, 10, 15, 17)):
         res.column_dimensions[col].width = w
+    r_fin = r
+
+    # Beneficios para la federación
+    ben = wb.create_sheet("Beneficios", 1)
+    titulo(ben, "Beneficios para la federación", "Valor a precio general, lo que paga la federación y su beneficio")
+    rr = lambda col: f"Resumen!${col}${h + 1}:${col}${r_fin}"
+    cabecera(ben, 5, ["Grupo", "Detalle", "Condición", "Personas", "Prendas", "Valor a precio general", "Paga la federación", "Beneficio para la federación"])
+    r, sub_b = 6, {}
+    for nombre, cj in (("1. CANJE: LA FEDERACIÓN LO RECIBE SIN COSTO", CJ), ("2. COMPRA: LA FEDERACIÓN PAGA PRECIO FEDERACIÓN", CP)):
+        ben.cell(r, 1, nombre).font = fuente(size=9, bold=True, color=ORO)
+        r += 1
+        ini = r
+        vistos = []
+        for grupo, cat, _f, conds in primeras:
+            if cj in conds and grupo not in vistos:
+                vistos.append(grupo)
+        for grupo in vistos:
+            cat = next(c for g, c, _f, cs in primeras if g == grupo and cj in cs)
+            if cat == "Cuerpo técnico":
+                txt = "Poleras de presentación" if cj == CJ else "Buzo, entrenamiento y shorts"
+            elif cat == "Directorio y administración":
+                txt = "2 poleras de presentación y 1 polerón"
+            else:
+                txt = "Adultos" if cj == CJ else "Series menores y juveniles"
+            celda(ben, r, 1, grupo); celda(ben, r, 2, txt); celda(ben, r, 3, cj)
+            celda(ben, r, 4, f'=SUMIFS({rr("D")},{rr("A")},$A{r},{rr("C")},$C{r})', F_NUM)
+            celda(ben, r, 5, f'=SUMIFS({rd("H")},{rd("A")},$A{r},{rd("E")},$C{r})', F_NUM)
+            if cj == CJ:
+                celda(ben, r, 6, f'=SUMIFS({rd("L")},{rd("A")},$A{r},{rd("E")},$C{r})', F_PESOS)
+                celda(ben, r, 7, 0, F_PESOS)
+            else:
+                celda(ben, r, 6, f'=SUMIFS({rd("M")},{rd("A")},$A{r},{rd("E")},$C{r})+SUMIFS({rd("N")},{rd("A")},$A{r},{rd("E")},$C{r})', F_PESOS)
+                celda(ben, r, 7, f'=SUMIFS({rd("M")},{rd("A")},$A{r},{rd("E")},$C{r})', F_PESOS)
+            celda(ben, r, 8, f"=F{r}-G{r}", F_PESOS, negrita=True)
+            r += 1
+        celda(ben, r, 1, "Total canje" if cj == CJ else "Total compra")
+        for col in range(4, 9):
+            L = chr(64 + col)
+            celda(ben, r, col, f"=SUM({L}{ini}:{L}{r - 1})", F_NUM if col < 6 else F_PESOS)
+        resaltar(ben, r, 8)
+        sub_b[cj] = r
+        r += 2
+    bc, bp = sub_b[CJ], sub_b[CP]
+    celda(ben, r, 1, "Beneficio total para la federación")
+    for col in range(5, 9):
+        L = chr(64 + col)
+        celda(ben, r, col, f"={L}{bc}+{L}{bp}", F_NUM if col < 6 else F_PESOS)
+    resaltar(ben, r, 8, NAVY, "FFFFFF")
+    t_b = r
+    celda(ben, r + 1, 1, "Beneficio sobre el valor a precio general")
+    celda(ben, r + 1, 8, f"=H{t_b}/F{t_b}", F_PCT, negrita=True)
+    celda(ben, r + 2, 1, "Control: coincide con el beneficio de la hoja Resumen")
+    celda(ben, r + 2, 8, f'=IF(H{t_b}=Resumen!B16,"Coincide","Revisar")')
+    ben.cell(r + 2, 8).alignment = Alignment(horizontal="right")
+    r += 5
+    ben.cell(r, 1, "BENEFICIOS ADICIONALES (NO INCLUIDOS EN EL TOTAL)").font = fuente(size=9, bold=True, color=ORO)
+    r += 1
+    cabecera(ben, r, ["Beneficio", "Condición", "", "", "", "Dato del ejemplo", "Porcentaje o tope", "Resultado del ejemplo"])
+    r += 1
+    celda(ben, r, 1, "Participación en ventas nuevas"); celda(ben, r, 2, "Venta neta de un club presentado por la federación")
+    celda(ben, r, 6, 2000000, F_PESOS, entrada=True); celda(ben, r, 7, COMISION, F_PCT, entrada=True)
+    celda(ben, r, 8, f"=ROUND(F{r}*G{r},0)", F_PESOS, negrita=True)
+    r += 1
+    celda(ben, r, 1, "Descuento para árbitros federados"); celda(ben, r, 2, "Compra a precio general; resultado: lo que paga el árbitro")
+    celda(ben, r, 6, 100000, F_PESOS, entrada=True); celda(ben, r, 7, f"=Precios!C{arb}", F_PCT)
+    celda(ben, r, 8, f"=ROUND(F{r}*(1-G{r}),0)", F_PESOS, negrita=True)
+    r += 1
+    celda(ben, r, 1, "Aporte a actividades"); celda(ben, r, 2, "Tope anual en prendas a precio general; resultado: tope en el convenio")
+    celda(ben, r, 6, "=Resumen!B13", F_NUM); celda(ben, r, 7, TOPE_ACTIVIDADES, F_PESOS, entrada=True)
+    celda(ben, r, 8, f"=F{r}*G{r}", F_PESOS, negrita=True)
+    ben.cell(r + 2, 1, "Celdas en azul: datos del ejemplo; cámbialos para ver otro caso. Valores con IVA incluido, salvo la participación, que se calcula sobre la venta neta.").font = fuente(size=9, italic=True, color="6E7280")
+    for col, w in zip("ABCDEFGH", (34, 44, 20, 10, 10, 18, 17, 20)):
+        ben.column_dimensions[col].width = w
 
     # Condiciones
     titulo(cond, "Respuesta a la contrapropuesta y condiciones", "Contrapropuesta de la federación del 23 de diciembre de 2026 y carta complementaria")
@@ -427,7 +506,7 @@ def main():
         ("Comisión sobre ventas", "8% sobre las ventas en asociaciones, clubes afiliados y tiendas en eventos de la "
          "federación.", f"<b>{pct(COMISION)} de la venta neta</b> de cada venta nueva que nazca de la gestión de la "
          "federación: asociaciones y clubes que nos presente, stands en sus eventos y ventas online con su código "
-         f"(página {7 + len(selecciones)})."),
+         f"(página {9 + len(selecciones)})."),
         ("Árbitros federados", "50% de descuento en su indumentaria oficial.",
          f"<b>{pct(DESC_ARB)} de descuento</b> sobre el precio general en toda su indumentaria."),
         ("Actividades de la federación", "Participación en eventos solidarios, ayuda a deportistas y otras actividades.",
@@ -438,16 +517,94 @@ def main():
     paginas.append(f"""<section class="page">
   {cab("RESPUESTA A LA CONTRAPROPUESTA")}
   <h1>Propuesta final</h1>
-  <p class="intro">Para Playmaker, vestir a la Selección Chilena de Vóleibol es un hito y un orgullo, y queremos hacerlo con una alianza de largo plazo, buena para ambas partes. Agradecemos la contrapropuesta del 23 de diciembre y la carta en que la federación confirma la compra directa de la indumentaria de sus selecciones menores y juveniles. Recogemos sus solicitudes en esta propuesta final: aceptamos en canje, en los términos pedidos, la indumentaria de las selecciones adultas, el directorio y el equipo administrativo, y sumamos las poleras de presentación de los cuerpos técnicos. El canje y la compra son únicos para las temporadas 2027-2028 y 2028-2029, y el canje es proporcional a la compra de la federación (página 4).</p>
+  <p class="intro">Para Playmaker, vestir a la Selección Chilena de Vóleibol es un hito y un orgullo, y queremos hacerlo con una alianza de largo plazo, buena para ambas partes. Agradecemos la contrapropuesta del 23 de diciembre y la carta en que la federación confirma la compra directa de la indumentaria de sus selecciones menores y juveniles. Recogemos sus solicitudes en esta propuesta final: aceptamos en canje, en los términos pedidos, la indumentaria de las selecciones adultas, el directorio y el equipo administrativo, y sumamos las poleras de presentación de los cuerpos técnicos. El canje y la compra son únicos para las temporadas 2027-2028 y 2028-2029, y el canje es proporcional a la compra de la federación (página 6). El detalle de los beneficios para la federación está en las páginas 3 y 4.</p>
   <div class="cifras">
     <div><small>VALOR DEL CANJE</small><b>{pesos(canje)}</b><span>único para las temporadas 2027-2028 y 2028-2029, a precio general</span></div>
     <div><small>PRENDAS EN CANJE</small><b>{num(u_canje)}</b><span>adultos, directorio, administración y presentación de cuerpos técnicos</span></div>
     <div><small>COMPRA DE LA FEDERACIÓN</small><b>{pesos(compra)}</b><span>compra única de series menores y cuerpos técnicos, a precio federación</span></div>
-    <div><small>BENEFICIO TOTAL</small><b>{pesos(beneficio)}</b><span>en el convenio: canje más descuento sobre la compra</span></div>
+    <div><small>BENEFICIO TOTAL</small><b>{pesos(beneficio)}</b><span>en el convenio: canje más descuento sobre la compra (página 3)</span></div>
   </div>
   <h2>PUNTO POR PUNTO</h2>
   <table class="tabla resp"><tr><th>TEMA</th><th>SOLICITUD DE LA FEDERACIÓN</th><th>PROPUESTA FINAL DE PLAYMAKER</th></tr>{filas}</table>
   {pie(2)}
+</section>""")
+
+    # 3. beneficios para la federación
+    nom = {"SELECCIÓN MASCULINA PISO": "Masculina de piso", "SELECCIÓN FEMENINA PISO": "Femenina de piso",
+           "SELECCIÓN MASCULINA VÓLEIBOL PLAYA": "Masculina de playa", "SELECCIÓN FEMENINA VÓLEIBOL PLAYA": "Femenina de playa"}
+    valor_total = canje + compra + ahorro_conv  # todo a precio general
+    def fb(nombre, s, cj, sub=False):
+        general = s["canje"] if cj else s["compra"] + s["ahorro"]
+        paga = 0 if cj else s["compra"]
+        clase = ' class="sub"' if sub else ""
+        return (f'<tr{clase}><td>{nombre}</td><td class="n">{num(s["personas"])}</td><td class="n">{num(s["unidades"])}</td>'
+                f'<td class="n">{pesos(general)}</td><td class="n">{"Sin costo" if cj else pesos(paga)}</td>'
+                f'<td class="canje">{pesos(general - paga)}</td></tr>')
+    sec6 = lambda t: f'<tr class="sec"><td colspan="6">{t}</td></tr>'
+    fb_filas = [sec6("1. CANJE: LA FEDERACIÓN LO RECIBE SIN COSTO")]
+    fb_filas += [fb(f"Selección {nom[t].lower()}, adultos", sumas([b for b in bs if b[2]]), True) for t, bs in selecciones]
+    fb_filas.append(fb("Cuerpos técnicos, presentación", s_ctc, True))
+    fb_filas += [fb(n_, sumas([b]), True) for n_, b in zip([d[0] for d in DIRECTORIO], directorio)]
+    fb_filas.append(fb("Total canje", sumas(adultos + ct_canje + directorio), True, True))
+    fb_filas.append(sec6("2. COMPRA: LA FEDERACIÓN PAGA PRECIO FEDERACIÓN"))
+    fb_filas += [fb(f"Selección {nom[t].lower()}, menores", sumas([b for b in bs if not b[2]]), False) for t, bs in selecciones]
+    fb_filas.append(fb("Cuerpos técnicos, buzo, entrenamiento y shorts", s_ctv, False))
+    fb_filas.append(fb("Total compra", sumas(menores + ct_compra), False, True))
+    fb_filas.append(f'<tr class="total"><td>BENEFICIO TOTAL PARA LA FEDERACIÓN</td><td class="n"></td><td class="n">{num(u_canje + u_compra)}</td>'
+                    f'<td class="n">{pesos(valor_total)}</td><td class="n">{pesos(compra)}</td><td class="n">{pesos(beneficio)}</td></tr>')
+    paginas.append(f"""<section class="page ben-pag">
+  {cab("BENEFICIOS PARA LA FEDERACIÓN")}
+  <h1>Beneficios para la federación</h1>
+  <p class="intro">Queremos que la federación tenga total claridad sobre lo que recibe. Con el canje y la compra recibe {num(u_canje + u_compra)} prendas que, a precio general, valen {pesos(valor_total)}, y paga solo la compra, a precio federación: {pesos(compra)}. La diferencia, {pesos(beneficio)}, es su beneficio en el convenio.</p>
+  <div class="cifras">
+    <div><small>VALOR A PRECIO GENERAL</small><b>{pesos(valor_total)}</b><span>{num(u_canje + u_compra)} prendas del canje y de la compra</span></div>
+    <div><small>PAGA LA FEDERACIÓN</small><b>{pesos(compra)}</b><span>solo la compra, a precio federación</span></div>
+    <div><small>BENEFICIO TOTAL</small><b>{pesos(beneficio)}</b><span>el {pct(beneficio / valor_total)} del valor a precio general</span></div>
+    <div><small>ADEMÁS, HASTA</small><b>{pesos(2 * TOPE_ACTIVIDADES)}</b><span>para actividades, más el {pct(COMISION)} de ventas nuevas y el {pct(DESC_ARB)} para árbitros (página 4)</span></div>
+  </div>
+  <h2>DE DÓNDE SALE EL BENEFICIO</h2>
+  <table class="tabla val ben"><tr><th>GRUPO</th><th class="n">PERSONAS</th><th class="n">PRENDAS</th><th class="n">VALOR A PRECIO GENERAL</th><th class="n">PAGA LA FEDERACIÓN</th><th class="n">BENEFICIO</th></tr>{"".join(fb_filas)}</table>
+  <h2>CÓMO SE CALCULA</h2>
+  {li_([f"<b>Canje, {pesos(canje)}.</b> La federación recibe {num(u_canje)} prendas sin costo. Su valor es lo que costarían a precio general, el precio de lista de cada prenda.",
+        f"<b>Descuento en la compra, {pesos(ahorro_conv)}.</b> Las {num(u_compra)} prendas de la compra valen {pesos(compra + ahorro_conv)} a precio general. A precio federación, con 15% de descuento y 20% en las poleras de entrenamiento, la federación paga {pesos(compra)}.",
+        f"<b>Beneficio total, {pesos(beneficio)}.</b> Los {pesos(canje)} del canje más los {pesos(ahorro_conv)} de descuento. Valores con IVA incluido; precios por prenda en la página 7 y detalle por selección en las páginas 8 a 12."])}
+  {pie(3)}
+</section>""")
+
+    # 4. beneficios adicionales y preguntas frecuentes
+    venta_ej, compra_arb = 2000000, 100000
+    preguntas = [
+        ("¿El canje tiene algún costo para la federación?",
+         f"No. La federación recibe las {num(u_canje)} prendas del canje sin costo. Los {pesos(canje)} son su valor a precio general, la referencia para medir el beneficio."),
+        ("¿Qué diferencia hay entre el precio general y el precio federación?",
+         "El precio general es el precio de lista de cada prenda. El precio federación es el que paga la federación en su compra: 15% menos, y 20% menos en las poleras de entrenamiento (página 7)."),
+        ("¿Qué pasa si la federación compra menos de lo proyectado?",
+         f"El canje se ajusta en la misma proporción. Si compra el 90%, recibe el 90% del canje: {pesos(round(canje * 0.9))} (página 6)."),
+        ("¿Cuándo se entregan las prendas del canje?",
+         "Por partes, según el calendario de competencias de la federación, para que cada selección tenga su indumentaria a tiempo."),
+        ("¿Qué ventas generan la participación del 5%?",
+         "Las ventas nuevas que nazcan de la gestión de la federación. No incluye las compras propias de la federación ni las prendas del canje (página 13)."),
+        ("¿Cómo recibe la federación su participación?",
+         "Cada trimestre enviamos un informe con las ventas pagadas. La federación la recibe en dinero, contra factura, o en indumentaria valorizada a precio general."),
+        ("¿Los valores incluyen IVA?", "Sí. Todos los valores de esta propuesta incluyen IVA, salvo la participación del 5%, que se calcula sobre la venta neta."),
+    ]
+    faq = "".join(f'<tr><td class="b">{q}</td><td>{a}</td></tr>' for q, a in preguntas)
+    paginas.append(f"""<section class="page">
+  {cab("BENEFICIOS PARA LA FEDERACIÓN")}
+  <h1>Beneficios adicionales</h1>
+  <p class="intro">Además del canje y del descuento, el convenio suma beneficios que crecen con la actividad de la federación. No están incluidos en los {pesos(beneficio)} de la página 3, porque su monto depende de cada temporada.</p>
+  <div class="pilares">
+    <div><em>{pct(COMISION)}</em><b>Participación en ventas nuevas</b><p>De la venta neta de cada venta nueva que nazca de la gestión de la federación: asociaciones y clubes que nos presente, stands en sus eventos y ventas online con su código.</p><span>EJEMPLO: SI UN CLUB QUE NOS PRESENTA COMPRA {pesos(venta_ej)} NETO, LA FEDERACIÓN RECIBE {pesos(round(venta_ej * COMISION))}</span></div>
+    <div><em>{pct(DESC_ARB)}</em><b>Descuento para árbitros federados</b><p>Sobre el precio general en toda su indumentaria, en compra directa a Playmaker o a través de la federación, con la acreditación de árbitro vigente.</p><span>EJEMPLO: UNA COMPRA DE {pesos(compra_arb)} A PRECIO GENERAL QUEDA EN {pesos(round(compra_arb * (1 - DESC_ARB)))}</span></div>
+    <div><em>{pesos(TOPE_ACTIVIDADES)}</em><b>Aporte a actividades</b><p>Hasta {pesos(TOPE_ACTIVIDADES)} al año en prendas, valorizadas a precio general, para eventos solidarios, apoyo a deportistas y otras actividades de la federación.</p><span>HASTA {pesos(2 * TOPE_ACTIVIDADES)} EN LAS TEMPORADAS 2027-2028 Y 2028-2029</span></div>
+  </div>
+  <h2>TAMBIÉN INCLUIDO EN EL CONVENIO</h2>
+  {li_(["Diseños propios para las selecciones, con los diseños y colores aprobados por la federación antes de producir.",
+        "Confección en planta propia en Santiago y entregas por selección, según el calendario de competencias.",
+        "Mismo precio para todas las tallas."])}
+  <h2>PREGUNTAS FRECUENTES</h2>
+  <table class="tabla faq"><tr><th>PREGUNTA</th><th>RESPUESTA</th></tr>{faq}</table>
+  {pie(4)}
 </section>""")
 
     # 3. valorización por grupo
@@ -456,8 +613,6 @@ def main():
         return (f'<tr{clase}><td>{nombre}</td><td class="n">{num(s["personas"])}</td><td class="n">{num(s["unidades"])}</td>'
                 f'<td class="canje">{pesos(s["canje"]) if s["canje"] else ""}</td>'
                 f'<td class="n b">{pesos(s["compra"]) if s["compra"] else ""}</td></tr>')
-    nom = {"SELECCIÓN MASCULINA PISO": "Masculina de piso", "SELECCIÓN FEMENINA PISO": "Femenina de piso",
-           "SELECCIÓN MASCULINA VÓLEIBOL PLAYA": "Masculina de playa", "SELECCIÓN FEMENINA VÓLEIBOL PLAYA": "Femenina de playa"}
     sec = lambda t: f'<tr class="sec"><td colspan="5">{t}</td></tr>'
     filas = [sec("CANJE ÚNICO, TEMPORADAS 2027-2028 Y 2028-2029")]
     filas += [fila(f"Selección {nom[t].lower()}, adultos", sumas([b for b in bs if b[2]])) for t, bs in selecciones]
@@ -482,10 +637,10 @@ def main():
   <p class="intro">Las selecciones adultas, el directorio y el equipo administrativo reciben su indumentaria en un canje único para las dos temporadas, valorizado a precio general, y los cuerpos técnicos sus poleras de presentación. Las series menores y juveniles, y el resto de la indumentaria de los cuerpos técnicos, se compran a precio federación, en una compra única para las dos temporadas. Las cantidades corresponden a la proyección de la federación.</p>
   <table class="tabla val res"><tr><th>GRUPO</th><th class="n">PERSONAS</th><th class="n">PRENDAS</th><th class="n">VALOR CANJE</th><th class="n">VALOR COMPRA</th></tr>{"".join(filas)}</table>
   <p class="leyenda">Valores en pesos chilenos con IVA incluido. La compra suma {pesos(neto)} neto más {pesos(compra - neto)} de IVA. Beneficio total para la federación en el convenio: {pesos(beneficio)}, que suma el canje ({pesos(canje)}) y el descuento sobre la compra ({pesos(ahorro_conv)}).</p>
-  {pie(3)}
+  {pie(5)}
 </section>""")
 
-    # 4. canje proporcional a las compras
+    # 6. canje proporcional a las compras
     relacion = round(canje / compra_conv * 1000000, -2)
     ejemplos = "".join(
         f'<tr><td>{pct(x)} de lo proyectado</td><td class="n">{pesos(round(compra_conv * x))}</td>'
@@ -507,10 +662,10 @@ def main():
   {li_(["El canje se entrega por partes, según el calendario de competencias que acordemos con la federación, para que cada selección tenga su indumentaria a tiempo.",
         "Antes de la última entrega del canje revisamos juntos la compra realizada. Si alcanza lo proyectado, el canje se entrega completo; si es menor, esa última entrega se ajusta en la misma proporción.",
         "Las cantidades proyectadas se confirman con la federación antes de producir, para que el canje y la compra partan de una base acordada por ambas partes."])}
-  {pie(4)}
+  {pie(6)}
 </section>""")
 
-    # 4. precios por prenda
+    # 7. precios por prenda
     uso = {}
     for b in adultos + directorio + menores + cuerpos:
         for i in b[3]:
@@ -533,11 +688,11 @@ def main():
   <table class="tabla val precios"><tr><th>PRENDA</th><th class="n">PRECIO GENERAL</th><th class="n">PRECIO FEDERACIÓN</th><th class="n">PRECIO ÁRBITROS</th><th class="n">UNIDADES EN CANJE ÚNICO</th><th class="n">UNIDADES DE COMPRA</th></tr>{"".join(filas)}</table>
   <p class="leyenda">Precios unitarios en pesos chilenos con IVA incluido. Mismo precio para todas las tallas.</p>
   <div class="nota-caja"><b>CONDICIONES DE LA PROPUESTA</b>El convenio es por dos temporadas, 2027-2028 y 2028-2029. El canje y la compra de las series menores y juveniles y de los cuerpos técnicos son únicos para las dos temporadas, y el canje es proporcional a la compra. Las cantidades, colores y diseños se confirman con la federación antes de producir, y el valor final se ajusta a las cantidades confirmadas. En las prendas de canje que pasan de 3 a 2 unidades, los colores se definen con la federación.</div>
-  {pie(5)}
+  {pie(7)}
 </section>""")
 
-    # 6 a 9: detalle por selección; 8: cuerpos técnicos y directorio
-    n = 6
+    # 8 a 11: detalle por selección; 12: cuerpos técnicos y directorio
+    n = 8
     for titulo, bloques in selecciones:
         persona = "jugador" if "MASCULINA" in titulo else "jugadora"
         paginas.append(f"""<section class="page detalle">
@@ -578,7 +733,7 @@ def main():
         ("CANJE ÚNICO", [
             f"Un solo canje para las temporadas 2027-2028 y 2028-2029: {num(u_canje)} prendas para las selecciones adultas, el directorio, el equipo administrativo y las poleras de presentación de los cuerpos técnicos, valorizadas en {pesos(canje)} a precio general.",
             "Las entregas se coordinan con la federación según su calendario de competencias.",
-            "El canje es proporcional a la compra de la federación indicada en esta propuesta, como se explica con un ejemplo en la página 4."]),
+            "El canje es proporcional a la compra de la federación indicada en esta propuesta, como se explica con un ejemplo en la página 6."]),
         ("COMPRAS A PRECIO FEDERACIÓN", [
             "Compra directa a Playmaker, a precio federación, de la indumentaria indicada en esta propuesta, en una compra única para las temporadas 2027-2028 y 2028-2029: la de las series menores y juveniles, y el buzo, las poleras de entrenamiento y los shorts de los cuerpos técnicos."]),
         ("CONTRAPARTIDAS DE LA FEDERACIÓN", [
