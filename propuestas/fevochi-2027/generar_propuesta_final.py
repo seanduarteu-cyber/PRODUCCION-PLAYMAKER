@@ -144,7 +144,7 @@ table.ben { table-layout: fixed; } table.ben th:first-child { width: 38%; }
 table.tabla.faq td { font-size: 8pt; padding: 5px 9px; } table.faq td.b { width: 34%; }
 .pilares span { line-height: 1.45; }
 .indice { margin-top: 10px; }
-.indice > div { display: grid; grid-template-columns: 50px 1fr; gap: 10px; padding: 6px 0; border-bottom: 0.6pt solid var(--linea); align-items: baseline; }
+.indice > a { text-decoration: none; color: inherit; display: grid; grid-template-columns: 50px 1fr; gap: 10px; padding: 6px 0; border-bottom: 0.6pt solid var(--linea); align-items: baseline; }
 .indice em { font-family: "Playfair"; font-style: normal; font-weight: 700; font-size: 14pt; color: var(--oro); }
 .indice b { font-size: 10pt; color: var(--navy); font-weight: 600; }
 .indice p { font-size: 8pt; color: var(--gris); margin-top: 2px; line-height: 1.45; }
@@ -510,7 +510,7 @@ def main():
         ("Condiciones del convenio", "Participación en ventas, árbitros, actividades, canje único, compra y contrapartidas de la federación."),
         ("De la propuesta a la cancha", "Próximos pasos: reunión de trabajo, aceptación, firma, diseños y tallas, producción y entrega."),
     ]
-    filas_ind = "".join(f'<div><em>{k:02d}</em><div><b>{t}</b><p>{d}</p></div></div>' for k, (t, d) in enumerate(indice, 3))
+    filas_ind = "".join(f'<a href="#p{k}"><em>{k:02d}</em><div><b>{t}</b><p>{d}</p></div></a>' for k, (t, d) in enumerate(indice, 3))
     paginas.append(f"""<section class="page">
   {cab("ÍNDICE")}
   <h1>Índice</h1>
@@ -804,7 +804,7 @@ def main():
 <html lang="es"><head><meta charset="utf-8"><title>Propuesta final FEVOCHI 2027-2029 | Playmaker</title>
 <style>
 {css}{CSS_EXTRA}</style></head><body>
-{chr(10).join(paginas)}
+{chr(10).join(p.replace('<section class="page', f'<section id="p{k}" class="page', 1) for k, p in enumerate(paginas, 1))}
 </body></html>
 """, encoding="utf-8")
     PDF.parent.mkdir(exist_ok=True)
