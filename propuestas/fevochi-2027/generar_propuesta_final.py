@@ -143,6 +143,11 @@ table.tabla.ben th, table.tabla.ben th.n { white-space: normal; line-height: 1.3
 table.ben { table-layout: fixed; } table.ben th:first-child { width: 38%; }
 table.tabla.faq td { font-size: 8pt; padding: 5px 9px; } table.faq td.b { width: 34%; }
 .pilares span { line-height: 1.45; }
+.indice { margin-top: 10px; }
+.indice > div { display: grid; grid-template-columns: 50px 1fr; gap: 10px; padding: 6px 0; border-bottom: 0.6pt solid var(--linea); align-items: baseline; }
+.indice em { font-family: "Playfair"; font-style: normal; font-weight: 700; font-size: 14pt; color: var(--oro); }
+.indice b { font-size: 10pt; color: var(--navy); font-weight: 600; }
+.indice p { font-size: 8pt; color: var(--gris); margin-top: 2px; line-height: 1.45; }
 """
 
 
@@ -476,6 +481,8 @@ def main():
     paginas = []
     li_ = lambda xs: "<ul class=\"puntos\">" + "".join(f"<li>{x}</li>" for x in xs) + "</ul>"
 
+    nom = {"SELECCIÓN MASCULINA PISO": "Masculina de piso", "SELECCIÓN FEMENINA PISO": "Femenina de piso",
+           "SELECCIÓN MASCULINA VÓLEIBOL PLAYA": "Masculina de playa", "SELECCIÓN FEMENINA VÓLEIBOL PLAYA": "Femenina de playa"}
     # 1. portada
     paginas.append(f"""<section class="page portada">
   <div class="logos"><img class="pm" src="../_recursos/playmaker_logo_horizontal_blanco.png" alt="Playmaker"><i></i>
@@ -489,7 +496,30 @@ def main():
   {pie(1)}
 </section>""")
 
-    # 2. respuesta punto por punto
+    # 2. índice
+    titulo_sel = lambda t: f"Selección {nom[t].lower().replace('de playa', 'de vóleibol playa')}"
+    indice = [
+        ("Propuesta final", "Respuesta punto por punto a la contrapropuesta de la federación y cifras principales."),
+        ("Beneficios para la federación", f"De dónde sale el beneficio de {pesos(beneficio)} y cómo se calcula."),
+        ("Beneficios adicionales", "Ventas nuevas, árbitros y actividades, con ejemplos. Preguntas frecuentes."),
+        ("Valorización del convenio", "Canje único y compra única por grupo: personas, prendas y valores."),
+        ("Un canje que acompaña a la compra", "Canje proporcional a la compra, con un ejemplo simple."),
+        ("Precios por prenda", "Precio general, precio federación y precio para árbitros, con las unidades del canje y de la compra."),
+    ] + [(titulo_sel(t), "Detalle por categoría y prenda.") for t, _bs in selecciones] + [
+        ("Cuerpos técnicos, directorio y administración", "Detalle del canje y de la compra de cada grupo."),
+        ("Condiciones del convenio", "Participación en ventas, árbitros, actividades, canje único, compra y contrapartidas de la federación."),
+        ("De la propuesta a la cancha", "Próximos pasos: reunión de trabajo, aceptación, firma, diseños y tallas, producción y entrega."),
+    ]
+    filas_ind = "".join(f'<div><em>{k:02d}</em><div><b>{t}</b><p>{d}</p></div></div>' for k, (t, d) in enumerate(indice, 3))
+    paginas.append(f"""<section class="page">
+  {cab("ÍNDICE")}
+  <h1>Índice</h1>
+  <p class="intro">Respuesta a la contrapropuesta de la Federación de Vóleibol de Chile del 23 de diciembre de 2026 y a su carta complementaria.</p>
+  <div class="indice">{filas_ind}</div>
+  {pie(2)}
+</section>""")
+
+    # 3. respuesta punto por punto
     resp = [
         ("Selecciones adultas", "Canje del 100%: 3 camisetas, 2 shorts o calzas, 2 poleras de presentación, 3 poleras "
          "de entrenamiento y 1 buzo por deportista.",
@@ -506,7 +536,7 @@ def main():
         ("Comisión sobre ventas", "8% sobre las ventas en asociaciones, clubes afiliados y tiendas en eventos de la "
          "federación.", f"<b>{pct(COMISION)} de la venta neta</b> de cada venta nueva que nazca de la gestión de la "
          "federación: asociaciones y clubes que nos presente, stands en sus eventos y ventas online con su código "
-         f"(página {9 + len(selecciones)})."),
+         f"(página {10 + len(selecciones)})."),
         ("Árbitros federados", "50% de descuento en su indumentaria oficial.",
          f"<b>{pct(DESC_ARB)} de descuento</b> sobre el precio general en toda su indumentaria."),
         ("Actividades de la federación", "Participación en eventos solidarios, ayuda a deportistas y otras actividades.",
@@ -517,21 +547,19 @@ def main():
     paginas.append(f"""<section class="page">
   {cab("RESPUESTA A LA CONTRAPROPUESTA")}
   <h1>Propuesta final</h1>
-  <p class="intro">Para Playmaker, vestir a la Selección Chilena de Vóleibol es un hito y un orgullo, y queremos hacerlo con una alianza de largo plazo, buena para ambas partes. Agradecemos la contrapropuesta del 23 de diciembre y la carta en que la federación confirma la compra directa de la indumentaria de sus selecciones menores y juveniles. Recogemos sus solicitudes en esta propuesta final: aceptamos en canje, en los términos pedidos, la indumentaria de las selecciones adultas, el directorio y el equipo administrativo, y sumamos las poleras de presentación de los cuerpos técnicos. El canje y la compra son únicos para las temporadas 2027-2028 y 2028-2029, y el canje es proporcional a la compra de la federación (página 6). El detalle de los beneficios para la federación está en las páginas 3 y 4.</p>
+  <p class="intro">Para Playmaker, vestir a la Selección Chilena de Vóleibol es un hito y un orgullo, y queremos hacerlo con una alianza de largo plazo, buena para ambas partes. Agradecemos la contrapropuesta del 23 de diciembre y la carta en que la federación confirma la compra directa de la indumentaria de sus selecciones menores y juveniles. Recogemos sus solicitudes en esta propuesta final: aceptamos en canje, en los términos pedidos, la indumentaria de las selecciones adultas, el directorio y el equipo administrativo, y sumamos las poleras de presentación de los cuerpos técnicos. El canje y la compra son únicos para las temporadas 2027-2028 y 2029-2029, y el canje es proporcional a la compra de la federación (página 7). El detalle de los beneficios para la federación está en las páginas 4 y 5.</p>
   <div class="cifras">
     <div><small>VALOR DEL CANJE</small><b>{pesos(canje)}</b><span>único para las temporadas 2027-2028 y 2028-2029, a precio general</span></div>
     <div><small>PRENDAS EN CANJE</small><b>{num(u_canje)}</b><span>adultos, directorio, administración y presentación de cuerpos técnicos</span></div>
     <div><small>COMPRA DE LA FEDERACIÓN</small><b>{pesos(compra)}</b><span>compra única de series menores y cuerpos técnicos, a precio federación</span></div>
-    <div><small>BENEFICIO TOTAL</small><b>{pesos(beneficio)}</b><span>en el convenio: canje más descuento sobre la compra (página 3)</span></div>
+    <div><small>BENEFICIO TOTAL</small><b>{pesos(beneficio)}</b><span>en el convenio: canje más descuento sobre la compra (página 4)</span></div>
   </div>
   <h2>PUNTO POR PUNTO</h2>
   <table class="tabla resp"><tr><th>TEMA</th><th>SOLICITUD DE LA FEDERACIÓN</th><th>PROPUESTA FINAL DE PLAYMAKER</th></tr>{filas}</table>
-  {pie(2)}
+  {pie(3)}
 </section>""")
 
     # 3. beneficios para la federación
-    nom = {"SELECCIÓN MASCULINA PISO": "Masculina de piso", "SELECCIÓN FEMENINA PISO": "Femenina de piso",
-           "SELECCIÓN MASCULINA VÓLEIBOL PLAYA": "Masculina de playa", "SELECCIÓN FEMENINA VÓLEIBOL PLAYA": "Femenina de playa"}
     valor_total = canje + compra + ahorro_conv  # todo a precio general
     def fb(nombre, s, cj, sub=False):
         general = s["canje"] if cj else s["compra"] + s["ahorro"]
@@ -560,15 +588,15 @@ def main():
     <div><small>VALOR A PRECIO GENERAL</small><b>{pesos(valor_total)}</b><span>{num(u_canje + u_compra)} prendas del canje y de la compra</span></div>
     <div><small>PAGA LA FEDERACIÓN</small><b>{pesos(compra)}</b><span>solo la compra, a precio federación</span></div>
     <div><small>BENEFICIO TOTAL</small><b>{pesos(beneficio)}</b><span>el {pct(beneficio / valor_total)} del valor a precio general</span></div>
-    <div><small>ADEMÁS, HASTA</small><b>{pesos(2 * TOPE_ACTIVIDADES)}</b><span>para actividades, más el {pct(COMISION)} de ventas nuevas y el {pct(DESC_ARB)} para árbitros (página 4)</span></div>
+    <div><small>ADEMÁS, HASTA</small><b>{pesos(2 * TOPE_ACTIVIDADES)}</b><span>para actividades, más el {pct(COMISION)} de ventas nuevas y el {pct(DESC_ARB)} para árbitros (página 5)</span></div>
   </div>
   <h2>DE DÓNDE SALE EL BENEFICIO</h2>
   <table class="tabla val ben"><tr><th>GRUPO</th><th class="n">PERSONAS</th><th class="n">PRENDAS</th><th class="n">VALOR A PRECIO GENERAL</th><th class="n">PAGA LA FEDERACIÓN</th><th class="n">BENEFICIO</th></tr>{"".join(fb_filas)}</table>
   <h2>CÓMO SE CALCULA</h2>
   {li_([f"<b>Canje, {pesos(canje)}.</b> La federación recibe {num(u_canje)} prendas sin costo. Su valor es lo que costarían a precio general, el precio de lista de cada prenda.",
         f"<b>Descuento en la compra, {pesos(ahorro_conv)}.</b> Las {num(u_compra)} prendas de la compra valen {pesos(compra + ahorro_conv)} a precio general. A precio federación, con 15% de descuento y 20% en las poleras de entrenamiento, la federación paga {pesos(compra)}.",
-        f"<b>Beneficio total, {pesos(beneficio)}.</b> Los {pesos(canje)} del canje más los {pesos(ahorro_conv)} de descuento. Valores con IVA incluido; precios por prenda en la página 7 y detalle por selección en las páginas 8 a 12."])}
-  {pie(3)}
+        f"<b>Beneficio total, {pesos(beneficio)}.</b> Los {pesos(canje)} del canje más los {pesos(ahorro_conv)} de descuento. Valores con IVA incluido; precios por prenda en la página 8 y detalle por selección en las páginas 9 a 13."])}
+  {pie(4)}
 </section>""")
 
     # 4. beneficios adicionales y preguntas frecuentes
@@ -577,13 +605,13 @@ def main():
         ("¿El canje tiene algún costo para la federación?",
          f"No. La federación recibe las {num(u_canje)} prendas del canje sin costo. Los {pesos(canje)} son su valor a precio general, la referencia para medir el beneficio."),
         ("¿Qué diferencia hay entre el precio general y el precio federación?",
-         "El precio general es el precio de lista de cada prenda. El precio federación es el que paga la federación en su compra: 15% menos, y 20% menos en las poleras de entrenamiento (página 7)."),
+         "El precio general es el precio de lista de cada prenda. El precio federación es el que paga la federación en su compra: 15% menos, y 20% menos en las poleras de entrenamiento (página 8)."),
         ("¿Qué pasa si la federación compra menos de lo proyectado?",
-         f"El canje se ajusta en la misma proporción. Si compra el 90%, recibe el 90% del canje: {pesos(round(canje * 0.9))} (página 6)."),
+         f"El canje se ajusta en la misma proporción. Si compra el 90%, recibe el 90% del canje: {pesos(round(canje * 0.9))} (página 7)."),
         ("¿Cuándo se entregan las prendas del canje?",
          "Por partes, según el calendario de competencias de la federación, para que cada selección tenga su indumentaria a tiempo."),
         ("¿Qué ventas generan la participación del 5%?",
-         "Las ventas nuevas que nazcan de la gestión de la federación. No incluye las compras propias de la federación ni las prendas del canje (página 13)."),
+         "Las ventas nuevas que nazcan de la gestión de la federación. No incluye las compras propias de la federación ni las prendas del canje (página 14)."),
         ("¿Cómo recibe la federación su participación?",
          "Cada trimestre enviamos un informe con las ventas pagadas. La federación la recibe en dinero, contra factura, o en indumentaria valorizada a precio general."),
         ("¿Los valores incluyen IVA?", "Sí. Todos los valores de esta propuesta incluyen IVA, salvo la participación del 5%, que se calcula sobre la venta neta."),
@@ -592,7 +620,7 @@ def main():
     paginas.append(f"""<section class="page">
   {cab("BENEFICIOS PARA LA FEDERACIÓN")}
   <h1>Beneficios adicionales</h1>
-  <p class="intro">Además del canje y del descuento, el convenio suma beneficios que crecen con la actividad de la federación. No están incluidos en los {pesos(beneficio)} de la página 3, porque su monto depende de cada temporada.</p>
+  <p class="intro">Además del canje y del descuento, el convenio suma beneficios que crecen con la actividad de la federación. No están incluidos en los {pesos(beneficio)} de la página 4, porque su monto depende de cada temporada.</p>
   <div class="pilares">
     <div><em>{pct(COMISION)}</em><b>Participación en ventas nuevas</b><p>De la venta neta de cada venta nueva que nazca de la gestión de la federación: asociaciones y clubes que nos presente, stands en sus eventos y ventas online con su código.</p><span>EJEMPLO: SI UN CLUB QUE NOS PRESENTA COMPRA {pesos(venta_ej)} NETO, LA FEDERACIÓN RECIBE {pesos(round(venta_ej * COMISION))}</span></div>
     <div><em>{pct(DESC_ARB)}</em><b>Descuento para árbitros federados</b><p>Sobre el precio general en toda su indumentaria, en compra directa a Playmaker o a través de la federación, con la acreditación de árbitro vigente.</p><span>EJEMPLO: UNA COMPRA DE {pesos(compra_arb)} A PRECIO GENERAL QUEDA EN {pesos(round(compra_arb * (1 - DESC_ARB)))}</span></div>
@@ -604,7 +632,7 @@ def main():
         "Mismo precio para todas las tallas."])}
   <h2>PREGUNTAS FRECUENTES</h2>
   <table class="tabla faq"><tr><th>PREGUNTA</th><th>RESPUESTA</th></tr>{faq}</table>
-  {pie(4)}
+  {pie(5)}
 </section>""")
 
     # 3. valorización por grupo
@@ -637,7 +665,7 @@ def main():
   <p class="intro">Las selecciones adultas, el directorio y el equipo administrativo reciben su indumentaria en un canje único para las dos temporadas, valorizado a precio general, y los cuerpos técnicos sus poleras de presentación. Las series menores y juveniles, y el resto de la indumentaria de los cuerpos técnicos, se compran a precio federación, en una compra única para las dos temporadas. Las cantidades corresponden a la proyección de la federación.</p>
   <table class="tabla val res"><tr><th>GRUPO</th><th class="n">PERSONAS</th><th class="n">PRENDAS</th><th class="n">VALOR CANJE</th><th class="n">VALOR COMPRA</th></tr>{"".join(filas)}</table>
   <p class="leyenda">Valores en pesos chilenos con IVA incluido. La compra suma {pesos(neto)} neto más {pesos(compra - neto)} de IVA. Beneficio total para la federación en el convenio: {pesos(beneficio)}, que suma el canje ({pesos(canje)}) y el descuento sobre la compra ({pesos(ahorro_conv)}).</p>
-  {pie(5)}
+  {pie(6)}
 </section>""")
 
     # 6. canje proporcional a las compras
@@ -662,7 +690,7 @@ def main():
   {li_(["El canje se entrega por partes, según el calendario de competencias que acordemos con la federación, para que cada selección tenga su indumentaria a tiempo.",
         "Antes de la última entrega del canje revisamos juntos la compra realizada. Si alcanza lo proyectado, el canje se entrega completo; si es menor, esa última entrega se ajusta en la misma proporción.",
         "Las cantidades proyectadas se confirman con la federación antes de producir, para que el canje y la compra partan de una base acordada por ambas partes."])}
-  {pie(6)}
+  {pie(7)}
 </section>""")
 
     # 7. precios por prenda
@@ -688,11 +716,11 @@ def main():
   <table class="tabla val precios"><tr><th>PRENDA</th><th class="n">PRECIO GENERAL</th><th class="n">PRECIO FEDERACIÓN</th><th class="n">PRECIO ÁRBITROS</th><th class="n">UNIDADES EN CANJE ÚNICO</th><th class="n">UNIDADES DE COMPRA</th></tr>{"".join(filas)}</table>
   <p class="leyenda">Precios unitarios en pesos chilenos con IVA incluido. Mismo precio para todas las tallas.</p>
   <div class="nota-caja"><b>CONDICIONES DE LA PROPUESTA</b>El convenio es por dos temporadas, 2027-2028 y 2028-2029. El canje y la compra de las series menores y juveniles y de los cuerpos técnicos son únicos para las dos temporadas, y el canje es proporcional a la compra. Las cantidades, colores y diseños se confirman con la federación antes de producir, y el valor final se ajusta a las cantidades confirmadas. En las prendas de canje que pasan de 3 a 2 unidades, los colores se definen con la federación.</div>
-  {pie(7)}
+  {pie(8)}
 </section>""")
 
     # 8 a 11: detalle por selección; 12: cuerpos técnicos y directorio
-    n = 8
+    n = 9
     for titulo, bloques in selecciones:
         persona = "jugador" if "MASCULINA" in titulo else "jugadora"
         paginas.append(f"""<section class="page detalle">
@@ -733,8 +761,8 @@ def main():
         ("CANJE ÚNICO", [
             f"Un solo canje para las temporadas 2027-2028 y 2028-2029: {num(u_canje)} prendas para las selecciones adultas, el directorio, el equipo administrativo y las poleras de presentación de los cuerpos técnicos, valorizadas en {pesos(canje)} a precio general.",
             "Las entregas se coordinan con la federación según su calendario de competencias.",
-            "El canje es proporcional a la compra de la federación indicada en esta propuesta, como se explica con un ejemplo en la página 6."]),
-        ("COMPRAS A PRECIO FEDERACIÓN", [
+            "El canje es proporcional a la compra de la federación indicada en esta propuesta, como se explica con un ejemplo en la página 7."]),
+        ("COMPRA A PRECIO FEDERACIÓN", [
             "Compra directa a Playmaker, a precio federación, de la indumentaria indicada en esta propuesta, en una compra única para las temporadas 2027-2028 y 2028-2029: la de las series menores y juveniles, y el buzo, las poleras de entrenamiento y los shorts de los cuerpos técnicos."]),
         ("CONTRAPARTIDAS DE LA FEDERACIÓN", [
             "Playmaker como proveedor oficial y exclusivo de indumentaria de las selecciones nacionales de piso y playa durante el convenio.",
