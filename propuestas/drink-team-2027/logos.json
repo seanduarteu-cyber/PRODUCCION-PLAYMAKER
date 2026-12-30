@@ -1,0 +1,63 @@
+{
+  "logos": {
+    "isotipo": {
+      "archivo": "../_recursos/playmaker_isotipo_blanco.png",
+      "color": "tinta"
+    },
+    "isotipo_cuello": {
+      "archivo": "../_recursos/playmaker_isotipo_blanco.png",
+      "color": "tinta"
+    }
+  },
+  "salida": "img/con_logos",
+  "renders": {
+    "img/camiseta_roja.png": [
+      {
+        "logo": "isotipo",
+        "caja": [
+          230,
+          231,
+          320,
+          300
+        ],
+        "clonar": [
+          -20,
+          76
+        ]
+      },
+      {
+        "logo": "isotipo_cuello",
+        "caja": [
+          392,
+          102,
+          424,
+          127
+        ]
+      }
+    ],
+    "img/camiseta_negra.png": [
+      {
+        "logo": "isotipo",
+        "caja": [
+          223,
+          229,
+          319,
+          302
+        ],
+        "clonar": [
+          -20,
+          76
+        ]
+      },
+      {
+        "logo": "isotipo_cuello",
+        "caja": [
+          398,
+          93,
+          432,
+          120
+        ]
+      }
+    ]
+  }
+}
